@@ -110,6 +110,30 @@ function fakeScripting() {
   };
 }
 
+type Alarm = { name: string; scheduledTime: number; periodInMinutes?: number };
+
+/** Alarms outlive the background page, so `restart` keeps them. */
+function fakeAlarms() {
+  const all = new Map<string, Alarm>();
+  return {
+    all,
+    onAlarm: new FakeEvent<[Alarm]>(),
+    create: vi.fn(
+      (
+        name: string,
+        info: { when?: number; delayInMinutes?: number; periodInMinutes?: number },
+      ) => {
+        const delay = info.delayInMinutes ?? info.periodInMinutes ?? 0;
+        const scheduledTime = info.when ?? Date.now() + delay * 60_000;
+        all.set(name, { name, scheduledTime, periodInMinutes: info.periodInMinutes });
+      },
+    ),
+    get: async (name: string) => all.get(name),
+    getAll: async () => [...all.values()],
+    clear: async (name: string) => all.delete(name),
+  };
+}
+
 /**
  * Sets the global `browser`. `restart()` drops all listeners but keeps stored data,
  * like a suspended and woken background page.
@@ -135,7 +159,9 @@ export function fakeBrowser() {
     query: async () => [{ id: 1 }],
     sendMessage: vi.fn(async (_tabId: number, _message: unknown) => {}),
   };
+  const alarms = fakeAlarms();
   const browser = {
+    alarms,
     permissions,
     storage: { local, session, onChanged },
     runtime,
@@ -148,6 +174,7 @@ export function fakeBrowser() {
     permissions.onRemoved.listeners.clear();
     runtime.onStartup.listeners.clear();
     onMessage.listeners.clear();
+    alarms.onAlarm.listeners.clear();
   };
   vi.stubGlobal("browser", browser);
   return { browser, restart };

@@ -1,3 +1,4 @@
+import { clearAlarms } from "./alarms";
 import { announceStop, unregisterScripts } from "./content-scripts";
 import { reportError } from "./errors";
 import type { Feature } from "./feature";
@@ -10,16 +11,25 @@ export function boot(features: Feature[]) {
   const RUNNING = "core.running";
   const running = new Set<string>();
   const save = () => browser.storage.session.set({ [RUNNING]: [...running] });
-  const runtime = createRuntime(features, async (id, on) => {
+  // Firefox only wakes the page for listeners added while the script first runs. One
+  // added later (its permission was just granted) needs a fresh start: this alarm
+  // wakes the page again after it was suspended.
+  const PRIME = "core:prime";
+  browser.alarms.onAlarm.addListener(() => {});
+  browser.alarms.clear(PRIME);
+  const primeLater = () => browser.alarms.create(PRIME, { periodInMinutes: 1 });
+  const remember = async (id: string, on: boolean) => {
     if (on) {
       running.add(id);
       return save();
     }
     const wasOn = running.delete(id);
     await save();
+    await clearAlarms(id);
     // Registrations outlive the background page, so clean up even if it never ran here.
     if ((await unregisterScripts(id)) || wasOn) await announceStop(id);
-  });
+  };
+  const runtime = createRuntime(features, remember, primeLater);
   let queue: Promise<void> = browser.storage.session
     .get(RUNNING)
     .then((stored) => {
