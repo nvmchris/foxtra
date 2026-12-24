@@ -29,7 +29,13 @@ class FakeElement {
     this.text = value;
     this.children = [];
   }
-  append(...nodes: FakeElement[]) {
+  append(...items: (FakeElement | string)[]) {
+    const nodes = items.map((item) => {
+      if (typeof item !== "string") return item;
+      const node = new FakeElement("#text");
+      node.textContent = item;
+      return node;
+    });
     for (const node of nodes) node.parentElement = this;
     this.children.push(...nodes);
   }
@@ -402,4 +408,16 @@ test("a hash clears a search filter that hides the target", async () => {
   expect(byId("search").value).toBe("");
   expect(row("a").hidden).toBe(false);
   expect(activeElement).toBe(row("a"));
+});
+
+test("the toolbar badge can be turned off", async () => {
+  await open();
+  const box = byId("error")
+    .parentElement?.all()
+    .find((e) => e.tag === "input" && e.attributes.role === "switch") as FakeElement;
+  expect(box.checked).toBe(true);
+  box.checked = false;
+  box.fire("change");
+  await flush();
+  expect(fake.browser.storage.local.data["core.badgeEnabled"]).toBe(false);
 });
