@@ -22,3 +22,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Foxtra can detect tabs with unsaved form input, for closing and unloading features to leave alone; only a yes or no per tab is stored
 - Tabs of one domain can be grouped together (off by default; asks for the Tab groups and Tabs permissions; groups stay when switched off)
 - Tab sidebar lists the tabs of the window, pinned tabs first (off by default)
+- Tabs of one domain can be grouped together (off by default; asks for the Tab groups and Tabs permissions)
+- All normal windows can be saved as a session, with tab order, pinned tabs, groups and containers (off by default; asks for the Tabs and Tab groups permissions; private windows are never saved)

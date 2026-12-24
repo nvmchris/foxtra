@@ -2,6 +2,7 @@
 // export { myFeature } from "./features/my-feature";
 
 export type { Feature } from "./core/feature";
+export { sessionsSave } from "./features/sessions-save";
 export { tabFormGuard } from "./features/tab-form-guard";
 export { tabGroupsByDomain } from "./features/tab-groups-by-domain";
 export { tabSidebar } from "./features/tab-sidebar";
