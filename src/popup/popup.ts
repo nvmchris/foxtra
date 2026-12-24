@@ -2,6 +2,7 @@ import { reportError } from "../core/errors";
 import { features } from "../core/features";
 import { readSafeMode, readStatus } from "../core/state";
 import { enabledEntries, renderEntries } from "./render";
+import { showSite } from "./site-section";
 
 const list = document.querySelector<HTMLElement>("#features");
 const message = document.querySelector<HTMLElement>("#message");
@@ -13,9 +14,12 @@ async function show() {
   try {
     const safeMode = await readSafeMode();
     if (safeModeNotice) safeModeNotice.hidden = !safeMode;
-    const entries = enabledEntries(features, await readStatus(features), safeMode);
+    const statuses = await readStatus(features);
+    const entries = enabledEntries(features, statuses, safeMode);
     renderEntries(list, entries, document, reportError);
     message.textContent = entries.length ? "" : "No features are on.";
+    const on = features.filter((f) => statuses.some((s) => s.id === f.id && s.enabled));
+    await showSite(on, document);
   } catch (error) {
     message.textContent = "Could not read the settings.";
     await reportError("popup", "read the settings", error);

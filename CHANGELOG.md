@@ -31,3 +31,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - After an update, the options page links to a What's new page with the changelog
 - A setting changed on the options page can be undone from a short message
 - The options page has a diagnostics report with the version, enabled features and recent errors, copied without private data
+- The toolbar popup shows the current site, where features with site settings can be switched off
