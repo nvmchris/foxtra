@@ -46,6 +46,7 @@ beforeEach(async () => {
   fake = fakeBrowser();
   fake.browser.permissions.granted.add("tabs");
   fake.browser.permissions.granted.add("tabGroups");
+  fake.browser.permissions.granted.add("cookies");
   wins = [];
   Object.assign(fake.browser, {
     windows: {

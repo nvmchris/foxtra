@@ -4,8 +4,8 @@ import { buildSession, type WindowInput } from "../shared/session-snapshot";
 
 // One key per session, plus a list of them. A save adds a key and rewrites the list in one
 // set call, so a failed write leaves earlier sessions untouched.
-const LIST = "sessions-save.list";
-const sessionKey = (id: string) => `sessions-save.session.${id}`;
+export const LIST = "sessions-save.list";
+export const sessionKey = (id: string) => `sessions-save.session.${id}`;
 
 interface Entry {
   id: string;
@@ -72,7 +72,8 @@ export const sessionsSave: Feature = {
   description:
     "Saves all normal windows with their tabs, order, pinned tabs, groups and containers on this computer. Private windows are never saved.",
   category: "sessions",
-  permissions: ["tabs", "tabGroups"],
+  // "cookies" lets the container of each tab be saved.
+  permissions: ["tabs", "cookies", "tabGroups"],
   messages: {
     "sessions-save/save": (_data, sender) => {
       if (sender.tab) throw new Error("Only extension pages can save a session");

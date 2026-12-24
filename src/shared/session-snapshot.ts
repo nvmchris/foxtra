@@ -162,16 +162,16 @@ function checkUrl(
   } catch {
     return { reason: "invalid URL" };
   }
-  if (
-    parsed.href === "about:blank" ||
-    ["http:", "https:", "moz-extension:"].includes(parsed.protocol)
-  ) {
+  if (parsed.href === "about:blank" || ["http:", "https:"].includes(parsed.protocol)) {
     return { url: parsed.href };
   }
   return { reason: `cannot be opened (${parsed.protocol})` };
 }
 
-/** Lists what to create per window and what to skip, with a reason. Pinned tabs and about:blank are never discarded. */
+/**
+ * Lists what to create per window and what to skip, with a reason. Pinned tabs are discarded too:
+ * Firefox refuses discarded pinned tabs, so the restore creates them unpinned and pins them after.
+ */
 export function planRestore(session: Session): RestorePlan {
   const windows: RestoreWindow[] = [];
   const skipped: SkippedTab[] = [];
@@ -193,7 +193,8 @@ export function planRestore(session: Session): RestorePlan {
     );
     const tabs: TabOptions[] = creatable.map(({ tab, url }, i) => {
       const active = i === activeIndex;
-      const discarded = !active && !tab.pinned && url !== "about:blank";
+      // Firefox refuses to discard about: URLs, so those load right away.
+      const discarded = !active && url !== "about:blank";
       return {
         url,
         pinned: tab.pinned,
