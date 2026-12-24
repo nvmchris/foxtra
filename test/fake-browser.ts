@@ -91,6 +91,7 @@ function fakeScripting() {
   };
   return {
     scripts,
+    executeScript: vi.fn(async (_injection: { target: { tabId: number } }) => []),
     getRegisteredContentScripts: async () => structuredClone([...scripts.values()]),
     async registerContentScripts(list: { id: string }[]) {
       check(list, false);
@@ -158,7 +159,7 @@ export function fakeBrowser() {
     },
   };
   const tabs = {
-    query: async () => [{ id: 1 }],
+    query: async (_filter?: { discarded?: boolean }): Promise<{ id: number }[]> => [{ id: 1 }],
     sendMessage: vi.fn(async (_tabId: number, _message: unknown) => {}),
   };
   const alarms = fakeAlarms();
