@@ -7,3 +7,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Project setup and plan
+- Features can be switched on and off without restarting Firefox
