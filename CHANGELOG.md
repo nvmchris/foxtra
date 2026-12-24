@@ -28,3 +28,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Each feature lists its permissions in plain words, shows whether each is granted, and lets you remove one
 - The options page lets you add, edit and remove site rules for features that use them
 - The options page can change and restore keyboard shortcuts, with a preview before saving
+- After an update, the options page links to a What's new page with the changelog
