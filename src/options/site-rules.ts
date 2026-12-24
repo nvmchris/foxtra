@@ -1,0 +1,190 @@
+import { reportError } from "../core/errors";
+import type { Feature } from "../core/feature";
+import { features } from "../core/features";
+import { getSetting, setSetting } from "../core/settings";
+import { normalizeDomain, type SiteRules, siteRulesSetting } from "../core/site-rules";
+import type { Section } from "./sections";
+
+export type Verdict = "allow" | "block";
+export type Validation = { ok: true; value: string } | { ok: false; reason: string };
+
+export const siteRuleFeatures = (all: Feature[]) => all.filter((f) => f.siteRules);
+
+/** Checks typed input. `editing` is the domain being edited, which is not a duplicate of itself. */
+export function validateDomainPattern(
+  input: string,
+  existing: SiteRules,
+  editing?: string,
+): Validation {
+  const text = input.trim();
+  if (!text) return { ok: false, reason: "Enter a domain, for example example.com." };
+  // Only a bare domain is stored; a scheme, path, port or user name would be dropped silently.
+  if (/[/?#@:\s]/.test(text)) {
+    return { ok: false, reason: "Enter only the domain, without a scheme, path or port." };
+  }
+  const value = normalizeDomain(text);
+  if (!value) return { ok: false, reason: "This is not a valid domain." };
+  if (value !== editing && Object.hasOwn(existing, value)) {
+    return { ok: false, reason: "This domain already has a rule." };
+  }
+  return { ok: true, value };
+}
+
+export const withoutRule = (rules: SiteRules, domain: string): SiteRules =>
+  Object.fromEntries(Object.entries(rules).filter(([d]) => d !== domain));
+
+const verdictLabel = (verdict: Verdict) => (verdict === "allow" ? "Allowed" : "Blocked");
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+/** The rule editor for each feature that checks site rules. */
+export const siteRulesSection: Section = (main) => {
+  const section = el("section");
+  const editors = siteRuleFeatures(features).map((feature) => renderFeature(feature));
+  section.append(
+    el("h2", "Site rules"),
+    el("p", "A rule applies to a domain and all its subdomains. The most specific rule wins."),
+    ...(editors.length ? editors : [el("p", "No feature uses site rules yet.")]),
+  );
+  main.append(section);
+};
+
+function renderFeature(feature: Feature): HTMLElement {
+  const rule = siteRulesSetting(feature.id);
+  const section = el("section");
+  section.append(el("h3", feature.name));
+
+  const status = el("p");
+  status.setAttribute("role", "status");
+  const list = el("ul");
+  let editing: string | undefined;
+
+  const idBase = `${feature.id}-rule`;
+  const form = el("form", undefined, "setting");
+  const domainLabel = el("label", "Domain");
+  const domain = el("input");
+  domain.id = `${idBase}-domain`;
+  domain.type = "text";
+  domain.autocomplete = "off";
+  domain.spellcheck = false;
+  domainLabel.htmlFor = domain.id;
+  const error = el("p", "", "field-error");
+  error.id = `${idBase}-error`;
+  const verdict = el("select");
+  verdict.id = `${idBase}-verdict`;
+  verdict.append(new Option("Allow", "allow"), new Option("Block", "block"));
+  const ruleLabel = el("label", "Rule");
+  ruleLabel.htmlFor = verdict.id;
+  const submit = el("button", "Add rule");
+  submit.type = "submit";
+  const cancel = el("button", "Cancel");
+  cancel.type = "button";
+  cancel.hidden = true;
+  form.append(domainLabel, " ", domain, " ", ruleLabel, " ", verdict, " ", submit, cancel, error);
+
+  const showError = (message: string | undefined) => {
+    error.textContent = message ?? "";
+    if (message) {
+      domain.setAttribute("aria-invalid", "true");
+      domain.setAttribute("aria-describedby", error.id);
+    } else {
+      domain.removeAttribute("aria-invalid");
+      domain.removeAttribute("aria-describedby");
+    }
+  };
+  const resetForm = () => {
+    editing = undefined;
+    domain.value = "";
+    verdict.value = "allow";
+    submit.textContent = "Add rule";
+    cancel.hidden = true;
+    showError(undefined);
+  };
+
+  /** Rebuilds the list. With `focusIndex`, focus moves to that row, or to the input if none is left. */
+  const renderList = async (focusIndex?: number) => {
+    const rules = await getSetting(rule);
+    const rows = Object.entries(rules).map(([name, value]) => {
+      const item = el("li");
+      item.dataset.domain = name;
+      const text = el("span", `${name}: ${verdictLabel(value)}`);
+      const edit = el("button", "Edit");
+      edit.type = "button";
+      edit.setAttribute("aria-label", `Edit rule for ${name}`);
+      edit.addEventListener("click", () => {
+        editing = name;
+        domain.value = name;
+        verdict.value = value;
+        submit.textContent = "Save rule";
+        cancel.hidden = false;
+        showError(undefined);
+        domain.focus();
+      });
+      const remove = el("button", "Remove");
+      remove.type = "button";
+      remove.setAttribute("aria-label", `Remove rule for ${name}`);
+      remove.addEventListener("click", () => void removeRule(name));
+      item.append(text, " ", edit, " ", remove);
+      return item;
+    });
+    list.replaceChildren(...rows);
+    if (focusIndex === undefined) return;
+    const target = rows[Math.min(focusIndex, rows.length - 1)];
+    if (target) target.querySelector("button")?.focus();
+    else domain.focus();
+  };
+
+  const removeRule = async (name: string) => {
+    const index = [...list.children].findIndex(
+      (row) => (row as HTMLElement).dataset.domain === name,
+    );
+    try {
+      await setSetting(rule, withoutRule(await getSetting(rule), name));
+      if (editing === name) resetForm();
+      status.textContent = "";
+      await renderList(Math.max(index, 0));
+    } catch (failure) {
+      status.textContent = "Could not remove this rule.";
+      await reportError(feature.id, "remove a site rule", failure);
+    }
+  };
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const rules = await getSetting(rule);
+    const result = validateDomainPattern(domain.value, rules, editing);
+    if (!result.ok) {
+      showError(result.reason);
+      domain.focus();
+      return;
+    }
+    try {
+      const base = editing ? withoutRule(rules, editing) : rules;
+      await setSetting(rule, { ...base, [result.value]: verdict.value as Verdict });
+      resetForm();
+      status.textContent = "Rule saved.";
+      await renderList();
+    } catch (failure) {
+      showError("Could not save this rule.");
+      await reportError(feature.id, "save a site rule", failure);
+    }
+  });
+
+  cancel.addEventListener("click", () => {
+    resetForm();
+    domain.focus();
+  });
+
+  section.append(list, form, status);
+  // Rules can also change elsewhere, for example by an import.
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && rule.key in changes) void renderList();
+  });
+  void renderList();
+  return section;
+}
