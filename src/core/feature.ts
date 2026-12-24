@@ -1,3 +1,5 @@
+import type { MessageHandlers } from "./messaging";
+
 /** Matches the `area:` labels of the issues; the value is the heading shown in the UI. */
 export const categories = {
   tabs: "Tabs",
@@ -32,6 +34,8 @@ export interface Feature {
   origins?: string[];
   /** Browser event listeners. The core adds and removes them; see `on`. */
   listeners?: Listener[];
+  /** Answers to messages sent with `send` while the feature runs. */
+  messages?: MessageHandlers;
   /** Runs again after every wake-up of the background page, so it must be idempotent. */
   start(): void | Promise<void>;
   /** Undoes what `start` did: timers, injected styles and so on. */

@@ -25,6 +25,7 @@ export function boot(features: Feature[]) {
   });
   browser.permissions.onAdded.addListener(refresh);
   browser.permissions.onRemoved.addListener(refresh);
+  browser.runtime.onMessage.addListener(runtime.onMessage);
   // Without this listener Firefox would not load the event page at browser start.
   browser.runtime.onStartup.addListener(() => {});
   refresh();
