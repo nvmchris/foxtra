@@ -260,3 +260,58 @@ export function fakeFeature(id: string, parts: Partial<Feature> = {}): Feature {
     ...parts,
   };
 }
+
+export type StripTab = {
+  id: number;
+  windowId: number;
+  active: boolean;
+  pinned: boolean;
+  groupId: number;
+  lastAccessed?: number;
+};
+
+/**
+ * One window's tab strip, moving and ungrouping like Firefox 140: `move` takes the final index
+ * and the moved tab joins the group of the tab that was at that index, even at a group's edge.
+ */
+export function fakeTabStrip(strip: StripTab[]) {
+  const onCreated = new FakeEvent<[StripTab & { index: number }]>();
+  const convert = (tab: StripTab) => ({ ...tab, index: strip.indexOf(tab) });
+  const find = (id: number) => {
+    const tab = strip.find((t) => t.id === id);
+    if (!tab) throw new Error(`Invalid tab ID: ${id}`);
+    return tab;
+  };
+  const put = (tab: StripTab, index: number) => {
+    strip.splice(strip.indexOf(tab), 1);
+    strip.splice(index, 0, tab);
+  };
+  return {
+    strip,
+    onCreated,
+    convert,
+    query: async () => strip.map(convert),
+    get: async (id: number) => convert(find(id)),
+    async move(id: number, { index }: { index: number }) {
+      const tab = find(id);
+      const to = index === -1 ? strip.length - 1 : Math.min(index, strip.length - 1);
+      const pinned = strip.filter((t) => t.pinned).length;
+      if (tab.pinned ? to > pinned : to < pinned) return [];
+      if (to !== strip.indexOf(tab)) {
+        tab.groupId = strip[to].groupId;
+        put(tab, to);
+      }
+      return [convert(tab)];
+    },
+    async ungroup(id: number) {
+      const tab = find(id);
+      const group = tab.groupId;
+      if (group === -1) return;
+      const members = strip.filter((t) => t.groupId === group);
+      // Before the group if the tab leads it, after it otherwise.
+      const to = strip.indexOf(members[0]) + (members[0] === tab ? 0 : members.length - 1);
+      tab.groupId = -1;
+      put(tab, to);
+    },
+  };
+}

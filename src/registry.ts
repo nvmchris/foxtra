@@ -28,3 +28,4 @@ export { tabSort } from "./features/tab-sort";
 export { tabUnloadInactive } from "./features/tab-unload-inactive";
 export { tabUnloadManual } from "./features/tab-unload-manual";
 export { tabsLastUsed } from "./features/tabs-last-used";
+export { tabsNewPosition } from "./features/tabs-new-position";
