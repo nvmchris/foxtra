@@ -1,4 +1,4 @@
-import { cpSync, existsSync, readdirSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
 
 const options = { bundle: true, target: "firefox140", outbase: "src", outdir: "dist" };
@@ -9,6 +9,20 @@ const contentScripts = existsSync("src/features")
   : [];
 
 cpSync("static", "dist", { recursive: true });
+
+// package.json is the only place the version is written.
+const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
+const manifest = readJson("static/manifest.json");
+if ("version" in manifest) {
+  throw new Error("Remove version from static/manifest.json: it comes from package.json.");
+}
+const { version } = readJson("package.json");
+// What Firefox accepts: one to four numbers, without leading zeros.
+if (typeof version !== "string" || !/^(0|[1-9]\d{0,8})(\.(0|[1-9]\d{0,8})){0,3}$/.test(version)) {
+  throw new Error(`Invalid version in package.json: ${version}`);
+}
+writeFileSync("dist/manifest.json", JSON.stringify({ ...manifest, version }, null, 2));
+
 await build({ ...options, entryPoints: ["src/background.ts"], format: "esm" });
 // Content scripts are not modules.
 await build({ ...options, entryPoints: contentScripts, format: "iife" });

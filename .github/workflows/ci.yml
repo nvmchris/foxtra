@@ -18,4 +18,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Package and manifest versions match
+        run: |
+          node -e 'const v = (f) => require(f).version; if (v("./package.json") !== v("./dist/manifest.json")) process.exit(1)'
       - run: npm run lint:ext
