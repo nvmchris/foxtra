@@ -72,3 +72,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Selected tabs or all other tabs can be unloaded from the toolbar popup; the active tab, pinned and playing tabs and tabs with unsaved forms are kept (off by default; asks for the Tabs permission)
 - Tabs of the current window can be sorted by title, domain or last use from the toolbar popup, and the previous order restored; pinned tabs and tab groups stay as they are (off by default; asks for the Tabs permission)
 - New tabs can open next to the current tab, at the end, or at the start (off by default)
+- The tab to focus after closing the active one can be chosen: left, right, opener or last used (off by default)
