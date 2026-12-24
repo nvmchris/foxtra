@@ -21,6 +21,11 @@ function problems(list: Feature[], declared: Record<string, unknown> = manifest)
       if (messages.has(type)) found.push(`${id}: duplicate message ${type}`);
       messages.add(type);
     }
+    for (const other of feature.conflicts ?? []) {
+      if (other === id || !list.some((f) => f.id === other)) {
+        found.push(`${id}: bad conflict ${other}`);
+      }
+    }
     for (const permission of permissions) {
       if (!optional.includes(permission)) found.push(`${id}: ${permission} not in manifest`);
     }

@@ -1,3 +1,4 @@
+import { conflictMessage, inConflict } from "./conflicts";
 import type { Feature } from "./feature";
 import { type Needs, needsOf } from "./permissions";
 
@@ -17,6 +18,8 @@ export interface FeatureStatus {
   active: boolean;
   /** Needed but not granted. Offer `enableFeature` again if the feature is enabled. */
   missing: Needs;
+  /** Set if an earlier, running feature keeps this one off. Show it to the user. */
+  conflict?: string;
 }
 
 async function filterMissing<T>(names: T[], request: (name: T) => browser.permissions.Permissions) {
@@ -34,19 +37,32 @@ async function filterMissing<T>(names: T[], request: (name: T) => browser.permis
   return names.filter((_, i) => !granted[i]);
 }
 
+async function missingOf(feature: Feature): Promise<Needs> {
+  const { permissions, origins } = needsOf(feature);
+  return {
+    permissions: await filterMissing(permissions, (p) => ({ permissions: [p] })),
+    origins: await filterMissing(origins, (o) => ({ origins: [o] })),
+  };
+}
+
 /** What the background runs and what options page and popup show, one entry per feature. */
 export async function readStatus(features: Feature[]): Promise<FeatureStatus[]> {
   const stored = await browser.storage.local.get(features.map((f) => PREFIX + f.id));
-  return Promise.all(
-    features.map(async (feature) => {
-      const needs = needsOf(feature);
-      const missing = {
-        permissions: await filterMissing(needs.permissions, (p) => ({ permissions: [p] })),
-        origins: await filterMissing(needs.origins, (o) => ({ origins: [o] })),
-      };
-      const enabled = stored[PREFIX + feature.id] === true;
-      const active = enabled && !missing.permissions.length && !missing.origins.length;
-      return { id: feature.id, enabled, active, missing };
-    }),
-  );
+  const missing = await Promise.all(features.map(missingOf));
+  const active: Feature[] = [];
+  // In registry order: should two conflicting ones be stored as on, the first runs.
+  return features.map((feature, i) => {
+    const enabled = stored[PREFIX + feature.id] === true;
+    const granted = !missing[i].permissions.length && !missing[i].origins.length;
+    const blockers = enabled ? active.filter((other) => inConflict(feature, other)) : [];
+    const run = enabled && granted && !blockers.length;
+    if (run) active.push(feature);
+    return {
+      id: feature.id,
+      enabled,
+      active: run,
+      missing: missing[i],
+      conflict: blockers.length ? conflictMessage(feature, blockers) : undefined,
+    };
+  });
 }

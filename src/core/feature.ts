@@ -37,6 +37,8 @@ export interface Feature {
    * (default `{}`, validated with `isSiteRules`). Only then does the UI offer them.
    */
   siteRules?: true;
+  /** Ids of features that cannot be on at the same time as this one. */
+  conflicts?: string[];
   /** Browser event listeners. The core adds and removes them; see `on`. */
   listeners?: Listener[];
   /** Answers to messages sent with `send` while the feature runs. */

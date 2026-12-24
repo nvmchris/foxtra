@@ -16,8 +16,8 @@ test("stops on revocation, reports what is missing and resumes when granted", as
   const feature = fakeFeature("a", { permissions: ["tabs"], start, stop });
   const other = fakeFeature("b", { start: vi.fn(), stop: vi.fn() });
   const runtime = boot([feature, other]);
-  await enableFeature(other);
-  await enableFeature(feature);
+  await enableFeature(other, []);
+  await enableFeature(feature, []);
   await vi.waitFor(() => expect(start).toHaveBeenCalledOnce());
 
   fake.browser.permissions.revoke("tabs");
@@ -30,7 +30,7 @@ test("stops on revocation, reports what is missing and resumes when granted", as
     missing: { permissions: ["tabs"], origins: [] },
   });
 
-  await enableFeature(feature);
+  await enableFeature(feature, []);
   await vi.waitFor(() => expect(start).toHaveBeenCalledTimes(2));
 });
 

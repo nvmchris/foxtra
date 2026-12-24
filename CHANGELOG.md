@@ -11,3 +11,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Switching a feature on asks for the permissions it needs
 - A feature stops when you remove a permission it needs
 - Recent feature errors are kept locally, without page content or addresses
+- Features that cannot work together are not switched on at the same time
