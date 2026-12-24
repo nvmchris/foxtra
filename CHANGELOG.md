@@ -83,3 +83,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Recently closed tabs are listed with title and time in the toolbar popup and can be reopened; private tabs are never listed (off by default; asks for the Sessions and Tabs permissions)
 - The toolbar popup lists tabs unused for a set number of days, to keep, save or close each; closed ones can be reopened (off by default; asks for the Tabs and Cookies permissions)
 - A saved session can be restored as new windows from the toolbar popup; tabs load only when opened, and a failing tab is listed without stopping the rest (off by default; asks for the Cookies and Tab groups permissions)
+- Tab sidebar shows tabs as a tree: child tabs follow the tab that opened them, branches collapse, and the tree survives a restart (asks for the sessions permission)

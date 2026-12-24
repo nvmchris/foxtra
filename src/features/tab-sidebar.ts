@@ -7,7 +7,7 @@ export const tabSidebar: Feature = {
   name: "Tab sidebar",
   description: "Shows the tabs of this window in the sidebar, pinned tabs first.",
   category: "sidebar",
-  permissions: ["tabs"],
+  permissions: ["tabs", "sessions"],
   start() {},
   stop() {},
 };
