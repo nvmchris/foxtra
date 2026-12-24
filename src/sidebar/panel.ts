@@ -5,6 +5,7 @@ import { enableFeature } from "../core/permissions";
 import { isStateKey, readStatus } from "../core/state";
 import { tabSidebar } from "../features/tab-sidebar";
 import { parentsFromOpeners } from "../shared/tab-tree";
+import { closeTabs } from "./close";
 import {
   announcer,
   coalesce,
@@ -17,8 +18,9 @@ import {
   TabListModel,
   type ViewRow,
 } from "./model";
+import { Selection } from "./selection";
 
-// The only file that touches the DOM. The rules live in model.ts.
+// The only file that touches the DOM. The rules live in model.ts and selection.ts.
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const list = $<HTMLElement>("list");
 const pinnedList = $<HTMLDivElement>("pinned");
@@ -31,8 +33,18 @@ const pinnedToggle = $<HTMLButtonElement>("pinned-only");
 const clearButton = $<HTMLButtonElement>("clear");
 const count = $<HTMLParagraphElement>("count");
 
+const bulk = $<HTMLElement>("bulk");
+const selectedCount = $<HTMLSpanElement>("selected-count");
+const pinSelected = $<HTMLButtonElement>("pin-selected");
+const closeSelected = $<HTMLButtonElement>("close-selected");
+const clearSelection = $<HTMLButtonElement>("clear-selection");
+
+const notice = $<HTMLParagraphElement>("notice");
+const closeAnyway = $<HTMLButtonElement>("close-anyway");
+
 const windowId = (await browser.windows.getCurrent()).id ?? -1;
 const model = new TabListModel();
+const selection = new Selection();
 const rows = new Map<number, HTMLDivElement>();
 // The one button that is in the Tab order (roving tabindex), so 1000 rows are one tab stop.
 let stop: HTMLButtonElement | undefined;
@@ -121,6 +133,7 @@ const paint = (row: ViewRow, item: HTMLDivElement) => {
   if (button.textContent !== label) button.textContent = label;
   if (row.active) button.setAttribute("aria-current", "true");
   else button.removeAttribute("aria-current");
+  button.setAttribute("aria-selected", String(selection.has(row.id)));
   button.setAttribute("aria-level", String(row.depth + 1));
   if (row.expandable) button.setAttribute("aria-expanded", String(row.expanded));
   else button.removeAttribute("aria-expanded");
@@ -131,6 +144,25 @@ const paint = (row: ViewRow, item: HTMLDivElement) => {
   if (row.hidden && isFiltering(filter) && item.contains(document.activeElement)) query.focus();
   item.hidden = row.hidden;
 };
+
+/** Shows the action bar while anything is selected, and keeps its labels in step. */
+function bar() {
+  const hide = selection.size === 0;
+  // A button that is about to be hidden must not keep the focus; send it to the row instead.
+  if (hide && bulk.contains(document.activeElement)) stop?.focus();
+  bulk.hidden = hide;
+  if (hide) return;
+  const ids = selection.list();
+  selectedCount.textContent = `${ids.length} selected`;
+  pinSelected.textContent = ids.every((id) => model.get(id)?.pinned) ? "Unpin" : "Pin";
+}
+
+/** The visible rows from top to bottom: what arrow keys and ranges walk over. */
+const visibleIds = () =>
+  model
+    .view()
+    .filter((row) => !row.hidden)
+    .map((row) => row.id);
 
 /** Puts the rows in tree order inside each list. Moves only the rows that are out of place. */
 function reorder(view: ViewRow[]) {
@@ -180,6 +212,11 @@ function show(ids: Set<number>) {
   const byId = new Map(view.map((row) => [row.id, row]));
   for (const id of differences(painted, view)) ids.add(id);
   painted = view;
+  // Only rows on screen stay selected, so no action reaches a tab the user cannot see.
+  for (const id of selection.list()) {
+    if (byId.get(id)?.hidden === false) continue;
+    for (const changed of selection.drop(id)) ids.add(changed);
+  }
   for (const id of ids) {
     const row = byId.get(id);
     const item = rows.get(id);
@@ -201,6 +238,7 @@ function show(ids: Set<number>) {
   }
   reorder(view);
   ensureStop(view);
+  bar();
   if (filter.text.trim() && ids.size) searchLater();
   if (isFiltering(filter)) announce(view);
 }
@@ -276,6 +314,9 @@ function clear() {
   pinnedList.replaceChildren();
   tabList.replaceChildren();
   setStop(undefined);
+  selection.clear();
+  bar();
+  tell("", []);
   searchLater.cancel();
   sayCount("");
 }
@@ -441,17 +482,51 @@ const refreshLater = () => {
     .catch((error) => reportError("tab-sidebar", "read the feature state", error));
 };
 
+let waiting: number[] = [];
+
+/** Says what happened, and offers to close the tabs that need a yes. */
+function tell(message: string, ids: number[]) {
+  notice.textContent = message;
+  waiting = ids;
+  if (!ids.length && document.activeElement === closeAnyway) stop?.focus();
+  closeAnyway.hidden = !ids.length;
+}
+
+function close(ids: number[], agreed = false) {
+  closeTabs(ids, agreed).then(
+    (result) => tell(result.message, result.waiting),
+    (error) => {
+      tell("Could not close. No tabs were closed.", []);
+      reportError("tab-sidebar", "close tabs", error);
+    },
+  );
+}
+
 list.addEventListener("click", (event) => {
   const target = event.target as Element;
   const button = target.closest<HTMLButtonElement>("button.tab");
-  if (button) {
-    browser.tabs
-      .update(Number(button.dataset.id), { active: true })
-      .catch((error) => reportError("tab-sidebar", "activate a tab", error));
+  if (!button) {
+    const toggle = target.closest("span.toggle");
+    if (toggle) flip(Number((toggle.previousElementSibling as HTMLElement).dataset.id));
     return;
   }
-  const toggle = target.closest("span.toggle");
-  if (toggle) flip(Number((toggle.previousElementSibling as HTMLElement).dataset.id));
+  const id = Number(button.dataset.id);
+  // Shift and Ctrl or Cmd only change the selection; a plain click also activates the tab.
+  if (event.shiftKey) {
+    show(selection.range(visibleIds(), id));
+  } else if (event.ctrlKey || event.metaKey) {
+    show(selection.toggle(id));
+  } else {
+    show(selection.replace(id));
+    browser.tabs
+      .update(id, { active: true })
+      .catch((error) => reportError("tab-sidebar", "activate a tab", error));
+  }
+});
+
+// Space would also click the button, which activates the tab, so both key events are cancelled.
+list.addEventListener("keyup", (event) => {
+  if (event.key === " " && (event.target as Element).closest("button.tab")) event.preventDefault();
 });
 
 list.addEventListener("focusin", (event) => {
@@ -459,9 +534,9 @@ list.addEventListener("focusin", (event) => {
   if (button) setStop(button);
 });
 
-// Tree keys: Up and Down move through the visible rows, Right opens a branch or enters it,
-// Left closes a branch or goes to its parent.
-const TREE_KEYS = ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"];
+// Tree keys: Up and Down move through the visible rows (with Shift they select), Right opens a
+// branch or enters it, Left closes a branch or goes to its parent. Space selects.
+const TREE_KEYS = [" ", "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"];
 list.addEventListener("keydown", (event) => {
   if (!TREE_KEYS.includes(event.key)) return;
   const button = (event.target as Element).closest<HTMLButtonElement>("button.tab");
@@ -471,15 +546,33 @@ list.addEventListener("keydown", (event) => {
   const row = view[at];
   if (!row) return;
   event.preventDefault();
-  if (event.key === "ArrowDown") focusRow(view[at + 1]?.id);
-  else if (event.key === "ArrowUp") focusRow(view[at - 1]?.id);
-  else if (event.key === "ArrowRight") {
+  if (event.key === " ") show(selection.toggle(row.id));
+  else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    const next = view[event.key === "ArrowDown" ? at + 1 : at - 1];
+    if (!next) return;
+    if (event.shiftKey) show(selection.range(visibleIds(), next.id, selection.anchorOr(row.id)));
+    focusRow(next.id);
+  } else if (event.key === "ArrowRight") {
     if (!row.expandable) return;
     if (row.expanded) focusRow(view[at + 1]?.id);
     else flip(row.id);
   } else if (row.expandable && row.expanded) flip(row.id);
   else focusRow(row.parentId);
 });
+
+// Each action runs once per selected tab, from top to bottom. A failure is reported, the others run.
+pinSelected.addEventListener("click", () => {
+  const pinned = !selection.list().every((id) => model.get(id)?.pinned);
+  for (const id of selection.ordered(visibleIds())) {
+    browser.tabs
+      .update(id, { pinned })
+      .catch((error) => reportError("tab-sidebar", "pin a tab", error));
+  }
+});
+
+closeSelected.addEventListener("click", () => close(selection.ordered(visibleIds())));
+closeAnyway.addEventListener("click", () => close(waiting, true));
+clearSelection.addEventListener("click", () => show(selection.clear()));
 
 action.addEventListener("click", () => onAction?.());
 
