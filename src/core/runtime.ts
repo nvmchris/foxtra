@@ -145,6 +145,8 @@ export function createRuntime(features: Feature[]) {
       }
       markReady();
     },
+    /** Lets events and messages through if the stored state cannot be read. */
+    giveUp: () => markReady(),
     /** Resolves when every queued start and stop has finished. */
     async settled() {
       await ready;
