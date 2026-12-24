@@ -66,3 +66,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Rebuilding the toolbar menu keeps the menu entries of other features
 - A feature that lacks access can be granted it from the toolbar popup in one click
 - On first run the toolbar popup offers feature presets; they can be skipped and opened again later
+- Search open tabs by title or address from the toolbar popup (off by default)

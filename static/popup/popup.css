@@ -56,6 +56,32 @@ li p.status {
   color: var(--muted);
   font-weight: 400;
 }
+input[type="search"] {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 6px;
+  margin: 2px 0 6px;
+}
+[role="option"] {
+  cursor: pointer;
+}
+[role="option"][aria-selected="true"] {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+[role="option"] span {
+  display: block;
+}
+.address {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
 /* Not display: none, or screen readers miss the first announcement. */
 #message:empty {
   margin: 0;
