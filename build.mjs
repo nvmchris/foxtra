@@ -24,5 +24,12 @@ if (typeof version !== "string" || !/^(0|[1-9]\d{0,8})(\.(0|[1-9]\d{0,8})){0,3}$
 writeFileSync("dist/manifest.json", JSON.stringify({ ...manifest, version }, null, 2));
 
 await build({ ...options, entryPoints: ["src/background.ts"], format: "esm" });
+await build({
+  ...options,
+  // The build test runs this script without the pages.
+  entryPoints: ["src/options/options.ts"].filter(existsSync),
+  outbase: "src/options",
+  format: "esm",
+});
 // Content scripts are not modules.
 await build({ ...options, entryPoints: contentScripts, format: "iife" });

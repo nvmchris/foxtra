@@ -13,3 +13,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Recent feature errors are kept locally, without page content or addresses
 - Features that cannot work together are not switched on at the same time
 - Settings are kept, and converted when their format changes in an update
+- An options page lists every feature by category, with a switch and its status, and a safe mode switch
