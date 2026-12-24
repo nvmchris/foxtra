@@ -14,9 +14,7 @@ async function show() {
     const safeMode = await readSafeMode();
     if (safeModeNotice) safeModeNotice.hidden = !safeMode;
     const entries = enabledEntries(features, await readStatus(features), safeMode);
-    renderEntries(list, entries, document, (error) =>
-      reportError("popup", "show a section", error),
-    );
+    renderEntries(list, entries, document, reportError);
     message.textContent = entries.length ? "" : "No features are on.";
   } catch (error) {
     message.textContent = "Could not read the settings.";

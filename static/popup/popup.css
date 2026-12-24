@@ -54,6 +54,7 @@ li p.status {
 }
 .status {
   color: var(--muted);
+  font-weight: 400;
 }
 /* Not display: none, or screen readers miss the first announcement. */
 #message:empty {
@@ -67,6 +68,14 @@ button {
   border-radius: 4px;
   padding: 4px 10px;
   cursor: pointer;
+}
+li div button {
+  margin-top: 4px;
+}
+button:disabled,
+button[aria-disabled="true"] {
+  color: var(--muted);
+  cursor: default;
 }
 :focus-visible {
   outline: 2px solid var(--focus);
