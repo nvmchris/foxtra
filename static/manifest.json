@@ -4,6 +4,11 @@
   "description": "Modular extras for tabs, privacy, reading and more.",
   "permissions": ["alarms", "storage"],
   "optional_permissions": ["scripting", "tabs"],
+  "sidebar_action": {
+    "default_title": "Foxtra Tabs",
+    "default_panel": "sidebar/sidebar.html",
+    "open_at_install": false
+  },
   "optional_host_permissions": ["<all_urls>"],
   "action": { "default_title": "Foxtra", "default_popup": "popup/popup.html" },
   "background": { "scripts": ["background.js"], "type": "module" },

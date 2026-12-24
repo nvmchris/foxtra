@@ -21,3 +21,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Features that are on can add buttons to the toolbar popup; unavailable ones are disabled with the reason
 - Foxtra can detect tabs with unsaved form input, for closing and unloading features to leave alone; only a yes or no per tab is stored
 - Tabs of one domain can be grouped together (off by default; asks for the Tab groups and Tabs permissions; groups stay when switched off)
+- Tab sidebar lists the tabs of the window, pinned tabs first (off by default)

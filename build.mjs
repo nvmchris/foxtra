@@ -36,5 +36,11 @@ await build({
   entryPoints: ["src/popup/popup.ts"].filter(existsSync),
   format: "esm",
 });
+await build({
+  ...options,
+  entryPoints: ["src/sidebar/panel.ts"].filter(existsSync),
+  entryNames: "sidebar/sidebar",
+  format: "esm",
+});
 // Content scripts are not modules.
 await build({ ...options, entryPoints: contentScripts, format: "iife" });
