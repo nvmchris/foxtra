@@ -119,6 +119,24 @@ function fakeScripting() {
   };
 }
 
+/** Menus outlive the background page, and, like Firefox, refuse a second item with the same id. */
+function fakeMenus() {
+  const items = new Map<string, Record<string, unknown>>();
+  return {
+    items,
+    ACTION_MENU_TOP_LEVEL_LIMIT: 6,
+    onClicked: new FakeEvent<[{ menuItemId: string }]>(),
+    create: vi.fn((props: { id: string }) => {
+      if (items.has(props.id)) throw new Error(`Duplicate id ${props.id}`);
+      items.set(props.id, structuredClone(props));
+      return props.id;
+    }),
+    removeAll: vi.fn(async () => {
+      items.clear();
+    }),
+  };
+}
+
 type Alarm = { name: string; scheduledTime: number; periodInMinutes?: number };
 
 /** Alarms outlive the background page, so `restart` keeps them. */
@@ -195,6 +213,7 @@ export function fakeBrowser() {
   const alarms = fakeAlarms();
   const browser = {
     alarms,
+    menus: fakeMenus(),
     permissions,
     storage: { local, session, onChanged },
     runtime,
@@ -211,6 +230,7 @@ export function fakeBrowser() {
     tabs.onCreated.listeners.clear();
     tabs.onUpdated.listeners.clear();
     alarms.onAlarm.listeners.clear();
+    browser.menus.onClicked.listeners.clear();
   };
   vi.stubGlobal("browser", browser);
   return { browser, restart };
