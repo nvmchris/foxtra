@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import type { Feature } from "../src/core/feature";
 
 /** A browser event that tests can fire by hand. */
 export class FakeEvent<A extends unknown[] = unknown[]> {
@@ -68,4 +69,17 @@ export function fakeBrowser() {
   };
   vi.stubGlobal("browser", browser);
   return { browser, restart };
+}
+
+/** A feature that does nothing, with the given parts replaced. */
+export function fakeFeature(id: string, parts: Partial<Feature> = {}): Feature {
+  return {
+    id,
+    name: id,
+    description: `The ${id} feature`,
+    category: "tabs",
+    start: () => {},
+    stop: () => {},
+    ...parts,
+  };
 }

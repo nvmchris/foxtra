@@ -1,8 +1,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { boot } from "../src/core/boot";
-import type { Feature } from "../src/core/feature";
 import { setEnabled } from "../src/core/state";
-import { fakeBrowser } from "./fake-browser";
+import { fakeBrowser, fakeFeature } from "./fake-browser";
 
 let fake: ReturnType<typeof fakeBrowser>;
 beforeEach(() => {
@@ -12,8 +11,7 @@ beforeEach(() => {
 function slowFeature() {
   const calls: string[] = [];
   const pause = () => new Promise((resolve) => setTimeout(resolve, 5));
-  const feature: Feature = {
-    id: "slow",
+  const feature = fakeFeature("slow", {
     async start() {
       await pause();
       calls.push("start");
@@ -22,7 +20,7 @@ function slowFeature() {
       await pause();
       calls.push("stop");
     },
-  };
+  });
   return { feature, calls };
 }
 
@@ -59,8 +57,8 @@ test.each([
 test("a hanging feature does not block the others", async () => {
   const start = vi.fn();
   boot([
-    { id: "hangs", start: () => new Promise<void>(() => {}), stop: () => {} },
-    { id: "other", start, stop: () => {} },
+    fakeFeature("hangs", { start: () => new Promise<void>(() => {}) }),
+    fakeFeature("other", { start }),
   ]);
   await setEnabled("hangs", true);
   await setEnabled("other", true);
