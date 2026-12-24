@@ -3,6 +3,7 @@
 
 export type { Feature } from "./core/feature";
 export { audibleTabs } from "./features/audible-tabs";
+export { forgottenTabs } from "./features/forgotten-tabs";
 export { mergeWindowsFeature } from "./features/merge-windows";
 export { recentlyClosed } from "./features/recently-closed";
 export { sessionsSave } from "./features/sessions-save";

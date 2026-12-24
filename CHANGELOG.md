@@ -79,3 +79,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The toolbar popup counts open tabs by domain, window and age, locally (off by default; asks for the Tabs permission)
 - Tabs playing sound are listed in the popup, with buttons to mute them or jump to them (off by default; asks for the Tabs permission)
 - Recently closed tabs are listed with title and time in the toolbar popup and can be reopened; private tabs are never listed (off by default; asks for the Sessions and Tabs permissions)
+- The toolbar popup lists tabs unused for a set number of days, to keep, save or close each; closed ones can be reopened (off by default; asks for the Tabs and Cookies permissions)
