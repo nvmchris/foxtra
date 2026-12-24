@@ -28,6 +28,11 @@ describe("searchItems", () => {
     expect(searchItems([] as Row[], "git", fields)).toEqual([]);
   });
 
+  test("a query that is only accents folds to nothing and matches nothing", () => {
+    expect(searchItems(rows, "\u0301", fields)).toEqual([]);
+    expect(searchItems(rows, " \u0301 ", fields)).toEqual([]);
+  });
+
   test("is case and accent insensitive", () => {
     expect(titles(searchItems(rows, "GITHUB", fields))).toEqual(["GitHub"]);
     expect(titles(searchItems(rows, "cafe", fields))).toEqual(["Café menu"]);
@@ -76,6 +81,18 @@ describe("searchItems", () => {
   test("typo tolerance is off for short words", () => {
     const short: Row[] = [{ title: "dog", url: "x" }];
     expect(searchItems(short, "cot", fields)).toEqual([]);
+  });
+
+  test("typo matches are used only for a word that matches nothing literally", () => {
+    const pair: Row[] = [
+      { title: "Dogs", url: "a" },
+      { title: "Docs", url: "b" },
+      { title: "Email", url: "c" },
+      { title: "Gmail", url: "d" },
+    ];
+    expect(titles(searchItems(pair, "docs", fields))).toEqual(["Docs"]);
+    expect(titles(searchItems(pair, "gmail", fields))).toEqual(["Gmail"]);
+    expect(titles(searchItems(pair, "gmial", fields))).toEqual(["Gmail"]);
   });
 
   test("a word with no close match excludes the item", () => {

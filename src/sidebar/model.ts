@@ -1,5 +1,6 @@
 // Pure state for the tab sidebar: no DOM and no browser.* calls. Tests live in test/sidebar-model.test.ts.
 import { buildTree, type ParentMap, removeTab, reparent, visibleRows } from "../shared/tab-tree";
+import { searchItems } from "../shared/text-search";
 
 export interface TabRow {
   id: number;
@@ -38,6 +39,11 @@ export class TabListModel {
   // Tab id to the tab that opened it. Children of a closed tab are roots (see removeTab).
   private parents: ParentMap = new Map();
   private collapsed = new Set<number>();
+  private filter: TabFilter = { text: "", audible: false, pinned: false };
+  // Text matches from the last search(); a row added since then waits for the next one.
+  private hits = new Set<number>();
+  // The tree of the current state. Every change to the fields above drops it.
+  private cache: ViewRow[] | undefined;
 
   get(id: number): TabRow | undefined {
     return this.rows.get(id);
@@ -47,21 +53,43 @@ export class TabListModel {
     return this.order;
   }
 
-  /** Every row in tree order: pinned tabs first, then the rest, children right after their parent. */
+  /**
+   * Every row in tree order: pinned tabs first, then the rest, children right after their parent.
+   * `hidden` is the one rule for what is on screen: the filter if there is one, else the collapsed
+   * branches. A filter looks into collapsed branches.
+   */
   view(): ViewRow[] {
+    this.cache ??= this.build();
+    return this.cache;
+  }
+
+  private build(): ViewRow[] {
     const pinned = this.order.filter((id) => this.rows.get(id)?.pinned).map((id) => ({ id }));
     const rest = this.order.filter((id) => !this.rows.get(id)?.pinned).map((id) => ({ id }));
     const tree = [...buildTree(pinned, this.parents), ...buildTree(rest, this.parents)];
+    const filtering = isFiltering(this.filter);
     const shown = new Set(visibleRows(tree, this.collapsed).map((row) => row.id));
     const withChildren = new Set(tree.map((row) => row.parentId));
-    return tree.map((row) => ({
-      ...(this.rows.get(row.id) as TabRow),
-      depth: row.depth,
-      parentId: row.parentId,
-      hidden: !shown.has(row.id),
-      expandable: withChildren.has(row.id),
-      expanded: !this.collapsed.has(row.id),
-    }));
+    return tree.map((node) => {
+      const row = this.rows.get(node.id) as TabRow;
+      return {
+        ...row,
+        depth: node.depth,
+        parentId: node.parentId,
+        hidden: filtering ? !matches(row, this.filter, this.hits) : !shown.has(node.id),
+        expandable: withChildren.has(node.id),
+        expanded: filtering || !this.collapsed.has(node.id),
+      };
+    });
+  }
+
+  /** Sets the filter, or searches again with the current one. Returns the rows that changed. */
+  search(filter: TabFilter = this.filter): Set<number> {
+    const before = this.view();
+    this.filter = filter;
+    this.hits = textHits([...this.rows.values()], filter.text);
+    this.cache = undefined;
+    return differences(before, this.view());
   }
 
   /** `parents` holds the links restored from storage; tabs that are not listed are roots. */
@@ -71,6 +99,7 @@ export class TabListModel {
     this.order = sorted.map((tab) => tab.id);
     this.activeId = sorted.find((tab) => tab.active)?.id;
     this.parents = new Map(parents);
+    this.cache = undefined;
     return new Set(this.order);
   }
 
@@ -80,6 +109,7 @@ export class TabListModel {
     this.rows.set(tab.id, toRow(tab));
     this.order.splice(clamp(tab.index, this.order.length), 0, tab.id);
     if (tab.active) this.activeId = tab.id;
+    this.cache = undefined;
     return new Set([tab.id]);
   }
 
@@ -91,6 +121,7 @@ export class TabListModel {
       .map(([child]) => child);
     this.parents = removeTab(this.parents, id);
     this.collapsed.delete(id);
+    this.cache = undefined;
     // The children and everything under them move up one level, so their depth changes.
     for (const child of children) {
       for (const row of [child, ...this.descendants(child)]) changed.add(row);
@@ -103,6 +134,7 @@ export class TabListModel {
     if (at < 0) return new Set();
     this.order.splice(at, 1);
     this.order.splice(clamp(toIndex, this.order.length), 0, id);
+    this.cache = undefined;
     return new Set([id]);
   }
 
@@ -115,18 +147,18 @@ export class TabListModel {
     if (before !== undefined) changed.add(before);
     if (parentId !== undefined) changed.add(parentId);
     this.parents = next;
+    this.cache = undefined;
     return changed;
   }
 
-  /** Collapses or expands a branch. Returns the rows whose visibility or state changed. */
+  /** Collapses or expands a branch. Does nothing while filtering, which shows every match. */
   toggle(id: number): Set<number> {
-    if (!this.view().some((row) => row.parentId === id)) return new Set();
-    const before = new Map(this.view().map((row) => [row.id, row.hidden]));
+    const before = this.view();
+    if (isFiltering(this.filter) || !before.some((row) => row.parentId === id)) return new Set();
     if (this.collapsed.has(id)) this.collapsed.delete(id);
     else this.collapsed.add(id);
-    const changed = new Set<number>([id]);
-    for (const row of this.view()) if (row.hidden !== before.get(row.id)) changed.add(row.id);
-    return changed;
+    this.cache = undefined;
+    return differences(before, this.view()).add(id);
   }
 
   /** Changes the named fields of one row only. */
@@ -134,11 +166,13 @@ export class TabListModel {
     const row = this.rows.get(id);
     if (!row) return new Set();
     Object.assign(row, changes);
+    this.cache = undefined;
     return new Set([id]);
   }
 
   activate(id: number): Set<number> {
     const changed = new Set<number>();
+    this.cache = undefined;
     const previous = this.activeId === undefined ? undefined : this.rows.get(this.activeId);
     if (previous) {
       previous.active = false;
@@ -173,6 +207,7 @@ export class TabListModel {
     this.order.splice(at, 1);
     this.rows.delete(id);
     if (this.activeId === id) this.activeId = undefined;
+    this.cache = undefined;
     return new Set([id]);
   }
 }
@@ -196,6 +231,64 @@ export function differences(before: readonly ViewRow[], after: readonly ViewRow[
       })
       .map((row) => row.id),
   );
+}
+
+export const isFiltering = (filter: TabFilter) =>
+  filter.text.trim() !== "" || filter.audible || filter.pinned;
+
+export interface TabFilter {
+  text: string;
+  audible: boolean;
+  pinned: boolean;
+}
+
+/**
+ * Ids of the rows whose title or url match the text. Search all rows at once: the matcher allows
+ * typos only for a word that no row contains, so one row changing can change the others' result.
+ */
+export function textHits(rows: readonly TabRow[], text: string): Set<number> {
+  return new Set(searchItems(rows, text, (r) => [r.title, r.url]).map((r) => r.id));
+}
+
+/** True when the row passes every active filter. `hits` comes from textHits, so order is kept. */
+export function matches(row: TabRow, filter: TabFilter, hits: ReadonlySet<number>): boolean {
+  if (filter.audible && !row.audible) return false;
+  if (filter.pinned && !row.pinned) return false;
+  return !filter.text.trim() || hits.has(row.id);
+}
+
+/** Runs `run` once, `ms` after the first call. Later calls join it, so a stream cannot starve it. */
+export function coalesce(run: () => void, ms: number) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const call = () => {
+    timer ??= setTimeout(() => {
+      timer = undefined;
+      run();
+    }, ms);
+  };
+  call.cancel = () => {
+    clearTimeout(timer);
+    timer = undefined;
+  };
+  return call;
+}
+
+/** Writes the latest text after a pause, and only if it differs. Empty text clears at once. */
+export function announcer(write: (text: string) => void, ms: number) {
+  let next = "";
+  let said = "";
+  const flush = coalesce(() => {
+    if (next === said) return;
+    said = next;
+    write(said);
+  }, ms);
+  return (text: string) => {
+    next = text;
+    if (text) return flush();
+    flush.cancel();
+    said = "";
+    write(said);
+  };
 }
 
 const toRow = ({ id, pinned, active, audible, title, url }: TabRow): TabRow => ({

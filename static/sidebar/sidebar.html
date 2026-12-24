@@ -10,6 +10,14 @@
     <p id="message" role="status" hidden></p>
     <button id="action" type="button" hidden></button>
     <main id="list" hidden>
+      <search id="filter">
+        <label for="query">Filter tabs</label>
+        <input id="query" type="search" autocomplete="off" />
+        <button id="audible" type="button" aria-pressed="false">Audible</button>
+        <button id="pinned-only" type="button" aria-pressed="false">Pinned</button>
+        <button id="clear" type="button" hidden>Clear filter</button>
+        <p id="count" aria-live="polite"></p>
+      </search>
       <div id="pinned" role="tree" aria-label="Pinned tabs"></div>
       <div id="tabs" role="tree" aria-label="Tabs"></div>
     </main>

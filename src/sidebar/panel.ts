@@ -6,9 +6,13 @@ import { isStateKey, readStatus } from "../core/state";
 import { tabSidebar } from "../features/tab-sidebar";
 import { parentsFromOpeners } from "../shared/tab-tree";
 import {
+  announcer,
+  coalesce,
   differences,
   handle,
+  isFiltering,
   type TabEvent,
+  type TabFilter,
   type TabInfo,
   TabListModel,
   type ViewRow,
@@ -21,6 +25,11 @@ const pinnedList = $<HTMLDivElement>("pinned");
 const tabList = $<HTMLDivElement>("tabs");
 const message = $<HTMLParagraphElement>("message");
 const action = $<HTMLButtonElement>("action");
+const query = $<HTMLInputElement>("query");
+const audibleToggle = $<HTMLButtonElement>("audible");
+const pinnedToggle = $<HTMLButtonElement>("pinned-only");
+const clearButton = $<HTMLButtonElement>("clear");
+const count = $<HTMLParagraphElement>("count");
 
 const windowId = (await browser.windows.getCurrent()).id ?? -1;
 const model = new TabListModel();
@@ -34,6 +43,11 @@ let onAction: (() => void) | undefined;
 let removers: ((() => void) | undefined)[] | undefined;
 let chain: Promise<unknown> = Promise.resolve();
 let refreshes: Promise<unknown> = Promise.resolve();
+let filter: TabFilter = { text: "", audible: false, pinned: false };
+const searchLater = coalesce(refilter, 200);
+const sayCount = announcer((text) => {
+  count.textContent = text;
+}, 500);
 
 // Parent links survive a restart. Each tab gets a random key in its tab data, and a child stores its
 // parent's key. sessions.setTabValue keeps tab data in the session store, which restores it with the tab.
@@ -113,6 +127,8 @@ const paint = (row: ViewRow, item: HTMLDivElement) => {
   const sign = row.expandable ? (row.expanded ? "▾" : "▸") : "";
   if (toggle.textContent !== sign) toggle.textContent = sign;
   item.style.setProperty("--depth", String(row.depth));
+  // A hidden row cannot hold the focus, so it goes to the filter field.
+  if (row.hidden && isFiltering(filter) && item.contains(document.activeElement)) query.focus();
   item.hidden = row.hidden;
 };
 
@@ -185,6 +201,46 @@ function show(ids: Set<number>) {
   }
   reorder(view);
   ensureStop(view);
+  if (filter.text.trim() && ids.size) searchLater();
+  if (isFiltering(filter)) announce(view);
+}
+
+function announce(view = model.view()) {
+  const shown = view.filter((row) => !row.hidden).length;
+  const text = `${shown} matching ${shown === 1 ? "tab" : "tabs"}`;
+  const activeHidden = view.some((row) => row.active && row.hidden);
+  sayCount(activeHidden ? `${text}, active tab hidden` : text);
+}
+
+function readFilter(): TabFilter {
+  return {
+    text: query.value,
+    audible: audibleToggle.getAttribute("aria-pressed") === "true",
+    pinned: pinnedToggle.getAttribute("aria-pressed") === "true",
+  };
+}
+
+/** Searches again. The rows stay in place; only `hidden` changes. */
+function refilter() {
+  searchLater.cancel();
+  show(model.search(filter));
+  // show() asks for another search after a text filter change; this one is it.
+  searchLater.cancel();
+  if (!isFiltering(filter)) sayCount("");
+}
+
+function applyFilter() {
+  filter = readFilter();
+  clearButton.hidden = !isFiltering(filter);
+  refilter();
+}
+
+function clearFilter() {
+  query.value = "";
+  audibleToggle.setAttribute("aria-pressed", "false");
+  pinnedToggle.setAttribute("aria-pressed", "false");
+  applyFilter();
+  query.focus();
 }
 
 function createRow(id: number): HTMLDivElement {
@@ -220,6 +276,8 @@ function clear() {
   pinnedList.replaceChildren();
   tabList.replaceChildren();
   setStop(undefined);
+  searchLater.cancel();
+  sayCount("");
 }
 
 async function load() {
@@ -252,6 +310,7 @@ async function load() {
   for (const { id } of fresh) if (!keys.has(id)) keys.set(id, crypto.randomUUID());
   for (const { id } of fresh) save(id, parents.get(id));
   show(model.load(tabs.map(toInfo), parents));
+  if (isFiltering(filter)) refilter();
 }
 
 const send = (event: TabEvent) => queue(() => show(handle(model, windowId, event)));
@@ -322,7 +381,7 @@ const listeners = [
         tab: toInfo(tab),
         pinnedChanged: "pinned" in changes,
       }),
-    { windowId, properties: ["title", "audible", "pinned"] },
+    { windowId, properties: ["title", "url", "audible", "pinned"] },
   ),
 ];
 
@@ -423,6 +482,20 @@ list.addEventListener("keydown", (event) => {
 });
 
 action.addEventListener("click", () => onAction?.());
+
+query.addEventListener("input", applyFilter);
+query.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  event.preventDefault();
+  clearFilter();
+});
+for (const toggle of [audibleToggle, pinnedToggle]) {
+  toggle.addEventListener("click", () => {
+    toggle.setAttribute("aria-pressed", String(toggle.getAttribute("aria-pressed") !== "true"));
+    applyFilter();
+  });
+}
+clearButton.addEventListener("click", clearFilter);
 
 browser.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && Object.keys(changes).some(isStateKey)) refreshLater();
