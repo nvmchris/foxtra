@@ -31,5 +31,10 @@ await build({
   outbase: "src/options",
   format: "esm",
 });
+await build({
+  ...options,
+  entryPoints: ["src/popup/popup.ts"].filter(existsSync),
+  format: "esm",
+});
 // Content scripts are not modules.
 await build({ ...options, entryPoints: contentScripts, format: "iife" });

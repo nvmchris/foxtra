@@ -1,3 +1,4 @@
+import type { PopupAction, PopupSection } from "../popup/actions";
 import type { MessageHandlers } from "./messaging";
 import type { Setting } from "./settings";
 
@@ -54,6 +55,8 @@ export interface Feature {
   listeners?: Listener[];
   /** Answers to messages sent with `send` while the feature runs. */
   messages?: MessageHandlers;
+  /** What the toolbar popup shows for this feature while it runs. */
+  popup?: { actions?: PopupAction[]; section?: PopupSection };
   /** Runs again after every wake-up of the background page, so it must be idempotent. */
   start(): void | Promise<void>;
   /** Undoes what `start` did: timers, injected styles and so on. */
