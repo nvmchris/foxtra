@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import type { Feature } from "../src/core/feature";
+import { setting } from "../src/core/settings";
 import { setEnabled, setSafeMode } from "../src/core/state";
 import { fakeBrowser, fakeFeature } from "./fake-browser";
 
@@ -16,6 +17,7 @@ class FakeElement {
   checked = false;
   disabled = false;
   hidden = false;
+  value = "";
   attributes: Record<string, string> = {};
   private text = "";
   private handlers: Record<string, () => void> = {};
@@ -34,6 +36,9 @@ class FakeElement {
   replaceChildren(...nodes: FakeElement[]) {
     this.children = [];
     this.append(...nodes);
+  }
+  removeAttribute(name: string) {
+    delete this.attributes[name];
   }
   setAttribute(name: string, value: string) {
     this.attributes[name] = value;
@@ -217,4 +222,31 @@ test("the safe mode switch stops everything and keeps the selection", async () =
   await flush();
   expect(messages("a")).toBe("");
   expect(toggle("a").checked).toBe(true);
+});
+
+test("a setting shows the stored value, rejects bad input and saves good input", async () => {
+  const count = setting("a.count", 3, (v) => typeof v === "number");
+  const control = { type: "number", label: "Count", min: 1 } as const;
+  await open(fakeFeature("a", { settings: [{ setting: count, control }] }));
+  const input = find("a", (e) => e.tag === "input" && e.id === "a.count");
+  expect(input.value).toBe("3");
+  input.fire("blur");
+  await flush();
+  expect(fake.browser.storage.local.data["a.count"]).toBeUndefined();
+
+  input.value = "0";
+  input.fire("blur");
+  await flush();
+  expect(input.attributes["aria-invalid"]).toBe("true");
+  expect(row("a").textContent).toContain("Enter a number of at least 1.");
+
+  input.value = "5";
+  input.fire("blur");
+  await flush();
+  expect(fake.browser.storage.local.data["a.count"]).toBe(5);
+  expect(input.attributes["aria-invalid"]).toBeUndefined();
+
+  await fake.browser.storage.local.set({ "a.count": 8 });
+  await flush();
+  expect(input.value).toBe("8");
 });

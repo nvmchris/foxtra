@@ -1,7 +1,8 @@
 import { reportError } from "../core/errors";
-import type { Feature } from "../core/feature";
+import type { Control, Feature } from "../core/feature";
 import { features } from "../core/features";
 import { enableFeature } from "../core/permissions";
+import { getSetting, type Setting, setSetting } from "../core/settings";
 import {
   type FeatureStatus,
   isStateKey,
@@ -9,8 +10,10 @@ import {
   readStatus,
   setEnabled,
 } from "../core/state";
+import { settingRow } from "./controls";
 import { groupByCategory, stopReason } from "./render";
 import * as sections from "./sections";
+import { validateValue } from "./validate";
 
 const root = document.getElementById("features") as HTMLElement;
 const pageError = document.getElementById("error") as HTMLElement;
@@ -20,6 +23,9 @@ let statuses = new Map<string, FeatureStatus>();
 let safeMode = false;
 /** Rows are built once and updated in place, so that typed text, focus and the like survive. */
 const rows = new Map<string, (status: FeatureStatus) => void>();
+const settings = features.flatMap((feature) => feature.settings ?? []);
+/** Shows the stored value of a setting, by key. */
+const fields = new Map<string, (value: unknown) => void>();
 let latest = 0;
 
 /** Writes only real changes: screen readers announce every write to a live region. */
@@ -52,6 +58,18 @@ function turnOff(feature: Feature) {
     () => finish(feature),
     (error) => failed(feature, "switch off", error),
   );
+}
+
+/** Resolves to the error to show next to the control, or undefined once saved. */
+async function saveSetting(feature: Feature, s: Setting<unknown>, control: Control, raw: unknown) {
+  const checked = validateValue(control, raw);
+  if (!checked.ok) return checked.message;
+  try {
+    await setSetting(s, checked.value);
+  } catch (error) {
+    void reportError(feature.id, "options page: save a setting", error);
+    return "Could not save this setting.";
+  }
 }
 
 function button(label: string, onClick: () => void) {
@@ -98,6 +116,13 @@ function renderFeatureRow(feature: Feature) {
   grant.hidden = true;
   const note = paragraph("", "status");
   item.append(head, paragraph(feature.description), reason, grant, note);
+  for (const { setting, control } of feature.settings ?? []) {
+    const field = settingRow(setting.key, control, (raw) =>
+      saveSetting(feature, setting, control, raw),
+    );
+    fields.set(setting.key, field.show);
+    item.append(field.row);
+  }
 
   rows.set(feature.id, (status) => {
     toggle.disabled = false;
@@ -119,10 +144,14 @@ async function refresh() {
   try {
     const list = await readStatus(features);
     const safe = await readSafeMode();
+    const values = await Promise.all(settings.map(({ setting }) => getSetting(setting)));
     if (call !== latest) return; // A newer read is on its way.
     safeMode = safe;
     statuses = new Map(list.map((s) => [s.id, s]));
     for (const status of list) rows.get(status.id)?.(status);
+    settings.forEach(({ setting }, i) => {
+      fields.get(setting.key)?.(values[i]);
+    });
     setText(pageError, "");
   } catch (error) {
     if (call !== latest) return;
@@ -153,7 +182,9 @@ for (const addSection of Object.values(sections) as sections.Section[]) {
 }
 
 browser.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && Object.keys(changes).some(isStateKey)) changed();
+  if (area !== "local") return;
+  if (Object.keys(changes).some(isStateKey)) changed();
+  else if (settings.some(({ setting }) => setting.key in changes)) void refresh();
 });
 browser.permissions.onAdded.addListener(changed);
 browser.permissions.onRemoved.addListener(changed);

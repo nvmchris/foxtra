@@ -1,4 +1,13 @@
 import type { MessageHandlers } from "./messaging";
+import type { Setting } from "./settings";
+
+/** How the options page edits a setting. `label` is shown next to the control. */
+export type Control =
+  | { type: "switch"; label: string }
+  | { type: "text"; label: string; pattern?: string }
+  | { type: "number"; label: string; min?: number; max?: number }
+  | { type: "select"; label: string; options: readonly string[] }
+  | { type: "list"; label: string; pattern?: string };
 
 /** Matches the `area:` labels of the issues; the value is the heading shown in the UI. */
 export const categories = {
@@ -37,6 +46,8 @@ export interface Feature {
    * (default `{}`, validated with `isSiteRules`). Only then does the UI offer them.
    */
   siteRules?: true;
+  /** Settings the options page edits, each with the control that edits it. */
+  settings?: { setting: Setting<unknown>; control: Control }[];
   /** Ids of features that cannot be on at the same time as this one. */
   conflicts?: string[];
   /** Browser event listeners. The core adds and removes them; see `on`. */

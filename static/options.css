@@ -5,6 +5,7 @@
   --muted: #4a4a4a;
   --border: #767676;
   --focus: #0a5ad4;
+  --error: #b00020;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -13,6 +14,7 @@
     --muted: #cfcfd8;
     --border: #9b9aa6;
     --focus: #8fb8ff;
+    --error: #ff9b9b;
   }
 }
 
@@ -88,4 +90,40 @@ button {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+.setting {
+  margin-top: 0.5rem;
+}
+.setting label {
+  display: block;
+  font-weight: 600;
+}
+.setting label:has(> input[role="switch"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.setting input:not([role="switch"]),
+.setting select,
+.setting textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+}
+.setting textarea {
+  display: block;
+  width: 100%;
+  min-height: 4rem;
+}
+[aria-invalid="true"] {
+  border-color: var(--error);
+}
+.field-error {
+  color: var(--error);
+  font-weight: 600;
 }
