@@ -8,7 +8,15 @@ const PREFIX = "enabled:";
 export const setEnabled = (id: string, enabled: boolean) =>
   browser.storage.local.set({ [PREFIX + id]: enabled });
 
-export const isStateKey = (key: string) => key.startsWith(PREFIX);
+const SAFE_MODE = "core.safeMode";
+
+/** While on, no feature runs. The selection is not touched, so switching it off restores it. */
+export const setSafeMode = (on: boolean) => browser.storage.local.set({ [SAFE_MODE]: on });
+
+export const readSafeMode = async () =>
+  (await browser.storage.local.get(SAFE_MODE))[SAFE_MODE] === true;
+
+export const isStateKey = (key: string) => key.startsWith(PREFIX) || key === SAFE_MODE;
 
 export interface FeatureStatus {
   id: string;
@@ -48,6 +56,7 @@ async function missingOf(feature: Feature): Promise<Needs> {
 /** What the background runs and what options page and popup show, one entry per feature. */
 export async function readStatus(features: Feature[]): Promise<FeatureStatus[]> {
   const stored = await browser.storage.local.get(features.map((f) => PREFIX + f.id));
+  const safeMode = await readSafeMode();
   const missing = await Promise.all(features.map(missingOf));
   const active: Feature[] = [];
   // In registry order: should two conflicting ones be stored as on, the first runs.
@@ -55,7 +64,7 @@ export async function readStatus(features: Feature[]): Promise<FeatureStatus[]> 
     const enabled = stored[PREFIX + feature.id] === true;
     const granted = !missing[i].permissions.length && !missing[i].origins.length;
     const blockers = enabled ? active.filter((other) => inConflict(feature, other)) : [];
-    const run = enabled && granted && !blockers.length;
+    const run = !safeMode && enabled && granted && !blockers.length;
     if (run) active.push(feature);
     return {
       id: feature.id,
