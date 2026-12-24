@@ -20,7 +20,7 @@ class FakeElement {
   value = "";
   attributes: Record<string, string> = {};
   private text = "";
-  private handlers: Record<string, () => void> = {};
+  private handlers: Record<string, (event?: unknown) => void> = {};
   constructor(readonly tag: string) {}
   get textContent(): string {
     return this.text + this.children.map((c) => c.textContent).join("");
@@ -43,11 +43,14 @@ class FakeElement {
   setAttribute(name: string, value: string) {
     this.attributes[name] = value;
   }
-  addEventListener(event: string, handler: () => void) {
+  addEventListener(event: string, handler: (event?: unknown) => void) {
     this.handlers[event] = handler;
   }
-  fire(event: string) {
-    this.handlers[event]?.();
+  fire(event: string, payload?: unknown) {
+    this.handlers[event]?.(payload);
+  }
+  closest(tag: string): FakeElement | null {
+    return this.tag === tag ? this : (this.parentElement?.closest(tag) ?? null);
   }
   focus() {
     activeElement = this;
@@ -105,7 +108,11 @@ beforeEach(() => {
   error.id = "error";
   const root = new FakeElement("div");
   root.id = "features";
-  main.append(error, root);
+  const search = new FakeElement("input");
+  search.id = "search";
+  const searchStatus = new FakeElement("p");
+  searchStatus.id = "search-status";
+  main.append(error, search, searchStatus, root);
   vi.stubGlobal("document", {
     createElement: (tag: string) => new FakeElement(tag),
     getElementById: (id: string) => main.all().find((e) => e.id === id),
@@ -249,4 +256,78 @@ test("a setting shows the stored value, rejects bad input and saves good input",
   await fake.browser.storage.local.set({ "a.count": 8 });
   await flush();
   expect(input.value).toBe("8");
+});
+
+const byId = (id: string) => main.all().find((e) => e.id === id) as FakeElement;
+const section = (id: string) => row(id).closest("section") as FakeElement;
+const result = () => byId("search-status").textContent;
+
+function type(value: string) {
+  byId("search").value = value;
+  byId("search").fire("input");
+}
+
+/** Two categories, so that hiding one of them can be seen. */
+const searchable = () => [
+  fakeFeature("a", { name: "Tab groups", category: "tabs" }),
+  fakeFeature("b", { name: "Dark pages", category: "privacy" }),
+];
+
+test("search hides rows and categories at once and announces only after a pause", async () => {
+  await open(...searchable());
+  vi.useFakeTimers();
+  type("dar");
+  expect(row("a").hidden).toBe(true);
+  expect(section("a").hidden).toBe(true);
+  expect(row("b").hidden).toBe(false);
+  expect(section("b").hidden).toBe(false);
+  vi.advanceTimersByTime(400);
+  type("dark");
+  vi.advanceTimersByTime(400);
+  expect(result()).toBe("");
+  vi.advanceTimersByTime(100);
+  expect(result()).toBe("1 setting matches.");
+  vi.useRealTimers();
+});
+
+test("says when nothing matches, and takes it back when the field is emptied", async () => {
+  await open(...searchable());
+  vi.useFakeTimers();
+  type(" wibble ");
+  vi.runAllTimers();
+  expect(result()).toBe('No settings match "wibble".');
+  type("");
+  expect(result()).toBe("");
+  expect(section("a").hidden).toBe(false);
+  expect(section("b").hidden).toBe(false);
+  vi.useRealTimers();
+});
+
+test("Escape clears a filled search field and does nothing in an empty one", async () => {
+  await open(...searchable());
+  vi.useFakeTimers();
+  type("dark");
+  byId("search").fire("keydown", { key: "Escape" });
+  expect(byId("search").value).toBe("");
+  expect(row("a").hidden).toBe(false);
+  vi.runAllTimers();
+  expect(result()).toBe("");
+
+  row("a").hidden = true; // Would be reset if Escape filtered again.
+  byId("search").fire("keydown", { key: "Escape" });
+  expect(row("a").hidden).toBe(true);
+  vi.useRealTimers();
+});
+
+test("the filter holds while a feature is switched on and off", async () => {
+  await open(...searchable());
+  type("dark");
+  for (const on of [true, false]) {
+    await setEnabled("a", on);
+    await flush();
+    expect(toggle("a").checked).toBe(on);
+    expect(row("a").hidden).toBe(true);
+    expect(section("a").hidden).toBe(true);
+    expect(row("b").hidden).toBe(false);
+  }
 });

@@ -12,6 +12,7 @@ import {
 } from "../core/state";
 import { settingRow } from "./controls";
 import { groupByCategory, stopReason } from "./render";
+import { setupSearch } from "./search";
 import * as sections from "./sections";
 import { validateValue } from "./validate";
 
@@ -177,6 +178,7 @@ root.append(
     return section;
   }),
 );
+setupSearch(features);
 
 browser.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
