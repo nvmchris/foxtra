@@ -1,3 +1,5 @@
+import { setting } from "./settings";
+
 /** Domain (as returned by `normalizeDomain`) to rule. A rule covers all subdomains. */
 export type SiteRules = Record<string, "allow" | "block">;
 
@@ -38,3 +40,7 @@ export const isSiteRules = (value: unknown): value is SiteRules =>
     ([domain, rule]) =>
       normalizeDomain(domain) === domain && (rule === "allow" || rule === "block"),
   );
+
+/** The one definition of a feature's rules, for the feature itself and for the UI. */
+export const siteRulesSetting = (featureId: string) =>
+  setting<SiteRules>(`${featureId}.siteRules`, {}, isSiteRules);
