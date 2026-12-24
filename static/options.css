@@ -148,3 +148,12 @@ button {
   border-radius: 4px;
   padding: 0.25rem 0.5rem;
 }
+.permissions {
+  margin-top: 0.25rem;
+}
+.permission {
+  padding: 0.25rem 0;
+}
+.perm-status {
+  color: var(--muted);
+}

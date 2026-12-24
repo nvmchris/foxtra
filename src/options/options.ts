@@ -1,7 +1,7 @@
 import { reportError } from "../core/errors";
 import type { Control, Feature } from "../core/feature";
 import { features } from "../core/features";
-import { enableFeature } from "../core/permissions";
+import { enableFeature, type Needs, needsOf } from "../core/permissions";
 import { getSetting, type Setting, setSetting } from "../core/settings";
 import {
   type FeatureStatus,
@@ -12,6 +12,7 @@ import {
 } from "../core/state";
 import { settingRow } from "./controls";
 import { parseHash } from "./hash";
+import { permissionsPanel } from "./permissions-view";
 import { groupByCategory, stopReason } from "./render";
 import { setupSearch } from "./search";
 import * as sections from "./sections";
@@ -77,6 +78,45 @@ async function saveSetting(feature: Feature, s: Setting<unknown>, control: Contr
   }
 }
 
+/**
+ * Removes permissions (no user gesture needed, but it runs from a click). Running features that
+ * need them are switched off, so the switch shows Off as the permission is gone.
+ */
+function removeNeeds(feature: Feature, needs: Needs) {
+  const usesAny = (f: Feature) => {
+    const n = needsOf(f);
+    return (
+      n.permissions.some((p) => needs.permissions.includes(p)) ||
+      n.origins.some((o) => needs.origins.includes(o))
+    );
+  };
+  const stopping = features.filter((f) => statuses.get(f.id)?.enabled && usesAny(f));
+  return browser.permissions.remove(needs).then(
+    async (removed) => {
+      if (!removed)
+        return finish(feature, `Firefox did not remove a permission of ${feature.name}.`);
+      for (const other of stopping) await setEnabled(other.id, false);
+      return finish(feature);
+    },
+    (error) => {
+      void reportError(feature.id, "options page: remove permission", error);
+      return finish(feature, `Could not remove a permission of ${feature.name}.`);
+    },
+  );
+}
+
+/** Names of the features that are on and need `key` (a permission or a host pattern). */
+function stopsOn(key: string) {
+  return features
+    .filter((f) => {
+      const n = needsOf(f);
+      return (
+        statuses.get(f.id)?.enabled && ([...n.permissions, ...n.origins] as string[]).includes(key)
+      );
+    })
+    .map((f) => f.name);
+}
+
 function button(label: string, onClick: () => void) {
   const el = document.createElement("button");
   el.type = "button";
@@ -122,7 +162,8 @@ function renderFeatureRow(feature: Feature) {
   const grant = button("Grant permission again", () => void turnOn(feature));
   grant.hidden = true;
   const note = paragraph("", "status");
-  item.append(head, paragraph(feature.description), reason, grant, note);
+  const permissions = permissionsPanel(feature, (needs) => void removeNeeds(feature, needs));
+  item.append(head, paragraph(feature.description), reason, grant, permissions.el, note);
   for (const { setting, control } of feature.settings ?? []) {
     const field = settingRow(setting.key, control, (raw) =>
       saveSetting(feature, setting, control, raw),
@@ -142,6 +183,7 @@ function renderFeatureRow(feature: Feature) {
     if (!ungranted && document.activeElement === grant) toggle.focus();
     grant.hidden = !ungranted;
     setText(note, notes.get(feature.id) ?? "");
+    permissions.update(status.missing, stopsOn);
   });
   return item;
 }
