@@ -1,0 +1,25 @@
+{
+  "name": "foxtra",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Modular browser extension that improves everyday Firefox use",
+  "author": "nvmchris",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npm run build && web-ext run --source-dir dist",
+    "lint": "biome check . && tsc --noEmit",
+    "lint:ext": "web-ext lint --source-dir dist",
+    "format": "biome check --write .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/firefox-webext-browser": "^143.0.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "web-ext": "^10.10.0"
+  }
+}
