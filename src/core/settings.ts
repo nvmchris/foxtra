@@ -8,7 +8,7 @@ export interface Setting<T> {
   isValid(value: unknown): boolean;
 }
 
-/** Declare settings as constants in the feature file, and only there. */
+/** Declare settings as constants in the feature file (the popup's: in src/popup/), and only there. */
 export const setting = <T>(
   key: string,
   defaultValue: T,

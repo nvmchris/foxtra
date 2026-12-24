@@ -1,22 +1,40 @@
 import { reportError } from "../core/errors";
 import { features } from "../core/features";
+import { getSetting, setSetting } from "../core/settings";
 import { readSafeMode, readStatus } from "../core/state";
-import { enabledEntries, renderEntries } from "./render";
+import { renderArrange, rowsOf } from "./arrange";
+import { popupLayout, toLayout } from "./layout";
+import { arrangeEntries, enabledEntries, renderEntries } from "./render";
 import { showSite } from "./site-section";
 
 const list = document.querySelector<HTMLElement>("#features");
 const message = document.querySelector<HTMLElement>("#message");
 const safeModeNotice = document.querySelector<HTMLElement>("#safe-mode");
 const options = document.querySelector<HTMLButtonElement>("#options");
+const arrange = document.querySelector<HTMLElement>("#arrange");
+const arrangeToggle = document.querySelector<HTMLButtonElement>("#arrange-toggle");
+
+// Saves run one after the other, so that the latest layout is written last.
+let saving: Promise<unknown> = Promise.resolve();
+
+async function loadEntries() {
+  await saving;
+  const safeMode = await readSafeMode();
+  const statuses = await readStatus(features);
+  return {
+    layout: await getSetting(popupLayout),
+    safeMode,
+    statuses,
+    entries: enabledEntries(features, statuses, safeMode),
+  };
+}
 
 async function show() {
   if (!list || !message) return;
   try {
-    const safeMode = await readSafeMode();
+    const { layout, safeMode, statuses, entries } = await loadEntries();
     if (safeModeNotice) safeModeNotice.hidden = !safeMode;
-    const statuses = await readStatus(features);
-    const entries = enabledEntries(features, statuses, safeMode);
-    renderEntries(list, entries, document, reportError);
+    renderEntries(list, arrangeEntries(entries, layout), document, reportError);
     message.textContent = entries.length ? "" : "No features are on.";
     const on = features.filter((f) => statuses.some((s) => s.id === f.id && s.enabled));
     await showSite(on, document);
@@ -31,6 +49,38 @@ options?.addEventListener("click", () => {
   browser.runtime.openOptionsPage().catch(() => {
     if (message) message.textContent = "The options page is not available.";
   });
+});
+
+let arranging = false;
+arrangeToggle?.addEventListener("click", async () => {
+  if (!list || !message || !arrange || !arrangeToggle) return;
+  arranging = !arranging;
+  arrangeToggle.textContent = arranging ? "Done arranging" : "Arrange actions";
+  arrangeToggle.setAttribute("aria-expanded", String(arranging));
+  list.hidden = arranging;
+  arrange.hidden = !arranging;
+  if (!arranging) return show();
+  // An editor from an earlier visit must not stay usable if this load fails.
+  arrange.replaceChildren();
+  message.textContent = "";
+  try {
+    const { layout, entries } = await loadEntries();
+    renderArrange(
+      arrange,
+      rowsOf(entries, layout),
+      (rows) => {
+        const saved = saving.then(async () =>
+          setSetting(popupLayout, toLayout(rows, await getSetting(popupLayout))),
+        );
+        saving = saved.catch(() => {});
+        return saved;
+      },
+      document,
+    );
+  } catch (error) {
+    message.textContent = "Could not read the settings.";
+    await reportError("popup", "read the settings", error);
+  }
 });
 
 show();
