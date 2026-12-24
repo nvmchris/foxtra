@@ -16,7 +16,7 @@ body {
   display: flex;
   align-items: center;
   content-visibility: auto;
-  contain-intrinsic-size: auto 28px;
+  contain-intrinsic-size: auto var(--row-height, 32px);
   padding-inline-start: calc(var(--depth, 0) * 16px);
 }
 
@@ -27,7 +27,12 @@ body {
 .toggle {
   order: -1;
   flex: none;
-  width: 1em;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  /* A target of at least 24 by 24 px, also in compact rows. */
+  width: 24px;
+  min-height: 24px;
   text-align: center;
   user-select: none;
   cursor: pointer;
@@ -64,6 +69,7 @@ body {
 
 .tab {
   display: block;
+  min-height: 32px;
 }
 
 .tab:hover {
@@ -166,4 +172,19 @@ body {
 .tab-menu button:focus-visible {
   background: Highlight;
   color: HighlightText;
+}
+
+/* Compact mode: set by src/sidebar/compact.ts. --row-height is 24 px or more, so rows stay clickable. */
+[data-compact] .tab {
+  min-height: var(--row-height);
+  padding-block: 0;
+}
+
+/* Rows have paint containment, which clips outlines drawn outside the button. */
+[data-compact] .tab:focus-visible {
+  outline-offset: -2px;
+}
+
+[data-compact] .tab[aria-current="true"]:focus-visible {
+  outline-color: HighlightText;
 }
