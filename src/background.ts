@@ -1,6 +1,11 @@
-import { type Feature, startFeatures } from "./features";
+import type { Feature } from "./core/feature";
+import { createRuntime } from "./core/runtime";
 
 const features: Feature[] = [];
 
-const { enabledFeatures = [] } = await browser.storage.local.get("enabledFeatures");
-await startFeatures(features, new Set(enabledFeatures));
+// No await above this line: listeners must be added while the script first runs.
+const runtime = createRuntime(features);
+
+browser.storage.local.get("enabledFeatures").then(({ enabledFeatures = [] }) => {
+  runtime.apply(new Set(enabledFeatures));
+});
