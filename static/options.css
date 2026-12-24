@@ -195,3 +195,15 @@ button {
 .toast button {
   margin-top: 0;
 }
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font:
+    0.875rem / 1.4 ui-monospace,
+    monospace;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.5rem;
+}
