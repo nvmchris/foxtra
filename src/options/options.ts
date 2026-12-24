@@ -177,9 +177,6 @@ root.append(
     return section;
   }),
 );
-for (const addSection of Object.values(sections) as sections.Section[]) {
-  addSection(root.parentElement as HTMLElement);
-}
 
 browser.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
@@ -189,3 +186,7 @@ browser.storage.onChanged.addListener((changes, area) => {
 browser.permissions.onAdded.addListener(changed);
 browser.permissions.onRemoved.addListener(changed);
 void refresh();
+// Last, so that the page reads and follows the state before any section does.
+for (const addSection of Object.values(sections) as sections.Section[]) {
+  addSection(root.parentElement as HTMLElement);
+}

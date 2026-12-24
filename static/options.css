@@ -69,6 +69,12 @@ section > label,
   gap: 0.5rem;
   font-weight: 600;
 }
+.export label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
 .state {
   color: var(--muted);
 }
