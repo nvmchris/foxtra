@@ -158,8 +158,29 @@ export function fakeBrowser() {
       return structuredClone(await answer);
     },
   };
+  type Tab = { id: number; windowId?: number; groupId?: number };
+  let nextGroupId = 100;
   const tabs = {
-    query: async (_filter?: { discarded?: boolean }): Promise<{ id: number }[]> => [{ id: 1 }],
+    /** The open tabs. Tests may replace them. */
+    rows: [{ id: 1 }] as Tab[],
+    onCreated: new FakeEvent<[Tab]>(),
+    onUpdated: new FakeEvent<[number, object, Tab]>(),
+    query: async ({ windowId }: { windowId?: number; discarded?: boolean } = {}) =>
+      structuredClone(tabs.rows.filter((t) => windowId === undefined || t.windowId === windowId)),
+    /** Rejects as a whole for a closed tab or a gone group, like Firefox. */
+    async group({ tabIds, groupId }: { tabIds: number[]; groupId?: number }) {
+      const members = tabIds.map((id) => {
+        const tab = tabs.rows.find((t) => t.id === id);
+        if (!tab) throw new Error(`Invalid tab ID: ${id}`);
+        return tab;
+      });
+      if (groupId !== undefined && !tabs.rows.some((t) => t.groupId === groupId)) {
+        throw new Error(`No group with id: ${groupId}`);
+      }
+      const id = groupId ?? nextGroupId++;
+      for (const tab of members) tab.groupId = id;
+      return id;
+    },
     sendMessage: vi.fn(async (_tabId: number, _message: unknown) => {}),
   };
   const alarms = fakeAlarms();
@@ -178,6 +199,8 @@ export function fakeBrowser() {
     runtime.onStartup.listeners.clear();
     runtime.onInstalled.listeners.clear();
     onMessage.listeners.clear();
+    tabs.onCreated.listeners.clear();
+    tabs.onUpdated.listeners.clear();
     alarms.onAlarm.listeners.clear();
   };
   vi.stubGlobal("browser", browser);
