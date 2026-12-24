@@ -268,6 +268,11 @@ test("a setting shows the stored value, rejects bad input and saves good input",
   expect(fake.browser.storage.local.data["a.count"]).toBe(5);
   expect(input.attributes["aria-invalid"]).toBeUndefined();
 
+  const undo = main.all().find((e) => e.textContent === "Undo" && e.tag === "button");
+  undo?.fire("click");
+  await flush();
+  expect(input.value).toBe("3");
+
   await fake.browser.storage.local.set({ "a.count": 8 });
   await flush();
   expect(input.value).toBe("8");

@@ -8,3 +8,4 @@ export { exportSection } from "./export-section";
 export { safeModeSection } from "./safe-mode-section";
 export { shortcutsSection } from "./shortcuts";
 export { siteRulesSection } from "./site-rules";
+export { undoToast } from "./toast";
