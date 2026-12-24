@@ -36,3 +36,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Features can show a short text on the toolbar button; the most recent one is shown, and it can be turned off
 - The toolbar icon matches the light or dark theme
 - The toolbar icon's right-click menu has the actions of the features that are on, and a switch to pause all features
+- The toolbar popup can be used with the arrow keys
