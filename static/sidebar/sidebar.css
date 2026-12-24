@@ -134,3 +134,36 @@ body {
   flex-basis: 100%;
   margin: 0;
 }
+
+.tab-menu {
+  position: fixed;
+  z-index: 1;
+  min-width: 160px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid ButtonBorder;
+  border-radius: 6px;
+  background: Canvas;
+  color: CanvasText;
+  box-shadow: 0 2px 8px color-mix(in srgb, CanvasText 25%, transparent);
+}
+
+.tab-menu button {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab-menu button:hover,
+.tab-menu button:focus-visible {
+  background: Highlight;
+  color: HighlightText;
+}

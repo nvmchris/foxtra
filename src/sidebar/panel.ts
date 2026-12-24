@@ -3,6 +3,7 @@ import { type Feature, on } from "../core/feature";
 import { features } from "../core/features";
 import { enableFeature } from "../core/permissions";
 import { isStateKey, readStatus } from "../core/state";
+import { sidebarContextMenu } from "../features/sidebar-context-menu";
 import { tabSidebar } from "../features/tab-sidebar";
 import { parentsFromOpeners } from "../shared/tab-tree";
 import { closeTabs } from "./close";
@@ -19,6 +20,7 @@ import {
   type ViewRow,
 } from "./model";
 import { Selection } from "./selection";
+import { closeMenu, initTabMenu } from "./tab-menu";
 
 // The only file that touches the DOM. The rules live in model.ts and selection.ts.
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -437,6 +439,7 @@ function start() {
 
 function stopTabs() {
   if (!removers) return;
+  closeMenu(false);
   for (const remove of removers) remove?.();
   removers = undefined;
   list.hidden = true;
@@ -573,6 +576,13 @@ pinSelected.addEventListener("click", () => {
 closeSelected.addEventListener("click", () => close(selection.ordered(visibleIds())));
 closeAnyway.addEventListener("click", () => close(waiting, true));
 clearSelection.addEventListener("click", () => show(selection.clear()));
+
+initTabMenu(list, {
+  isOn: () => enabledList.some((f) => f.id === sidebarContextMenu.id),
+  // The menu of a selected row acts on the selection, of any other row on that tab alone.
+  targets: (id) => (selection.has(id) ? selection.ordered(visibleIds()) : [id]),
+  close,
+});
 
 action.addEventListener("click", () => onAction?.());
 
