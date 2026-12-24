@@ -78,6 +78,8 @@ export function planDomainGroups(
   tabs: readonly TabInfo[],
   minTabs: number,
   owned?: ReadonlyMap<number, string>,
+  /** What tabs are grouped by; `DomainPlan.domain` holds it. */
+  keyOf: (url: string | undefined) => string | undefined = domainOf,
 ): DomainPlan[] {
   if (!Number.isInteger(minTabs) || minTabs < 1) return [];
   const bucket = (t: TabInfo, domain: string) => `${t.windowId}|${Boolean(t.incognito)}|${domain}`;
@@ -88,7 +90,7 @@ export function planDomainGroups(
   for (const t of tabs) {
     if (t.groupId === undefined || t.groupId < 0 || t.id === undefined || t.windowId === undefined)
       continue;
-    const domain = domainOf(t.url) ?? null;
+    const domain = keyOf(t.url) ?? null;
     const seen = groupDomain.get(t.groupId);
     groupDomain.set(t.groupId, seen === undefined || seen === domain ? domain : null);
   }
@@ -103,7 +105,7 @@ export function planDomainGroups(
   for (const t of tabs) {
     if (t.id === undefined || t.windowId === undefined || t.pinned) continue;
     if (t.groupId !== undefined && t.groupId >= 0) continue;
-    const domain = domainOf(t.url);
+    const domain = keyOf(t.url);
     if (!domain) continue;
     const key = bucket(t, domain);
     counts.set(key, (counts.get(key) ?? 0) + 1);

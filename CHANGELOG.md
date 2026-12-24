@@ -50,3 +50,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A tab can be snoozed from the toolbar popup and returns at the chosen time, also after a restart (off by default; asks for the Tabs and Cookies permissions; private tabs cannot be snoozed)
 - The number of open tabs can be limited per window or in total: a notification says when it is exceeded and the toolbar popup offers tabs to close, nothing closes by itself (off by default; asks for the Tabs, Cookies and Notifications permissions)
 - Tabs of listed sites are muted by default; a tab you unmute stays unmuted (off by default; asks for the Tabs permission)
+- Tabs can be grouped by custom rules: a domain or URL pattern, first matching rule wins (off by default; asks for the Tabs permission; cannot be on together with grouping by domain)
