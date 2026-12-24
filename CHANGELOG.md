@@ -78,3 +78,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The tabs of all normal windows can be merged into one from the toolbar popup, keeping pinned tabs and groups, and the merge undone (off by default; asks for the Tab groups permission)
 - The toolbar popup counts open tabs by domain, window and age, locally (off by default; asks for the Tabs permission)
 - Tabs playing sound are listed in the popup, with buttons to mute them or jump to them (off by default; asks for the Tabs permission)
+- Recently closed tabs are listed with title and time in the toolbar popup and can be reopened; private tabs are never listed (off by default; asks for the Sessions and Tabs permissions)
