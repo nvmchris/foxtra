@@ -4,6 +4,8 @@
   "version": "0.0.0",
   "description": "Modular extras for tabs, privacy, reading and more.",
   "permissions": ["storage"],
+  "optional_permissions": ["scripting"],
+  "optional_host_permissions": ["<all_urls>"],
   "background": { "scripts": ["background.js"], "type": "module" },
   "browser_specific_settings": {
     "gecko": {
