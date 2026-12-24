@@ -73,3 +73,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tabs of the current window can be sorted by title, domain or last use from the toolbar popup, and the previous order restored; pinned tabs and tab groups stay as they are (off by default; asks for the Tabs permission)
 - New tabs can open next to the current tab, at the end, or at the start (off by default)
 - The tab to focus after closing the active one can be chosen: left, right, opener or last used (off by default)
+- Selected tabs or all tabs of a window can be copied as text, Markdown or HTML from the toolbar popup (off by default; asks for the Tabs permission)
