@@ -11,6 +11,7 @@ import {
   setEnabled,
 } from "../core/state";
 import { settingRow } from "./controls";
+import { parseHash } from "./hash";
 import { groupByCategory, stopReason } from "./render";
 import { setupSearch } from "./search";
 import * as sections from "./sections";
@@ -18,6 +19,9 @@ import { validateValue } from "./validate";
 
 const root = document.getElementById("features") as HTMLElement;
 const pageError = document.getElementById("error") as HTMLElement;
+const notice = document.getElementById("notice") as HTMLElement;
+/** Feature id to its row, for the address hash. Looked up by key only, never built into a selector. */
+const featureRows = new Map<string, HTMLElement>();
 /** Why the last attempt to switch a feature failed, shown until the next change. */
 const notes = new Map<string, string>();
 let statuses = new Map<string, FeatureStatus>();
@@ -92,6 +96,8 @@ function renderFeatureRow(feature: Feature) {
   const item = document.createElement("li");
   item.className = "feature";
   item.id = `feature-${feature.id}`;
+  item.setAttribute("tabindex", "-1"); // Focusable by script, for the address hash.
+  featureRows.set(feature.id, item);
 
   const head = document.createElement("div");
   head.className = "feature-head";
@@ -180,6 +186,31 @@ root.append(
 );
 setupSearch(features);
 
+/** Scrolls to and focuses the feature named in the address hash, or says that none matches. */
+function openFromHash() {
+  const raw = location.hash.slice(1);
+  if (raw === "") {
+    setText(notice, "");
+    return;
+  }
+  const id = parseHash(location.hash);
+  const row = id === null ? undefined : featureRows.get(id);
+  if (!row) {
+    setText(notice, `No feature called "${id ?? raw}". Showing all settings.`);
+    return;
+  }
+  setText(notice, "");
+  // A search filter may be hiding the row.
+  if (row.hidden) {
+    const search = document.getElementById("search") as HTMLInputElement;
+    search.value = "";
+    search.dispatchEvent(new Event("input"));
+  }
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  row.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  row.focus({ preventScroll: true });
+}
+
 browser.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
   if (Object.keys(changes).some(isStateKey)) changed();
@@ -187,6 +218,8 @@ browser.storage.onChanged.addListener((changes, area) => {
 });
 browser.permissions.onAdded.addListener(changed);
 browser.permissions.onRemoved.addListener(changed);
+window.addEventListener("hashchange", openFromHash);
+openFromHash();
 void refresh();
 // Last, so that the page reads and follows the state before any section does.
 for (const addSection of Object.values(sections) as sections.Section[]) {
