@@ -3,6 +3,7 @@ import { announceStop, unregisterScripts } from "./content-scripts";
 import { reportError } from "./errors";
 import type { Feature } from "./feature";
 import { recordInstall } from "./lifecycle";
+import { migrate } from "./migrations";
 import { createRuntime } from "./runtime";
 import { isStateKey, readStatus } from "./state";
 
@@ -31,8 +32,10 @@ export function boot(features: Feature[]) {
     if ((await unregisterScripts(id)) || wasOn) await announceStop(id);
   };
   const runtime = createRuntime(features, remember, primeLater);
-  let queue: Promise<void> = browser.storage.session
-    .get(RUNNING)
+  // Settings get their current shape before any feature reads them.
+  let queue: Promise<void> = migrate()
+    .catch((error) => reportError("core", "migrate settings", error))
+    .then(() => browser.storage.session.get(RUNNING))
     .then((stored) => {
       for (const id of (stored[RUNNING] ?? []) as string[]) running.add(id);
       runtime.restore(running);

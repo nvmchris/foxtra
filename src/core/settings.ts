@@ -1,4 +1,5 @@
 import { on } from "./feature";
+import { needsMigration } from "./migrations";
 
 export interface Setting<T> {
   /** `<feature id>.<name>`, used in storage.local. */
@@ -24,6 +25,8 @@ export async function getSetting<T>(s: Setting<T>): Promise<T> {
 
 export async function setSetting<T>(s: Setting<T>, value: T) {
   if (!s.isValid(value)) throw new TypeError(`Invalid value for setting "${s.key}"`);
+  // After a failed migration or a downgrade, writing could destroy the stored data.
+  if (await needsMigration()) throw new Error("Stored settings have another schema version");
   await browser.storage.local.set({ [s.key]: value });
 }
 
