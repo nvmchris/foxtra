@@ -146,6 +146,8 @@ export function fakeBrowser() {
   const onMessage = new FakeEvent<[unknown, unknown]>();
   const runtime = {
     onStartup: new FakeEvent<[]>(),
+    onInstalled: new FakeEvent<[{ reason: string; previousVersion?: string }]>(),
+    getManifest: () => ({ version: "2.0.0" }),
     onMessage,
     /** Who `sendMessage` claims to be. */
     sender: {} as { tab?: { id: number } },
@@ -173,6 +175,7 @@ export function fakeBrowser() {
     permissions.onAdded.listeners.clear();
     permissions.onRemoved.listeners.clear();
     runtime.onStartup.listeners.clear();
+    runtime.onInstalled.listeners.clear();
     onMessage.listeners.clear();
     alarms.onAlarm.listeners.clear();
   };
