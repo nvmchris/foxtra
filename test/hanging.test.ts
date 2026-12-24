@@ -80,3 +80,17 @@ test("a start that finishes during a retry does not undo the retry", async () =>
   await vi.advanceTimersByTimeAsync(0);
   expect([runtime.isRunning("a"), stop.mock.calls.length]).toEqual([true, 1]);
 });
+
+test("a start that finishes late is cleaned up like a stop", async () => {
+  let finish = () => {};
+  const start = () => new Promise<void>((resolve) => (finish = resolve));
+  const remember = vi.fn();
+  const runtime = createRuntime([fakeFeature("a", { start })], remember);
+  runtime.apply(new Set(["a"]));
+  await vi.advanceTimersByTimeAsync(10_000);
+  remember.mockClear();
+  // It may have registered scripts or alarms just now: those are cleared again.
+  finish();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(remember.mock.calls).toEqual([["a", false]]);
+});

@@ -18,6 +18,8 @@ interface Slot {
   feature: Feature;
   /** Unknown until the first `apply`. */
   running?: boolean;
+  /** Was running before the background page was suspended. */
+  wasRunning?: boolean;
   /** Start and stop calls of one feature run one after another. */
   queue: Promise<void>;
   pending: number;
@@ -28,7 +30,10 @@ interface Slot {
  * Must be created synchronously at the top level of the background script: it adds
  * every feature's listeners right away, so events that woke the page are not lost.
  */
-export function createRuntime(features: Feature[]) {
+export function createRuntime(
+  features: Feature[],
+  remember: (id: string, running: boolean) => unknown = () => {},
+) {
   let wanted: ReadonlySet<string> = new Set();
   let markReady = () => {};
   const ready = new Promise<void>((resolve) => {
@@ -112,6 +117,7 @@ export function createRuntime(features: Feature[]) {
     const want = wanted.has(slot.feature.id);
     if (want === slot.running) return;
     if (want) {
+      await remember(slot.feature.id, true); // Before start: a partial start counts too.
       let started: Promise<void> | undefined;
       try {
         attach(slot);
@@ -126,17 +132,26 @@ export function createRuntime(features: Feature[]) {
         // Queued, so that it cannot run into a later start.
         started?.then(
           () => {
-            slot.queue = slot.queue.then(() => (slot.running ? undefined : stop(slot)));
+            slot.queue = slot.queue
+              .then(async () => {
+                if (slot.running) return;
+                await stop(slot);
+                await remember(slot.feature.id, false); // Scripts and alarms it added.
+              })
+              .catch((error) => report(slot, "clean up", error));
           },
           () => {},
         );
       }
-    } else if (slot.running) {
+    } else if (slot.running || slot.wasRunning) {
+      // Also after a wake-up: what `start` did to tabs or menus may still be there.
       slot.running = false;
       await stop(slot);
     }
     slot.running = false;
+    slot.wasRunning = false;
     detach(slot);
+    await remember(slot.feature.id, false);
   }
 
   for (const slot of slots) {
@@ -156,6 +171,10 @@ export function createRuntime(features: Feature[]) {
         console.error("Could not answer a message", error);
         return { ok: false, error: error instanceof Error ? error.message : String(error) };
       }
+    },
+    /** Tells which features ran before a suspension. Call before the first `apply`. */
+    restore(ids: ReadonlySet<string>) {
+      for (const slot of slots) slot.wasRunning = ids.has(slot.feature.id);
     },
     /** Starts and stops features until exactly the given ids run. */
     apply(ids: ReadonlySet<string>) {
