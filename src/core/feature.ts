@@ -32,6 +32,11 @@ export interface Feature {
   permissions?: browser._manifest.OptionalPermission[];
   /** Host permissions as match patterns, covered by `optional_host_permissions`. */
   origins?: string[];
+  /**
+   * This feature checks its site rules, stored as the setting `<id>.siteRules`
+   * (default `{}`, validated with `isSiteRules`). Only then does the UI offer them.
+   */
+  siteRules?: true;
   /** Browser event listeners. The core adds and removes them; see `on`. */
   listeners?: Listener[];
   /** Answers to messages sent with `send` while the feature runs. */
