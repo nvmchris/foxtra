@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light dark;
+  font:
+    13px system-ui,
+    sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 8px;
+  background: Canvas;
+  color: CanvasText;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 28px;
+}
+
+#message {
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+
+.tab,
+#action {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+#action {
+  margin-bottom: 8px;
+  background: ButtonFace;
+  color: ButtonText;
+  border: 1px solid ButtonBorder;
+}
+
+.tab {
+  display: block;
+}
+
+.tab:hover {
+  background: color-mix(in srgb, CanvasText 10%, transparent);
+}
+
+.tab[aria-current="true"] {
+  background: Highlight;
+  color: HighlightText;
+}
+
+:focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: 1px;
+}
