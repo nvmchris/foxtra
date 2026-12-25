@@ -39,3 +39,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The settings are backed up before updates convert them and before they are replaced; the last five backups can be restored on the options page
 - Settings can be imported from an exported file: it is checked and converted first, and the changes are shown before you apply them
 - One feature or everything can be reset to the defaults, after a confirmation that lists what will be lost
+- Settings profiles can be created, renamed, deleted and switched; switching starts and stops the matching features
