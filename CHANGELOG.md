@@ -52,3 +52,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tabs of listed sites are muted by default; a tab you unmute stays unmuted (off by default; asks for the Tabs permission)
 - Tabs can be grouped by custom rules: a domain or URL pattern, first matching rule wins (off by default; asks for the Tabs permission; cannot be on together with grouping by domain)
 - Tab groups can be collapsed after a set idle time, the group with the active tab stays open (off by default; asks for the Tab groups permission)
+- Groups made by domain or rule can get a name and a color automatically; names you set are kept (off by default; asks for the Tab groups permission)
