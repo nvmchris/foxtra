@@ -57,3 +57,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tabs in groups can be searched from the toolbar popup, which opens a collapsed group to show the result (off by default; asks for the Tabs and Tab groups permissions)
 - A whole tab group can be unloaded from the toolbar popup, except the active tab and protected tabs (off by default; asks for the Tabs and Tab groups permissions)
 - Tab groups can be sorted by name, last use or size from the toolbar popup (off by default; asks for the Tabs and Tab groups permissions)
+- A tab group can be copied as Markdown or HTML links with its name, from the toolbar popup (off by default; asks for the Tabs and Tab groups permissions)

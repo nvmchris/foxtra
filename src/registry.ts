@@ -11,6 +11,7 @@ export { tabGroupCollapse } from "./features/tab-group-collapse";
 export { tabGroupNames } from "./features/tab-group-names";
 export { tabGroupsByDomain } from "./features/tab-groups-by-domain";
 export { tabGroupsByRules } from "./features/tab-groups-by-rules";
+export { tabGroupsExport } from "./features/tab-groups-export";
 export { tabGroupsSaved } from "./features/tab-groups-saved";
 export { tabGroupsSearch } from "./features/tab-groups-search";
 export { tabGroupsSort } from "./features/tab-groups-sort";
