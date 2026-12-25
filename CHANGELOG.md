@@ -14,13 +14,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Features that cannot work together are not switched on at the same time
 - Settings are kept, and converted when their format changes in an update
 - An options page lists every feature by category, with a switch and its status, and a safe mode switch
-- An options page lists every feature by category, with a switch and its status
 - Feature settings are edited on the options page: switch, text, number, select or list, with an inline error for invalid input
 - Settings and the feature selection can be exported to a JSON file from the options page
 - A toolbar popup lists the features that are on, with a button to the options
 - Features that are on can add buttons to the toolbar popup; unavailable ones are disabled with the reason
 - Foxtra can detect tabs with unsaved form input, for closing and unloading features to leave alone; only a yes or no per tab is stored
-- Tabs of one domain can be grouped together (off by default; asks for the Tab groups and Tabs permissions; groups stay when switched off)
+- Tabs of one domain can be grouped together (off by default; asks for the Tabs permission; groups stay when switched off)
 - Tab sidebar lists the tabs of the window, pinned tabs first (off by default)
-- Tabs of one domain can be grouped together (off by default; asks for the Tab groups and Tabs permissions)
 - All normal windows can be saved as a session, with tab order, pinned tabs, groups and containers (off by default; asks for the Tabs and Tab groups permissions; private windows are never saved)
