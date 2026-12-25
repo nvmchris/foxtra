@@ -1,3 +1,4 @@
+import { conflictMessage, inConflict } from "./conflicts";
 import type { Feature } from "./feature";
 import { setEnabled } from "./state";
 
@@ -20,11 +21,15 @@ export const describeNeeds = ({ permissions, origins }: Needs) =>
   ].join(", ");
 
 /**
+ * `enabled` are the features that are on now (see `readStatus`); load them before the click.
+ *
  * Asks for the feature's permissions and switches it on. Call it directly in a click
  * handler of an extension page, with no `await` before it, or Firefox refuses to ask.
  * Also the way to grant revoked permissions again.
  */
-export async function enableFeature(feature: Feature): Promise<EnableResult> {
+export async function enableFeature(feature: Feature, enabled: Feature[]): Promise<EnableResult> {
+  const blockers = enabled.filter((other) => inConflict(feature, other));
+  if (blockers.length) return { ok: false, reason: conflictMessage(feature, blockers) };
   const needs = needsOf(feature);
   if (needs.permissions.length || needs.origins.length) {
     const refused = `${feature.name} stays off. It needs ${describeNeeds(needs)}`;
