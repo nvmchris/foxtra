@@ -1,7 +1,6 @@
 {
   "manifest_version": 3,
   "name": "Foxtra",
-  "version": "0.0.0",
   "description": "Modular extras for tabs, privacy, reading and more.",
   "permissions": ["alarms", "storage"],
   "optional_permissions": ["scripting"],
