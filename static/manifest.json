@@ -3,7 +3,7 @@
   "name": "Foxtra",
   "description": "Modular extras for tabs, privacy, reading and more.",
   "permissions": ["alarms", "storage"],
-  "optional_permissions": ["scripting", "tabs"],
+  "optional_permissions": ["scripting", "tabGroups", "tabs"],
   "sidebar_action": {
     "default_title": "Foxtra Tabs",
     "default_panel": "sidebar/sidebar.html",
