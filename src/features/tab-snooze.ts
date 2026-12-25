@@ -118,7 +118,12 @@ async function render(el: HTMLElement) {
       const wakeAt = new Date(input.value).getTime();
       if (!(wakeAt > Date.now())) return "Choose a time in the future.";
       const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-      await send("tab-snooze/snooze", { tabId: tab.id as number, wakeAt });
+      try {
+        await send("tab-snooze/snooze", { tabId: tab.id as number, wakeAt });
+      } catch (error) {
+        // Says why, for example that the tab is locked.
+        return `Not snoozed: ${(error as Error).message}.`;
+      }
       return "Snoozed.";
     }),
   );

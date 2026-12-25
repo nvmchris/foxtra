@@ -42,6 +42,10 @@ test("private, locked and unsaved-form tabs are not closed", async () => {
   await fake.browser.storage.session.set({ "tab-form-guard:dirty": [2] });
   await expect(snooze(1)).rejects.toThrow("Private");
   await expect(snooze(2)).rejects.toThrow("unsaved");
+  await fake.browser.storage.local.set({ "enabled:tab-lock": true });
+  Object.assign(fake.browser, { sessions: { getTabValue: async (id: number) => id === 2 } });
+  await fake.browser.storage.session.set({ "tab-form-guard:dirty": [] });
+  await expect(snooze(2)).rejects.toThrow("locked");
   expect(fake.state.rows).toHaveLength(2);
   expect(await snoozed()).toEqual([]);
 });
