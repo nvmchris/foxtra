@@ -49,3 +49,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tabs left or right of the current one, of its domain or unused for a set number of days can be closed from the toolbar popup, which shows the count first and can reopen them (off by default; asks for the Tabs and Cookies permissions)
 - A tab can be snoozed from the toolbar popup and returns at the chosen time, also after a restart (off by default; asks for the Tabs and Cookies permissions; private tabs cannot be snoozed)
 - The number of open tabs can be limited per window or in total: a notification says when it is exceeded and the toolbar popup offers tabs to close, nothing closes by itself (off by default; asks for the Tabs, Cookies and Notifications permissions)
+- Tabs of listed sites are muted by default; a tab you unmute stays unmuted (off by default; asks for the Tabs permission)
