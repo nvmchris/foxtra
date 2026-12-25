@@ -8,6 +8,7 @@ export { tabDuplicateWarning } from "./features/tab-duplicate-warning";
 export { tabDuplicates } from "./features/tab-duplicates";
 export { tabFormGuard } from "./features/tab-form-guard";
 export { tabGroupCollapse } from "./features/tab-group-collapse";
+export { tabGroupNames } from "./features/tab-group-names";
 export { tabGroupsByDomain } from "./features/tab-groups-by-domain";
 export { tabGroupsByRules } from "./features/tab-groups-by-rules";
 export { tabLimit } from "./features/tab-limit";
