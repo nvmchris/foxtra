@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { handle, type TabInfo, TabListModel } from "../src/sidebar/model";
+import { differences, handle, type TabInfo, TabListModel } from "../src/sidebar/model";
 
 const tab = (id: number, index: number, extra: Partial<TabInfo> = {}): TabInfo => ({
   id,
@@ -83,4 +83,104 @@ test("a pin change moves the tab to the pinned part", () => {
   handle(model, 1, { type: "updated", windowId: 1, tab: pinned, pinnedChanged: true });
   expect(model.ids()).toEqual([3, 1, 2]);
   expect(model.get(3)?.pinned).toBe(true);
+});
+
+const chain = () => {
+  const model = new TabListModel();
+  model.load([tab(1, 0), tab(2, 1), tab(3, 2)]);
+  return model;
+};
+const shape = (model: TabListModel) => model.view().map((row) => [row.id, row.depth]);
+
+test("a child is placed right after its opener, not at its strip index", () => {
+  const model = chain();
+  expect([...model.setParent(3, 1)].sort()).toEqual([1, 3]);
+  expect(shape(model)).toEqual([
+    [1, 0],
+    [3, 1],
+    [2, 0],
+  ]);
+});
+
+test("a link that would make a cycle is rejected", () => {
+  const model = chain();
+  model.setParent(2, 1);
+  model.setParent(3, 2);
+  expect(model.setParent(1, 3).size).toBe(0);
+  expect(shape(model)).toEqual([
+    [1, 0],
+    [2, 1],
+    [3, 2],
+  ]);
+});
+
+test("collapsing a branch hides its descendants and expanding shows them again", () => {
+  const model = chain();
+  model.setParent(2, 1);
+  model.setParent(3, 2);
+  expect([...model.toggle(1)].sort()).toEqual([1, 2, 3]);
+  expect(model.view().map((row) => [row.id, row.hidden, row.expanded])).toEqual([
+    [1, false, false],
+    [2, true, true],
+    [3, true, true],
+  ]);
+  expect([...model.toggle(1)].sort()).toEqual([1, 2, 3]);
+  expect(model.view().every((row) => !row.hidden)).toBe(true);
+});
+
+test("a tab without children cannot be collapsed", () => {
+  const model = chain();
+  expect(model.toggle(3).size).toBe(0);
+});
+
+test("closing a parent makes its children top-level, with their own children kept", () => {
+  const model = chain();
+  model.setParent(2, 1);
+  model.setParent(3, 2);
+  expect(shape(model)).toEqual([
+    [1, 0],
+    [2, 1],
+    [3, 2],
+  ]);
+  expect([...model.remove(1)].sort()).toEqual([1, 2, 3]);
+  expect(shape(model)).toEqual([
+    [2, 0],
+    [3, 1],
+  ]);
+});
+
+test("a restored tree is rebuilt from the stored parents", () => {
+  const model = new TabListModel();
+  model.load([tab(1, 0), tab(2, 1), tab(3, 2)], new Map([[3, 1]]));
+  expect(shape(model)).toEqual([
+    [1, 0],
+    [3, 1],
+    [2, 0],
+  ]);
+});
+
+test("a pin change that keeps the pin state keeps the tab under its opener", () => {
+  const model = chain();
+  model.setParent(3, 1);
+  handle(model, 1, { type: "updated", windowId: 1, tab: tab(3, 2), pinnedChanged: true });
+  expect(shape(model)).toEqual([
+    [1, 0],
+    [3, 1],
+    [2, 0],
+  ]);
+});
+
+test("rows that a change to another tab moved, showed or re-indented are reported", () => {
+  const model = new TabListModel();
+  model.load([tab(1, 0), tab(2, 1)], new Map([[2, 1]]));
+  model.toggle(1);
+  let before = model.view();
+  // Pinning a collapsed parent leaves the child as a visible top level row.
+  model.add(tab(1, 0, { pinned: true }));
+  expect([...differences(before, model.view())]).toContain(2);
+  model.add(tab(1, 0));
+  before = model.view();
+  // Closing the last child takes the branch sign off the parent.
+  model.remove(2);
+  expect([...differences(before, model.view())]).toContain(1);
 });

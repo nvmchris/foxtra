@@ -12,15 +12,25 @@ body {
   color: CanvasText;
 }
 
-ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-li {
+.row {
+  display: flex;
+  align-items: center;
   content-visibility: auto;
   contain-intrinsic-size: auto 28px;
+  padding-inline-start: calc(var(--depth, 0) * 16px);
+}
+
+.row[hidden] {
+  display: none;
+}
+
+.toggle {
+  order: -1;
+  flex: none;
+  width: 1em;
+  text-align: center;
+  user-select: none;
+  cursor: pointer;
 }
 
 #message {
