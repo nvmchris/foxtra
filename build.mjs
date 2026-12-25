@@ -42,5 +42,16 @@ await build({
   entryNames: "sidebar/sidebar",
   format: "esm",
 });
+// The changelog text is bundled at build time: CHANGELOG.md stays the only source.
+const changelogPage = ["src/options/changelog-page.ts"].filter(existsSync);
+await build({
+  ...options,
+  entryPoints: changelogPage,
+  outbase: "src/options",
+  format: "esm",
+  define: changelogPage.length
+    ? { __CHANGELOG__: JSON.stringify(readFileSync("CHANGELOG.md", "utf8")) }
+    : {},
+});
 // Content scripts are not modules.
 await build({ ...options, entryPoints: contentScripts, format: "iife" });
