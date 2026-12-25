@@ -46,3 +46,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tabs can be locked from the toolbar popup, so that Foxtra does not close them (off by default; asks for the Sessions permission)
 - Duplicate tabs of all windows are listed in the toolbar popup, where extra copies can be closed and reopened (off by default; asks for the Tabs and Cookies permissions; pinned tabs are kept)
 - A notification warns when a new tab opens a page that is already open, and switches to that tab when clicked; sites can be excluded (off by default; asks for the Tabs, Cookies and Notifications permissions)
+- Tabs left or right of the current one, of its domain or unused for a set number of days can be closed from the toolbar popup, which shows the count first and can reopen them (off by default; asks for the Tabs and Cookies permissions)
