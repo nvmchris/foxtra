@@ -11,6 +11,7 @@ export { tabGroupCollapse } from "./features/tab-group-collapse";
 export { tabGroupNames } from "./features/tab-group-names";
 export { tabGroupsByDomain } from "./features/tab-groups-by-domain";
 export { tabGroupsByRules } from "./features/tab-groups-by-rules";
+export { tabGroupsSaved } from "./features/tab-groups-saved";
 export { tabLimit } from "./features/tab-limit";
 export { tabLock } from "./features/tab-lock";
 export { tabMuteRules } from "./features/tab-mute-rules";
