@@ -20,6 +20,7 @@ import {
 const REASONS: Record<Backup["reason"], string> = {
   import: "before an import",
   migration: "before an update converted them",
+  profile: "before a profile switch",
   reset: "before a reset",
   restore: "before restoring a backup",
 };
