@@ -14,7 +14,8 @@ async function unload(groupId: number) {
   const tabs = (await browser.tabs.query({})).filter((t) => t.groupId === groupId);
   const state = await protectionState(tabs);
   const { allowed } = splitByProtection(tabs, "unload", "auto", state);
-  const ids = allowed.map((t) => t.id as number);
+  // The shared guard holds locks only against closing; unloading skips them too.
+  const ids = allowed.map((t) => t.id as number).filter((id) => !state.locked.has(id));
   if (ids.length) await browser.tabs.discard(ids);
   // Firefox may refuse a tab, so count what is unloaded now.
   const after = await browser.tabs.query({ discarded: true });
@@ -26,7 +27,7 @@ export const tabGroupsUnload: Feature = {
   id: "tab-groups-unload",
   name: "Unload a tab group",
   description:
-    "Unloads the tabs of a group from the toolbar popup; a tab loads again when you open it. The active tab, playing tabs, pages with unsaved forms (while that protection is on) and non-web pages are kept.",
+    "Unloads the tabs of a group from the toolbar popup; a tab loads again when you open it. The active tab, locked, pinned and playing tabs, pages with unsaved forms (while that protection is on) and non-web pages are kept.",
   category: "tabgroups",
   permissions: ["tabs", "tabGroups"],
   messages: {
