@@ -3,6 +3,7 @@ export type Section = (main: HTMLElement) => void;
 
 // Page sections below the feature list, one file each, one line here in alphabetical order:
 // export { mySection } from "./my-section";
+export { backupSection } from "./backup-section";
 export { badgeSection } from "./badge-section";
 export { changelog } from "./changelog";
 export { diagnostics } from "./diagnostics-view";

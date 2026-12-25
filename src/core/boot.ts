@@ -3,8 +3,9 @@ import { announceStop, unregisterScripts } from "./content-scripts";
 import { reportError } from "./errors";
 import type { Feature } from "./feature";
 import { recordInstall } from "./lifecycle";
-import { migrate } from "./migrations";
+import { migrate, migrations } from "./migrations";
 import { createRuntime } from "./runtime";
+import { migrationBackup } from "./snapshot";
 import { isStateKey, readStatus } from "./state";
 
 /** Wires the features to the browser. Call synchronously from the background script. */
@@ -33,7 +34,7 @@ export function boot(features: Feature[]) {
   };
   const runtime = createRuntime(features, remember, primeLater);
   // Settings get their current shape before any feature reads them.
-  let queue: Promise<void> = migrate()
+  let queue: Promise<void> = migrate(migrations, migrationBackup(features))
     .catch((error) => reportError("core", "migrate settings", error))
     .then(() => browser.storage.session.get(RUNNING))
     .then((stored) => {
