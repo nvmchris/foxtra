@@ -43,3 +43,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The options page shows how much each feature stores, and can clear cached data per feature
 - Settings set by an organization through managed storage override your own and are marked as locked
 - Settings, the feature selection and site rules can be synced with Firefox Sync (off by default)
+- Tabs can be locked from the toolbar popup, so that Foxtra does not close them (off by default; asks for the Sessions permission)

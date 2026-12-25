@@ -2,8 +2,7 @@
   "manifest_version": 3,
   "name": "Foxtra",
   "description": "Modular extras for tabs, privacy, reading and more.",
-  "permissions": ["activeTab", "alarms", "menus", "storage"],
-  "optional_permissions": ["scripting", "tabGroups", "tabs"],
+  "optional_permissions": ["scripting", "sessions", "tabGroups", "tabs"],
   "sidebar_action": {
     "default_title": "Foxtra Tabs",
     "default_panel": "sidebar/sidebar.html",
