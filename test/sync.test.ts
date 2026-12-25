@@ -76,3 +76,15 @@ test("runs on its own when a setting or the account changes", async () => {
   await storage.sync.set({ "a.x": 6 });
   await vi.waitFor(() => expect(storage.local.data["a.x"]).toBe(6));
 });
+
+test("one value too large for Sync does not hold back the others", async () => {
+  const list = setting<string[]>("a.list", [], Array.isArray);
+  const control = { type: "list", label: "list" } as const;
+  const features = [fakeFeature("a", { settings: [number("a.x"), { setting: list, control }] })];
+  await storage.local.set({ "core.sync.on": true, "a.list": ["x".repeat(9000)] });
+  await syncSettings(features);
+  expect(storage.sync.data["a.x"]).toBe(1);
+  expect(storage.sync.data).not.toHaveProperty("a.list");
+  expect(storage.local.data["core.sync.error"]).toContain("8 KB");
+  expect(storage.local.data["a.list"]).toHaveLength(1);
+});
