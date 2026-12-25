@@ -9,18 +9,26 @@ export interface TabRow {
   audible: boolean;
   title: string;
   url: string;
+  groupId?: number;
 }
 
 export type TabInfo = TabRow & { index: number };
 
 /** A row in tree order, with what the panel needs to draw it. */
 export type ViewRow = TabRow & {
+  /** Set on the header row of a tab group, whose id is negative (see headerId). */
+  color?: string;
   depth: number;
   parentId?: number;
   hidden: boolean;
   expandable: boolean;
   expanded: boolean;
 };
+
+export type Groups = ReadonlyMap<number, { title?: string; color: string; collapsed: boolean }>;
+
+/** The row id of a group's header. Negative, so it never collides with a tab id. */
+export const headerId = (groupId: number) => -groupId - 2;
 
 export type TabEvent =
   | { type: "created"; windowId: number; tab: TabInfo }
@@ -39,6 +47,8 @@ export class TabListModel {
   // Tab id to the tab that opened it. Children of a closed tab are roots (see removeTab).
   private parents: ParentMap = new Map();
   private collapsed = new Set<number>();
+  // Only set while the sidebar shows groups.
+  private groups: Groups = new Map();
   private filter: TabFilter = { text: "", audible: false, pinned: false };
   // Text matches from the last search(); a row added since then waits for the next one.
   private hits = new Set<number>();
@@ -64,9 +74,56 @@ export class TabListModel {
   }
 
   private build(): ViewRow[] {
-    const pinned = this.order.filter((id) => this.rows.get(id)?.pinned).map((id) => ({ id }));
-    const rest = this.order.filter((id) => !this.rows.get(id)?.pinned).map((id) => ({ id }));
-    const tree = [...buildTree(pinned, this.parents), ...buildTree(rest, this.parents)];
+    // Each run of tabs in one group, or outside any, is a tree of its own.
+    const segments: { group: number; tabs: { id: number }[] }[] = [];
+    const pinned: { id: number }[] = [];
+    for (const id of this.order) {
+      const row = this.rows.get(id) as TabRow;
+      if (row.pinned) {
+        pinned.push({ id });
+        continue;
+      }
+      const group = this.groups.has(row.groupId ?? -1) ? (row.groupId as number) : -1;
+      const last = segments.at(-1);
+      if (last?.group === group) last.tabs.push({ id });
+      else segments.push({ group, tabs: [{ id }] });
+    }
+    const view = this.segment(pinned);
+    for (const { group, tabs } of segments) {
+      const members = this.segment(tabs);
+      const info = this.groups.get(group);
+      if (!info) {
+        view.push(...members);
+        continue;
+      }
+      const filtering = isFiltering(this.filter);
+      for (const row of members) {
+        row.depth++;
+        if (info.collapsed && !filtering) row.hidden = true;
+      }
+      view.push(
+        {
+          id: headerId(group),
+          groupId: group,
+          title: info.title || "Unnamed group",
+          color: info.color,
+          url: "",
+          pinned: false,
+          audible: false,
+          active: info.collapsed && members.some((row) => row.active),
+          depth: 0,
+          hidden: filtering && members.every((row) => row.hidden),
+          expandable: true,
+          expanded: filtering || !info.collapsed,
+        },
+        ...members,
+      );
+    }
+    return view;
+  }
+
+  private segment(tabs: { id: number }[]): ViewRow[] {
+    const tree = buildTree(tabs, this.parents);
     const filtering = isFiltering(this.filter);
     const shown = new Set(visibleRows(tree, this.collapsed).map((row) => row.id));
     const withChildren = new Set(tree.map((row) => row.parentId));
@@ -81,6 +138,13 @@ export class TabListModel {
         expanded: filtering || !this.collapsed.has(node.id),
       };
     });
+  }
+
+  setGroups(groups: Groups): Set<number> {
+    const before = this.view();
+    this.groups = groups;
+    this.cache = undefined;
+    return differences(before, this.view());
   }
 
   /** Sets the filter, or searches again with the current one. Returns the rows that changed. */
@@ -291,13 +355,14 @@ export function announcer(write: (text: string) => void, ms: number) {
   };
 }
 
-const toRow = ({ id, pinned, active, audible, title, url }: TabRow): TabRow => ({
+const toRow = ({ id, pinned, active, audible, title, url, groupId }: TabRow): TabRow => ({
   id,
   pinned,
   active,
   audible,
   title,
   url,
+  groupId,
 });
 
 /** Applies one browser event for the window the panel shows; other windows are ignored. */
@@ -318,6 +383,7 @@ export function handle(model: TabListModel, windowId: number, event: TabEvent): 
         title: event.tab.title,
         url: event.tab.url,
         audible: event.tab.audible,
+        groupId: event.tab.groupId,
       });
   }
 }

@@ -6,15 +6,20 @@ import { getSetting } from "../core/settings";
 import { isStateKey, readStatus } from "../core/state";
 import { clampRowHeight, rowHeight, sidebarCompact } from "../features/sidebar-compact";
 import { sidebarContextMenu } from "../features/sidebar-context-menu";
+import { sidebarTabGroups } from "../features/sidebar-tab-groups";
 import { tabSidebar } from "../features/tab-sidebar";
+import { groupTabs } from "../shared/tab-groups";
 import { parentsFromOpeners } from "../shared/tab-tree";
 import { closeTabs } from "./close";
 import { applyCompact } from "./compact";
+import { watchGroups } from "./groups";
 import {
   announcer,
   coalesce,
   differences,
+  type Groups,
   handle,
+  headerId,
   isFiltering,
   type TabEvent,
   type TabFilter,
@@ -62,6 +67,8 @@ let removers: ((() => void) | undefined)[] | undefined;
 let chain: Promise<unknown> = Promise.resolve();
 let refreshes: Promise<unknown> = Promise.resolve();
 let filter: TabFilter = { text: "", audible: false, pinned: false };
+let groups: Groups = new Map();
+let stopGroups: (() => void) | undefined;
 const searchLater = coalesce(refilter, 200);
 const sayCount = announcer((text) => {
   count.textContent = text;
@@ -123,6 +130,7 @@ const toInfo = (tab: browser.tabs.Tab): TabInfo => ({
   audible: tab.audible === true,
   title: tab.title ?? "",
   url: tab.url ?? "",
+  groupId: tab.groupId,
 });
 
 /** Tab data changes run one after another, so an event never overtakes the first load. */
@@ -143,6 +151,13 @@ const paint = (row: ViewRow, item: HTMLDivElement) => {
   button.setAttribute("aria-level", String(row.depth + 1));
   if (row.expandable) button.setAttribute("aria-expanded", String(row.expanded));
   else button.removeAttribute("aria-expanded");
+  if (row.color) {
+    button.dataset.group = "";
+    button.draggable = false;
+    button.style.setProperty("--group", row.color);
+    button.setAttribute("aria-label", `Tab group ${label}, ${row.color}`);
+    button.removeAttribute("aria-selected");
+  }
   const sign = row.expandable ? (row.expanded ? "▾" : "▸") : "";
   if (toggle.textContent !== sign) toggle.textContent = sign;
   item.style.setProperty("--depth", String(row.depth));
@@ -163,11 +178,11 @@ function bar() {
   pinSelected.textContent = ids.every((id) => model.get(id)?.pinned) ? "Unpin" : "Pin";
 }
 
-/** The visible rows from top to bottom: what arrow keys and ranges walk over. */
+/** The visible tabs from top to bottom: what selections, ranges and actions walk over. */
 const visibleIds = () =>
   model
     .view()
-    .filter((row) => !row.hidden)
+    .filter((row) => !row.hidden && row.id >= 0)
     .map((row) => row.id);
 
 /** Puts the rows in tree order inside each list. Moves only the rows that are out of place. */
@@ -212,12 +227,45 @@ const focusRow = (id: number | undefined) => {
   button.focus();
 };
 
+function setGroups(next: Groups) {
+  const focused = document.activeElement?.closest<HTMLElement>(".tab");
+  groups = next;
+  show(model.setGroups(next));
+  // A group collapsed elsewhere may have hidden the focused tab: its header takes over.
+  const id = Number(focused?.dataset.id);
+  const groupId = model.get(id)?.groupId;
+  if (focused?.parentElement?.hidden && groupId !== undefined) focusRow(headerId(groupId));
+}
+
+/** Runs while the feature is on and the tab list is shown. */
+function syncGroups(wanted: boolean) {
+  if (wanted && !stopGroups) stopGroups = watchGroups(windowId, setGroups);
+  if (!wanted && stopGroups) {
+    stopGroups();
+    stopGroups = undefined;
+    setGroups(new Map());
+  }
+}
+
+/** The browser holds the collapsed state; the change comes back as a tabGroups event. */
+function toggleGroup(id: number) {
+  for (const [groupId, group] of groups) {
+    if (headerId(groupId) !== id) continue;
+    browser.tabGroups
+      .update(groupId, { collapsed: !group.collapsed })
+      .catch((error) => reportError("sidebar-tab-groups", "collapse a group", error));
+  }
+}
+
 /** Redraws only the rows the model reports as changed. */
 function show(ids: Set<number>) {
   const view = model.view();
   const byId = new Map(view.map((row) => [row.id, row]));
   for (const id of differences(painted, view)) ids.add(id);
   painted = view;
+  // Group headers are not tabs, so no model change names them: repaint all of them.
+  for (const id of rows.keys()) if (id < 0 && !byId.has(id)) ids.add(id);
+  for (const row of view) if (row.id < 0) ids.add(row.id);
   // Only rows on screen stay selected, so no action reaches a tab the user cannot see.
   for (const id of selection.list()) {
     if (byId.get(id)?.hidden === false) continue;
@@ -245,12 +293,12 @@ function show(ids: Set<number>) {
   reorder(view);
   ensureStop(view);
   bar();
-  if (filter.text.trim() && ids.size) searchLater();
+  if (filter.text.trim() && [...ids].some((id) => id >= 0)) searchLater();
   if (isFiltering(filter)) announce(view);
 }
 
 function announce(view = model.view()) {
-  const shown = view.filter((row) => !row.hidden).length;
+  const shown = view.filter((row) => !row.hidden && row.id >= 0).length;
   const text = `${shown} matching ${shown === 1 ? "tab" : "tabs"}`;
   const activeHidden = view.some((row) => row.active && row.hidden);
   sayCount(activeHidden ? `${text}, active tab hidden` : text);
@@ -308,6 +356,7 @@ function createRow(id: number): HTMLDivElement {
 
 /** Collapses or expands a branch. If focus was in a row that is now hidden, it goes to the branch. */
 function flip(id: number) {
+  if (id < 0) return toggleGroup(id);
   const hadFocus = list.contains(document.activeElement);
   show(model.toggle(id));
   if (hadFocus && !list.contains(document.activeElement)) focusRow(id);
@@ -429,7 +478,7 @@ const listeners = [
         tab: toInfo(tab),
         pinnedChanged: "pinned" in changes,
       }),
-    { windowId, properties: ["title", "url", "audible", "pinned"] },
+    { windowId, properties: ["title", "url", "audible", "pinned", "groupId"] },
   ),
 ];
 
@@ -477,6 +526,8 @@ async function refresh() {
     return rowHeight.defaultValue;
   });
   applyCompact(document.documentElement, compact, clampRowHeight(height));
+  const isOn = (feature: { id: string }) => enabledList.some((f) => f.id === feature.id);
+  syncGroups(isOn(sidebarTabGroups) && isOn(tabSidebar));
   const status = statuses.find((s) => s.id === tabSidebar.id);
   if (!status) return;
   if (status.active) return start();
@@ -526,6 +577,7 @@ list.addEventListener("click", (event) => {
     return;
   }
   const id = Number(button.dataset.id);
+  if (id < 0) return toggleGroup(id);
   // Shift and Ctrl or Cmd only change the selection; a plain click also activates the tab.
   if (event.shiftKey) {
     show(selection.range(visibleIds(), id));
@@ -563,6 +615,21 @@ function moveTabs(ids: number[], targetId: number, where: Where): boolean {
   tell(`Moved ${what} ${under}.`, []);
   (async () => {
     for (const { id, index } of plan.moves) await browser.tabs.move(id, { index });
+    if (!groups.size) return;
+    // Asked from the browser: the model may not have caught up with the moves.
+    const now = await Promise.all(plan.ids.map((id) => browser.tabs.get(id)));
+    const joins = groups.has(plan.groupId);
+    // Grouping a member again would move it to the end of its group.
+    const wrong = now.filter((tab) =>
+      joins ? tab.groupId !== plan.groupId : groups.has(tab.groupId ?? -1),
+    );
+    if (!wrong.length) return;
+    const ids = wrong.map((tab) => tab.id as number);
+    if (joins) await groupTabs(ids, { groupId: plan.groupId });
+    else await browser.tabs.ungroup(ids);
+    // Joining or leaving a group can move tabs, so the branch goes back to its place.
+    for (const [at, id] of plan.ids.entries())
+      await browser.tabs.move(id, { index: plan.start + at });
   })().catch((error) => reportError("tab-sidebar", "move tabs", error));
   return true;
 }
@@ -598,7 +665,7 @@ function dropSpot(event: DragEvent) {
 
 list.addEventListener("dragstart", (event) => {
   const tab = (event.target as Element).closest<HTMLElement>(".tab");
-  if (!tab || !event.dataTransfer) return;
+  if (!tab || !event.dataTransfer || Number(tab.dataset.id) < 0) return;
   if (cannotMove()) return event.preventDefault();
   dragged = movingWith(Number(tab.dataset.id));
   // An own type, so that a drop on a page or a text field does nothing.
@@ -641,6 +708,7 @@ list.addEventListener("keydown", (event) => {
   if (!row) return;
   event.preventDefault();
   if (event.altKey && event.key.startsWith("Arrow")) {
+    if (row.id < 0) return;
     if (cannotMove()) return;
     const moving = movingWith(row.id);
     const to = keyTarget(model.view(), moving, row.id, event.key);
@@ -650,18 +718,24 @@ list.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     const { shiftKey, ctrlKey, metaKey } = event;
     button.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey, ctrlKey, metaKey }));
-  } else if (event.key === " ") show(selection.toggle(row.id));
-  else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+  } else if (event.key === " ") {
+    if (row.id < 0) toggleGroup(row.id);
+    else show(selection.toggle(row.id));
+  } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     const next = view[event.key === "ArrowDown" ? at + 1 : at - 1];
     if (!next) return;
-    if (event.shiftKey) show(selection.range(visibleIds(), next.id, selection.anchorOr(row.id)));
+    if (event.shiftKey && next.id >= 0)
+      show(selection.range(visibleIds(), next.id, selection.anchorOr(row.id)));
     focusRow(next.id);
   } else if (event.key === "ArrowRight") {
     if (!row.expandable) return;
     if (row.expanded) focusRow(view[at + 1]?.id);
     else flip(row.id);
   } else if (row.expandable && row.expanded) flip(row.id);
-  else focusRow(row.parentId);
+  else if (row.id >= 0)
+    focusRow(
+      row.parentId ?? (groups.has(row.groupId ?? -1) ? headerId(row.groupId as number) : undefined),
+    );
 });
 
 // Each action runs once per selected tab, from top to bottom. A failure is reported, the others run.

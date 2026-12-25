@@ -124,7 +124,7 @@ async function openMenu(row: HTMLElement, host: MenuHost) {
 export function initTabMenu(list: HTMLElement, host: MenuHost) {
   list.addEventListener("contextmenu", (event) => {
     const row = (event.target as Element).closest<HTMLElement>(".tab");
-    if (!row || !host.isOn()) return;
+    if (!row || !host.isOn() || Number(row.dataset.id) < 0) return;
     event.preventDefault();
     openMenu(row, host);
   });
@@ -132,7 +132,7 @@ export function initTabMenu(list: HTMLElement, host: MenuHost) {
     const menuKey = event.key === "ContextMenu" || (event.shiftKey && event.key === "F10");
     if (!menuKey || !host.isOn()) return;
     const row = (event.target as Element).closest<HTMLElement>(".tab");
-    if (!row) return;
+    if (!row || Number(row.dataset.id) < 0) return;
     event.preventDefault();
     openMenu(row, host);
   });

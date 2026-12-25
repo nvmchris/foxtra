@@ -89,3 +89,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Sidebar context menu for tabs: close, pin, duplicate, move to new window, reload and mute, by right click or Shift+F10 (off by default)
 - Compact sidebar rows, off by default
 - Move tabs in the sidebar tree by dragging them or with Alt and the arrow keys
+- Tab groups show in the sidebar with their native name, color and collapse state (off by default; asks for the tab groups permission)
