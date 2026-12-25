@@ -51,3 +51,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The number of open tabs can be limited per window or in total: a notification says when it is exceeded and the toolbar popup offers tabs to close, nothing closes by itself (off by default; asks for the Tabs, Cookies and Notifications permissions)
 - Tabs of listed sites are muted by default; a tab you unmute stays unmuted (off by default; asks for the Tabs permission)
 - Tabs can be grouped by custom rules: a domain or URL pattern, first matching rule wins (off by default; asks for the Tabs permission; cannot be on together with grouping by domain)
+- Tab groups can be collapsed after a set idle time, the group with the active tab stays open (off by default; asks for the Tab groups permission)

@@ -5,3 +5,11 @@ export const groupTabs = (tabIds: number[], target: { groupId: number } | { wind
       ? { tabIds, groupId: target.groupId }
       : { tabIds, createProperties: { windowId: target.windowId } },
   );
+
+/** Collapses a group. Needs the Tab groups permission. */
+export const collapseGroup = (groupId: number) =>
+  browser.tabGroups.update(groupId, { collapsed: true });
+
+export function requireTabGroups() {
+  if (!browser.tabGroups) throw new Error("This Firefox has no tab groups");
+}
