@@ -88,6 +88,7 @@ function fakePermissions() {
 export function fakeBrowser() {
   const onChanged = new FakeEvent<[Items, string]>();
   const local = fakeArea("local", onChanged);
+  const session = fakeArea("session", onChanged);
   const permissions = fakePermissions();
   const onMessage = new FakeEvent<[unknown, unknown]>();
   const runtime = {
@@ -101,7 +102,7 @@ export function fakeBrowser() {
       return structuredClone(await answer);
     },
   };
-  const browser = { permissions, storage: { local, onChanged }, runtime };
+  const browser = { permissions, storage: { local, session, onChanged }, runtime };
   const restart = () => {
     onChanged.listeners.clear();
     permissions.onAdded.listeners.clear();

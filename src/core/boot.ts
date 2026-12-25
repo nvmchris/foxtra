@@ -4,8 +4,21 @@ import { isStateKey, readStatus } from "./state";
 
 /** Wires the features to the browser. Call synchronously from the background script. */
 export function boot(features: Feature[]) {
-  const runtime = createRuntime(features);
-  let queue = Promise.resolve();
+  // storage.session outlives the background page, but not the browser.
+  const RUNNING = "core.running";
+  const running = new Set<string>();
+  const runtime = createRuntime(features, (id, on) => {
+    if (on) running.add(id);
+    else running.delete(id);
+    return browser.storage.session.set({ [RUNNING]: [...running] });
+  });
+  let queue: Promise<void> = browser.storage.session
+    .get(RUNNING)
+    .then((stored) => {
+      for (const id of (stored[RUNNING] ?? []) as string[]) running.add(id);
+      runtime.restore(running);
+    })
+    .catch((error) => console.error("Could not read the previous state", error));
   const refresh = () => {
     // In order, so that an older read never overrides a newer one.
     queue = queue
