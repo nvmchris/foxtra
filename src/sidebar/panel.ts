@@ -22,6 +22,7 @@ import {
   TabListModel,
   type ViewRow,
 } from "./model";
+import { keyTarget, planMove, type Where } from "./move";
 import { Selection } from "./selection";
 import { closeMenu, initTabMenu } from "./tab-menu";
 
@@ -52,7 +53,7 @@ const model = new TabListModel();
 const selection = new Selection();
 const rows = new Map<number, HTMLDivElement>();
 // The one button that is in the Tab order (roving tabindex), so 1000 rows are one tab stop.
-let stop: HTMLButtonElement | undefined;
+let stop: HTMLElement | undefined;
 // The view the DOM shows.
 let painted: ViewRow[] = [];
 let enabledList: Feature[] = [];
@@ -132,7 +133,7 @@ const queue = (job: () => unknown) => {
 };
 
 const paint = (row: ViewRow, item: HTMLDivElement) => {
-  const button = item.firstElementChild as HTMLButtonElement;
+  const button = item.firstElementChild as HTMLElement;
   const toggle = button.nextElementSibling as HTMLElement;
   const label = row.title || row.url || "Untitled";
   if (button.textContent !== label) button.textContent = label;
@@ -191,7 +192,7 @@ function reorder(view: ViewRow[]) {
   if (focused && focused !== document.activeElement) (focused as HTMLElement).focus();
 }
 
-function setStop(button: HTMLButtonElement | undefined) {
+function setStop(button: HTMLElement | undefined) {
   if (stop && stop !== button) stop.tabIndex = -1;
   stop = button;
   if (button) button.tabIndex = 0;
@@ -201,12 +202,12 @@ function ensureStop(view: ViewRow[] = model.view()) {
   if (stop?.isConnected && !stop.parentElement?.hidden) return;
   const visible = view.filter((row) => !row.hidden);
   const id = (visible.find((row) => row.active) ?? visible[0])?.id;
-  setStop(id === undefined ? undefined : (rows.get(id)?.firstElementChild as HTMLButtonElement));
+  setStop(id === undefined ? undefined : (rows.get(id)?.firstElementChild as HTMLElement));
 }
 
 const focusRow = (id: number | undefined) => {
   const button = id === undefined ? undefined : rows.get(id)?.firstElementChild;
-  if (!(button instanceof HTMLButtonElement)) return;
+  if (!(button instanceof HTMLElement)) return;
   setStop(button);
   button.focus();
 };
@@ -227,7 +228,7 @@ function show(ids: Set<number>) {
     const item = rows.get(id);
     if (!row) {
       if (item) {
-        const button = item.firstElementChild as HTMLButtonElement;
+        const button = item.firstElementChild as HTMLElement;
         const hadFocus = document.activeElement === button;
         if (stop === button) setStop(undefined);
         rows.delete(id);
@@ -290,8 +291,9 @@ function createRow(id: number): HTMLDivElement {
   const item = document.createElement("div");
   item.className = "row";
   item.setAttribute("role", "none");
-  const button = document.createElement("button");
-  button.type = "button";
+  // Not a <button>: Firefox does not start a drag on one reliably (bug 568313).
+  const button = document.createElement("div");
+  button.draggable = true;
   button.className = "tab";
   button.setAttribute("role", "treeitem");
   button.dataset.id = String(id);
@@ -517,7 +519,7 @@ function close(ids: number[], agreed = false) {
 
 list.addEventListener("click", (event) => {
   const target = event.target as Element;
-  const button = target.closest<HTMLButtonElement>("button.tab");
+  const button = target.closest<HTMLElement>(".tab");
   if (!button) {
     const toggle = target.closest("span.toggle");
     if (toggle) flip(Number((toggle.previousElementSibling as HTMLElement).dataset.id));
@@ -537,29 +539,118 @@ list.addEventListener("click", (event) => {
   }
 });
 
-// Space would also click the button, which activates the tab, so both key events are cancelled.
-list.addEventListener("keyup", (event) => {
-  if (event.key === " " && (event.target as Element).closest("button.tab")) event.preventDefault();
-});
-
 list.addEventListener("focusin", (event) => {
-  const button = (event.target as Element).closest<HTMLButtonElement>("button.tab");
+  const button = (event.target as Element).closest<HTMLElement>(".tab");
   if (button) setStop(button);
 });
 
+/** Moves these tabs and their branches. Returns false if they cannot go there. */
+function moveTabs(ids: number[], targetId: number, where: Where): boolean {
+  const plan = planMove(model.view(), model.ids(), ids, targetId, where);
+  if (!plan) return false;
+  const changed = new Set<number>();
+  for (const id of plan.roots) {
+    for (const row of model.setParent(id, plan.parentId)) changed.add(row);
+    save(id, plan.parentId);
+  }
+  // A collapsed target would swallow what was just dropped into it.
+  if (where === "inside" && model.view().find((row) => row.id === targetId)?.expanded === false)
+    for (const row of model.toggle(targetId)) changed.add(row);
+  show(changed);
+  const name = (id: number) => model.get(id)?.title || "tab";
+  const what = plan.roots.length === 1 ? name(plan.roots[0]) : `${plan.roots.length} tabs`;
+  const under = plan.parentId === undefined ? "to the top level" : `under ${name(plan.parentId)}`;
+  tell(`Moved ${what} ${under}.`, []);
+  (async () => {
+    for (const { id, index } of plan.moves) await browser.tabs.move(id, { index });
+  })().catch((error) => reportError("tab-sidebar", "move tabs", error));
+  return true;
+}
+
+/** The tabs a drag or a move key on this row takes along: the selection if the row is in it. */
+const movingWith = (id: number) => (selection.has(id) ? selection.ordered(visibleIds()) : [id]);
+
+// A filtered list hides the siblings a move would be relative to.
+const cannotMove = () => {
+  if (!isFiltering(filter)) return false;
+  tell("Clear the filter to move tabs.", []);
+  return true;
+};
+
+let dragged: number[] = [];
+const DRAG_TYPE = "application/x-foxtra-tab";
+
+const unmark = () => {
+  for (const tab of list.querySelectorAll<HTMLElement>("[data-drop]")) delete tab.dataset.drop;
+};
+
+/** The row under the pointer and which part of it: top edge, bottom edge or the middle. */
+function dropSpot(event: DragEvent) {
+  const tab = (event.target as Element).closest<HTMLElement>(".tab");
+  if (!tab || !dragged.length) return undefined;
+  const { top, height } = tab.getBoundingClientRect();
+  const y = (event.clientY - top) / height;
+  const where: Where = y < 0.25 ? "before" : y > 0.75 ? "after" : "inside";
+  const id = Number(tab.dataset.id);
+  if (!planMove(model.view(), model.ids(), dragged, id, where)) return undefined;
+  return { tab, id, where };
+}
+
+list.addEventListener("dragstart", (event) => {
+  const tab = (event.target as Element).closest<HTMLElement>(".tab");
+  if (!tab || !event.dataTransfer) return;
+  if (cannotMove()) return event.preventDefault();
+  dragged = movingWith(Number(tab.dataset.id));
+  // An own type, so that a drop on a page or a text field does nothing.
+  event.dataTransfer.setData(DRAG_TYPE, "");
+  event.dataTransfer.effectAllowed = "move";
+});
+
+list.addEventListener("dragover", (event) => {
+  unmark();
+  const spot = dropSpot(event);
+  if (!spot) return;
+  event.preventDefault();
+  spot.tab.dataset.drop = spot.where;
+});
+
+list.addEventListener("drop", (event) => {
+  const spot = dropSpot(event);
+  unmark();
+  if (!spot) return;
+  event.preventDefault();
+  moveTabs(dragged, spot.id, spot.where);
+});
+
+list.addEventListener("dragend", () => {
+  dragged = [];
+  unmark();
+});
+
 // Tree keys: Up and Down move through the visible rows (with Shift they select), Right opens a
-// branch or enters it, Left closes a branch or goes to its parent. Space selects.
-const TREE_KEYS = [" ", "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"];
+// branch or enters it, Left closes a branch or goes to its parent. Space selects, Enter activates,
+// and Alt with an arrow moves the tab.
+const TREE_KEYS = [" ", "Enter", "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"];
 list.addEventListener("keydown", (event) => {
   if (!TREE_KEYS.includes(event.key)) return;
-  const button = (event.target as Element).closest<HTMLButtonElement>("button.tab");
+  const button = (event.target as Element).closest<HTMLElement>(".tab");
   if (!button) return;
   const view = model.view().filter((row) => !row.hidden);
   const at = view.findIndex((row) => row.id === Number(button.dataset.id));
   const row = view[at];
   if (!row) return;
   event.preventDefault();
-  if (event.key === " ") show(selection.toggle(row.id));
+  if (event.altKey && event.key.startsWith("Arrow")) {
+    if (cannotMove()) return;
+    const moving = movingWith(row.id);
+    const to = keyTarget(model.view(), moving, row.id, event.key);
+    if (to) moveTabs(moving, ...to);
+    return;
+  }
+  if (event.key === "Enter") {
+    const { shiftKey, ctrlKey, metaKey } = event;
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey, ctrlKey, metaKey }));
+  } else if (event.key === " ") show(selection.toggle(row.id));
   else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     const next = view[event.key === "ArrowDown" ? at + 1 : at - 1];
     if (!next) return;
