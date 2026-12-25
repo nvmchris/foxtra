@@ -29,7 +29,7 @@ export async function showSite(on: Feature[], doc: Document) {
       box.addEventListener("change", async () => {
         const allowed = box.checked;
         try {
-          // Serialized, so that quick clicks do not overwrite each other.
+          // The rules editor in the options takes the same lock, so no write gets lost.
           await navigator.locks.request(rule.key, async () =>
             setSetting(rule, withRule(await getSetting(rule), info.domain, allowed)),
           );
