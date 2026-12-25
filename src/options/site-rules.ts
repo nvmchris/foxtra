@@ -109,6 +109,9 @@ function renderFeature(feature: Feature): HTMLElement {
   /** Rebuilds the list. With `focusIndex`, focus moves to that row, or to the input if none is left. */
   const renderList = async (focusIndex?: number) => {
     const rules = await getSetting(rule);
+    // A redraw for a change from elsewhere must not drop keyboard focus.
+    const focused = [...list.children].findIndex((row) => row.contains(document.activeElement));
+    if (focusIndex === undefined && focused >= 0) focusIndex = focused;
     const rows = Object.entries(rules).map(([name, value]) => {
       const item = el("li");
       item.dataset.domain = name;
@@ -144,7 +147,10 @@ function renderFeature(feature: Feature): HTMLElement {
       (row) => (row as HTMLElement).dataset.domain === name,
     );
     try {
-      await setSetting(rule, withoutRule(await getSetting(rule), name));
+      // The popup takes the same lock, so no write gets lost.
+      await navigator.locks.request(rule.key, async () =>
+        setSetting(rule, withoutRule(await getSetting(rule), name)),
+      );
       if (editing === name) resetForm();
       status.textContent = "";
       await renderList(Math.max(index, 0));
@@ -156,16 +162,22 @@ function renderFeature(feature: Feature): HTMLElement {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const rules = await getSetting(rule);
-    const result = validateDomainPattern(domain.value, rules, editing);
-    if (!result.ok) {
-      showError(result.reason);
-      domain.focus();
-      return;
-    }
     try {
-      const base = editing ? withoutRule(rules, editing) : rules;
-      await setSetting(rule, { ...base, [result.value]: verdict.value as Verdict });
+      // Checked and written under the lock the popup takes, so no write gets lost.
+      const result = await navigator.locks.request(rule.key, async () => {
+        const rules = await getSetting(rule);
+        const checked = validateDomainPattern(domain.value, rules, editing);
+        if (checked.ok) {
+          const base = editing ? withoutRule(rules, editing) : rules;
+          await setSetting(rule, { ...base, [checked.value]: verdict.value as Verdict });
+        }
+        return checked;
+      });
+      if (!result.ok) {
+        showError(result.reason);
+        domain.focus();
+        return;
+      }
       resetForm();
       status.textContent = "Rule saved.";
       await renderList();
