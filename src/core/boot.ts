@@ -1,3 +1,4 @@
+import { announceStop, unregisterScripts } from "./content-scripts";
 import type { Feature } from "./feature";
 import { createRuntime } from "./runtime";
 import { isStateKey, readStatus } from "./state";
@@ -7,10 +8,16 @@ export function boot(features: Feature[]) {
   // storage.session outlives the background page, but not the browser.
   const RUNNING = "core.running";
   const running = new Set<string>();
-  const runtime = createRuntime(features, (id, on) => {
-    if (on) running.add(id);
-    else running.delete(id);
-    return browser.storage.session.set({ [RUNNING]: [...running] });
+  const save = () => browser.storage.session.set({ [RUNNING]: [...running] });
+  const runtime = createRuntime(features, async (id, on) => {
+    if (on) {
+      running.add(id);
+      return save();
+    }
+    const wasOn = running.delete(id);
+    await save();
+    // Registrations outlive the background page, so clean up even if it never ran here.
+    if ((await unregisterScripts(id)) || wasOn) await announceStop(id);
   });
   let queue: Promise<void> = browser.storage.session
     .get(RUNNING)

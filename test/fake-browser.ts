@@ -81,6 +81,35 @@ function fakePermissions() {
   return api;
 }
 
+/** As strict as Firefox about ids. */
+function fakeScripting() {
+  const scripts = new Map<string, { id: string }>();
+  const check = (list: { id: string }[], known: boolean) => {
+    for (const { id } of list) {
+      if (scripts.has(id) !== known) throw new Error(`${known ? "Unknown" : "Duplicate"} id ${id}`);
+    }
+  };
+  return {
+    scripts,
+    getRegisteredContentScripts: async () => structuredClone([...scripts.values()]),
+    async registerContentScripts(list: { id: string }[]) {
+      check(list, false);
+      for (const script of list) scripts.set(script.id, script);
+    },
+    async updateContentScripts(list: { id: string }[]) {
+      check(list, true);
+      for (const script of list) scripts.set(script.id, { ...scripts.get(script.id), ...script });
+    },
+    async unregisterContentScripts({ ids }: { ids: string[] }) {
+      check(
+        ids.map((id) => ({ id })),
+        true,
+      );
+      for (const id of ids) scripts.delete(id);
+    },
+  };
+}
+
 /**
  * Sets the global `browser`. `restart()` drops all listeners but keeps stored data,
  * like a suspended and woken background page.
@@ -102,7 +131,17 @@ export function fakeBrowser() {
       return structuredClone(await answer);
     },
   };
-  const browser = { permissions, storage: { local, session, onChanged }, runtime };
+  const tabs = {
+    query: async () => [{ id: 1 }],
+    sendMessage: vi.fn(async (_tabId: number, _message: unknown) => {}),
+  };
+  const browser = {
+    permissions,
+    storage: { local, session, onChanged },
+    runtime,
+    scripting: fakeScripting(),
+    tabs,
+  };
   const restart = () => {
     onChanged.listeners.clear();
     permissions.onAdded.listeners.clear();

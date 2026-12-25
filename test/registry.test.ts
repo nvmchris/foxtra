@@ -4,8 +4,7 @@ import { features } from "../src/core/features";
 import manifest from "../static/manifest.json";
 import { fakeFeature } from "./fake-browser";
 
-function problems(list: Feature[]) {
-  const declared: Record<string, unknown> = manifest;
+function problems(list: Feature[], declared: Record<string, unknown> = manifest) {
   const optional = (declared.optional_permissions ?? []) as string[];
   const hosts = (declared.optional_host_permissions ?? []) as string[];
   const found: string[] = [];
@@ -40,7 +39,7 @@ test("every registered feature is valid", () => {
 
 test("the check catches duplicate ids and undeclared permissions", () => {
   const bad = fakeFeature("a", { permissions: ["tabs"], origins: ["https://example.com/*"] });
-  expect(problems([fakeFeature("a"), bad])).toEqual([
+  expect(problems([fakeFeature("a"), bad], {})).toEqual([
     "a: duplicate id",
     "a: tabs not in manifest",
     "a: https://example.com/* not in manifest",
