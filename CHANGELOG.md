@@ -64,3 +64,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Rebuilding the toolbar menu keeps the menu entries of other features
+- A feature that lacks access can be granted it from the toolbar popup in one click

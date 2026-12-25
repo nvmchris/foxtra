@@ -85,4 +85,6 @@ arrangeToggle?.addEventListener("click", async () => {
 });
 
 initKeyboardNavigation(document);
+// For a popup that stays open while the access is granted.
+browser.permissions.onAdded.addListener(() => show());
 show();

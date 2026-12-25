@@ -92,7 +92,7 @@ test("a feature with a revoked permission says what it needs", async () => {
   await select(["a", { name: "A", permissions: ["scripting"], popup: { section, actions: [go] } }]);
   browser.permissions.granted.add("scripting");
   browser.permissions.revoke("scripting");
-  expect((await open()).list).toBe('A|Not running: needs the "scripting" permission.');
+  expect((await open()).list).toBe('A|Not running: needs the "scripting" permission.|Allow access');
 });
 
 test("a feature kept off by a conflict says so", async () => {
