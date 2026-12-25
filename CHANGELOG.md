@@ -40,3 +40,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Settings can be imported from an exported file: it is checked and converted first, and the changes are shown before you apply them
 - One feature or everything can be reset to the defaults, after a confirmation that lists what will be lost
 - Settings profiles can be created, renamed, deleted and switched; switching starts and stops the matching features
+- The options page shows how much each feature stores, and can clear cached data per feature
