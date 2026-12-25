@@ -57,3 +57,10 @@ test("a stored layout that is not in the right shape falls back to the default",
   await setSetting(popupLayout, { order: ["f/x"], hidden: [] });
   expect(await getSetting(popupLayout)).toEqual({ order: ["f/x"], hidden: [] });
 });
+
+test("moving an action above another feature's action moves that feature up", () => {
+  const entries = [entry("a", ["x"]), entry("b", ["x"])];
+  const ids = (order: string[]) => arrangeEntries(entries, { order, hidden: [] }).map((e) => e.id);
+  expect(ids(["b/x", "a/x"])).toEqual(["b", "a"]);
+  expect(ids([])).toEqual(["a", "b"]);
+});

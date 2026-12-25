@@ -42,15 +42,24 @@ export function enabledEntries(
   });
 }
 
-/** Actions in the saved order, without the hidden ones. Entries keep their registry order. */
+/**
+ * Actions in the saved order, without the hidden ones; features are ordered by their first action.
+ * shortcut: actions of two features cannot interleave, the list is grouped by feature.
+ */
 export function arrangeEntries(entries: Entry[], layout: PopupLayout): Entry[] {
-  return entries.map((entry) => ({
-    ...entry,
-    actions: ordered(
-      entry.actions.map((row) => ({ ...row, key: keyOf(entry.id, row.action.id) })),
-      layout,
-    ).filter((row) => !layout.hidden.includes(row.key)),
-  }));
+  const rank = (entry: Entry) => {
+    const ranks = entry.actions.map((row) => layout.order.indexOf(keyOf(entry.id, row.action.id)));
+    return Math.min(layout.order.length, ...ranks.filter((i) => i >= 0));
+  };
+  return entries
+    .map((entry) => ({
+      ...entry,
+      actions: ordered(
+        entry.actions.map((row) => ({ ...row, key: keyOf(entry.id, row.action.id) })),
+        layout,
+      ).filter((row) => !layout.hidden.includes(row.key)),
+    }))
+    .sort((a, b) => rank(a) - rank(b));
 }
 
 let noteCount = 0;
