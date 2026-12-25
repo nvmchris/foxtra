@@ -13,6 +13,7 @@ export { tabGroupsByDomain } from "./features/tab-groups-by-domain";
 export { tabGroupsByRules } from "./features/tab-groups-by-rules";
 export { tabGroupsSaved } from "./features/tab-groups-saved";
 export { tabGroupsSearch } from "./features/tab-groups-search";
+export { tabGroupsUnload } from "./features/tab-groups-unload";
 export { tabLimit } from "./features/tab-limit";
 export { tabLock } from "./features/tab-lock";
 export { tabMuteRules } from "./features/tab-mute-rules";
