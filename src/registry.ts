@@ -30,4 +30,5 @@ export { tabUnloadManual } from "./features/tab-unload-manual";
 export { tabsCopyLinks } from "./features/tabs-copy-links";
 export { tabsFocusAfterClose } from "./features/tabs-focus-after-close";
 export { tabsLastUsed } from "./features/tabs-last-used";
+export { tabsMoveWindow } from "./features/tabs-move-window";
 export { tabsNewPosition } from "./features/tabs-new-position";
