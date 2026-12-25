@@ -90,3 +90,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Compact sidebar rows, off by default
 - Move tabs in the sidebar tree by dragging them or with Alt and the arrow keys
 - Tab groups show in the sidebar with their native name, color and collapse state (off by default; asks for the tab groups permission)
+- Tab previews in the sidebar on hover or keyboard focus, kept in memory only (off by default; asks for access to all sites)

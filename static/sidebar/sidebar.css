@@ -219,3 +219,16 @@ body {
   border-radius: 50%;
   background: var(--group);
 }
+
+.preview {
+  position: fixed;
+  inset-inline: 8px;
+  z-index: 1;
+  width: calc(100% - 16px);
+  max-height: 45%;
+  object-fit: contain;
+  border: 1px solid ButtonBorder;
+  border-radius: 6px;
+  background: Canvas;
+  pointer-events: none;
+}
