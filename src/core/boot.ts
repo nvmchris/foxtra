@@ -2,6 +2,7 @@ import { clearAlarms } from "./alarms";
 import { announceStop, unregisterScripts } from "./content-scripts";
 import { reportError } from "./errors";
 import type { Feature } from "./feature";
+import { recordInstall } from "./lifecycle";
 import { createRuntime } from "./runtime";
 import { isStateKey, readStatus } from "./state";
 
@@ -57,6 +58,9 @@ export function boot(features: Feature[]) {
   browser.permissions.onAdded.addListener(refresh);
   browser.permissions.onRemoved.addListener(refresh);
   browser.runtime.onMessage.addListener(runtime.onMessage);
+  browser.runtime.onInstalled.addListener((details) => {
+    recordInstall(details).catch((error) => reportError("core", "record the install", error));
+  });
   // Without this listener Firefox would not load the event page at browser start.
   browser.runtime.onStartup.addListener(() => {});
   refresh();
