@@ -1,7 +1,7 @@
 import { reportError } from "../core/errors";
 import type { Feature } from "../core/feature";
 import { features } from "../core/features";
-import { getSetting, setSetting } from "../core/settings";
+import { getSetting, isLocked, setSetting } from "../core/settings";
 import { normalizeDomain, type SiteRules, siteRulesSetting } from "../core/site-rules";
 import type { Section } from "./sections";
 
@@ -109,6 +109,10 @@ function renderFeature(feature: Feature): HTMLElement {
   /** Rebuilds the list. With `focusIndex`, focus moves to that row, or to the input if none is left. */
   const renderList = async (focusIndex?: number) => {
     const rules = await getSetting(rule);
+    // An organization's rules are shown, but cannot be edited.
+    const locked = await isLocked(rule);
+    form.hidden = locked;
+    lock.textContent = locked ? "Set by your organization." : "";
     // A redraw for a change from elsewhere must not drop keyboard focus.
     const focused = [...list.children].findIndex((row) => row.contains(document.activeElement));
     if (focusIndex === undefined && focused >= 0) focusIndex = focused;
@@ -132,7 +136,8 @@ function renderFeature(feature: Feature): HTMLElement {
       remove.type = "button";
       remove.setAttribute("aria-label", `Remove rule for ${name}`);
       remove.addEventListener("click", () => void removeRule(name));
-      item.append(text, " ", edit, " ", remove);
+      if (locked) item.append(text);
+      else item.append(text, " ", edit, " ", remove);
       return item;
     });
     list.replaceChildren(...rows);
@@ -192,7 +197,8 @@ function renderFeature(feature: Feature): HTMLElement {
     domain.focus();
   });
 
-  section.append(list, form, status);
+  const lock = el("p");
+  section.append(lock, list, form, status);
   // Rules can also change elsewhere, for example by an import.
   browser.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && rule.key in changes) void renderList();

@@ -91,11 +91,14 @@ export function settingRow(
     });
   }
   target.disabled = true;
-  row.append(note);
+  const lock = document.createElement("p");
+  row.append(note, lock);
 
-  const show = (value: unknown) => {
+  /** `locked`: the value is set by the organization. */
+  const show = (value: unknown, locked = false) => {
     const text = asText(value);
-    target.disabled = false;
+    target.disabled = locked;
+    lock.textContent = locked ? "Set by your organization." : "";
     if (text === stored) return;
     stored = text;
     if (control.type === "switch") {

@@ -1,6 +1,6 @@
 import { reportError } from "../core/errors";
 import type { Feature } from "../core/feature";
-import { getSetting, setSetting } from "../core/settings";
+import { getSetting, isLocked, setSetting } from "../core/settings";
 import { isAllowed, siteRulesSetting } from "../core/site-rules";
 import { siteOf, withRule } from "./site";
 
@@ -39,7 +39,9 @@ export async function showSite(on: Feature[], doc: Document) {
           box.checked = isAllowed(info.domain, await getSetting(rule));
         }
       });
-      label.append(box, ` ${feature.name}`);
+      box.disabled = await isLocked(rule);
+      const by = box.disabled ? " (set by your organization)" : "";
+      label.append(box, ` ${feature.name}${by}`);
       item.append(label);
       toggles.append(item);
     }

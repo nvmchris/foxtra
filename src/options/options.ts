@@ -2,7 +2,7 @@ import { reportError } from "../core/errors";
 import type { Control, Feature } from "../core/feature";
 import { features } from "../core/features";
 import { enableFeature, type Needs, needsOf } from "../core/permissions";
-import { getSetting, type Setting } from "../core/settings";
+import { getSetting, isLocked, type Setting } from "../core/settings";
 import {
   type FeatureStatus,
   isStateKey,
@@ -33,7 +33,7 @@ let safeMode = false;
 const rows = new Map<string, (status: FeatureStatus) => void>();
 const settings = features.flatMap((feature) => feature.settings ?? []);
 /** Shows the stored value of a setting, by key. */
-const fields = new Map<string, (value: unknown) => void>();
+const fields = new Map<string, (value: unknown, locked: boolean) => void>();
 let latest = 0;
 
 /** Writes only real changes: screen readers announce every write to a live region. */
@@ -53,6 +53,13 @@ function failed(feature: Feature, action: string, error: unknown) {
 }
 
 function turnOn(feature: Feature) {
+  // A locked feature is on already: only ask for what it needs, and store nothing.
+  if (statuses.get(feature.id)?.locked) {
+    return browser.permissions.request(needsOf(feature)).then(
+      () => finish(feature),
+      (error) => failed(feature, "switch on", error),
+    );
+  }
   // No await before this call: Firefox only shows the permission prompt inside the click.
   const on = features.filter((f) => statuses.get(f.id)?.enabled);
   return enableFeature(feature, on).then(
@@ -176,10 +183,11 @@ function renderFeatureRow(feature: Feature) {
   }
 
   rows.set(feature.id, (status) => {
-    toggle.disabled = false;
+    toggle.disabled = status.locked === true;
     // The switch shows what the user selected; a stopped feature stays On with its reason below.
     toggle.checked = status.enabled;
-    setText(state, status.enabled ? "On" : "Off");
+    const by = status.locked ? ", set by your organization" : "";
+    setText(state, `${status.enabled ? "On" : "Off"}${by}`);
     setText(reason, stopReason(status, safeMode) ?? "");
     const missing = status.missing.permissions.length + status.missing.origins.length;
     const ungranted = status.enabled && missing > 0;
@@ -197,12 +205,13 @@ async function refresh() {
     const list = await readStatus(features);
     const safe = await readSafeMode();
     const values = await Promise.all(settings.map(({ setting }) => getSetting(setting)));
+    const locks = await Promise.all(settings.map(({ setting }) => isLocked(setting)));
     if (call !== latest) return; // A newer read is on its way.
     safeMode = safe;
     statuses = new Map(list.map((s) => [s.id, s]));
     for (const status of list) rows.get(status.id)?.(status);
     settings.forEach(({ setting }, i) => {
-      fields.get(setting.key)?.(values[i]);
+      fields.get(setting.key)?.(values[i], locks[i]);
     });
     setText(pageError, "");
   } catch (error) {

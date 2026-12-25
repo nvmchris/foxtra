@@ -1,6 +1,6 @@
 import { badgeEnabled } from "../badge";
 import { reportError } from "../core/errors";
-import { getSetting, watchSetting } from "../core/settings";
+import { getSetting, isLocked, watchSetting } from "../core/settings";
 import { settingRow } from "./controls";
 import type { Section } from "./sections";
 import { showUndoToast } from "./toast";
@@ -23,8 +23,9 @@ export const badgeSection: Section = (main) => {
     },
   );
   main.append(row);
-  watchSetting(badgeEnabled, show);
+  const update = async (value: boolean) => show(value, await isLocked(badgeEnabled));
+  watchSetting(badgeEnabled, update);
   getSetting(badgeEnabled)
-    .then(show)
+    .then(update)
     .catch((error) => void reportError("core", "options page: read a setting", error));
 };
