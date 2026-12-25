@@ -8,6 +8,7 @@ export { badgeSection } from "./badge-section";
 export { changelog } from "./changelog";
 export { diagnostics } from "./diagnostics-view";
 export { exportSection } from "./export-section";
+export { importSection } from "./import-section";
 export { safeModeSection } from "./safe-mode-section";
 export { shortcutsSection } from "./shortcuts";
 export { siteRulesSection } from "./site-rules";
