@@ -67,6 +67,9 @@ class FakeElement {
   scrollIntoView() {
     scrolled.push(this.id);
   }
+  contains(node: FakeElement): boolean {
+    return this.all().includes(node);
+  }
   all(): FakeElement[] {
     return [this, ...this.children.flatMap((c) => c.all())];
   }

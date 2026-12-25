@@ -36,3 +36,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The toolbar icon matches the light or dark theme
 - The toolbar icon's right-click menu has the actions of the features that are on, and a switch to pause all features
 - The toolbar popup can be used with the arrow keys
+- The settings are backed up before updates convert them and before they are replaced; the last five backups can be restored on the options page

@@ -17,7 +17,10 @@ export const setting = <T>(
 
 /** The stored value, or a copy of the default if it is missing or invalid. */
 const validOr = <T>({ defaultValue, isValid }: Setting<T>, stored: unknown): T =>
-  stored !== undefined && isValid(stored) ? (stored as T) : structuredClone(defaultValue);
+  // null is how a reset marks a key, see snapshot.ts.
+  stored !== undefined && stored !== null && isValid(stored)
+    ? (stored as T)
+    : structuredClone(defaultValue);
 
 export async function getSetting<T>(s: Setting<T>): Promise<T> {
   return validOr(s, (await browser.storage.local.get(s.key))[s.key]);
