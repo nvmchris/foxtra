@@ -68,3 +68,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - On first run the toolbar popup offers feature presets; they can be skipped and opened again later
 - Search open tabs by title or address from the toolbar popup (off by default)
 - Tabs you have not used for a while can be discarded to save memory; pinned tabs, tabs playing sound and tabs with detected unsaved form input are kept
+- Selected tabs or all other tabs can be unloaded from the toolbar popup; the active tab, pinned and playing tabs and tabs with unsaved forms are kept (off by default; asks for the Tabs permission)

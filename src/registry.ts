@@ -25,3 +25,4 @@ export { tabSearch } from "./features/tab-search";
 export { tabSidebar } from "./features/tab-sidebar";
 export { tabSnooze } from "./features/tab-snooze";
 export { tabUnloadInactive } from "./features/tab-unload-inactive";
+export { tabUnloadManual } from "./features/tab-unload-manual";
