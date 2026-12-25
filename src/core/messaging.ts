@@ -26,9 +26,21 @@ export type MessageHandlers = {
 
 export type Envelope = { ok: true; value: unknown } | { ok: false; error: string };
 
+let local:
+  | ((message: unknown, sender: browser.runtime.MessageSender) => Promise<Envelope>)
+  | undefined;
+
+/** The background page gets no messages from itself, so its own sends go to this handler. */
+export function answerLocally(handler: typeof local) {
+  local = handler;
+}
+
 /** Sends a message to the background and resolves with the handler's reply or throws its error. */
 export async function send<K extends MessageType>(type: K, data: Data<K>): Promise<Reply<K>> {
-  const answer: Envelope | undefined = await browser.runtime.sendMessage({ type, data });
+  const message = { type, data };
+  const answer: Envelope | undefined = local
+    ? await local(message, {})
+    : await browser.runtime.sendMessage(message);
   if (!answer) throw new Error(`No answer to "${type}"`);
   if (!answer.ok) throw new Error(answer.error);
   return answer.value as Reply<K>;
