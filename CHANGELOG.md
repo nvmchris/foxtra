@@ -86,3 +86,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tab sidebar shows tabs as a tree: child tabs follow the tab that opened them, branches collapse, and the tree survives a restart (asks for the sessions permission)
 - Tab sidebar filters tabs by text, audible and pinned state; Escape clears the filter
 - Tab sidebar selects several tabs with Shift or Ctrl/Cmd click (or Space and Shift+arrows), then pins, unpins or closes them together. Firefox's own tab selection is not changed.
+- Sidebar context menu for tabs: close, pin, duplicate, move to new window, reload and mute, by right click or Shift+F10 (off by default)
