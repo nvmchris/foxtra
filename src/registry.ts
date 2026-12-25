@@ -5,4 +5,5 @@ export type { Feature } from "./core/feature";
 export { sessionsSave } from "./features/sessions-save";
 export { tabFormGuard } from "./features/tab-form-guard";
 export { tabGroupsByDomain } from "./features/tab-groups-by-domain";
+export { tabLock } from "./features/tab-lock";
 export { tabSidebar } from "./features/tab-sidebar";
