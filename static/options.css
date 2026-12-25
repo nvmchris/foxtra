@@ -1,0 +1,91 @@
+:root {
+  color-scheme: light dark;
+  --fg: #1b1b1b;
+  --bg: #ffffff;
+  --muted: #4a4a4a;
+  --border: #767676;
+  --focus: #0a5ad4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #fbfbfe;
+    --bg: #1c1b22;
+    --muted: #cfcfd8;
+    --border: #9b9aa6;
+    --focus: #8fb8ff;
+  }
+}
+
+body {
+  margin: 0;
+  font:
+    1rem / 1.5 system-ui,
+    sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+main {
+  box-sizing: border-box;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 1.5rem;
+}
+h2 {
+  font-size: 1.125rem;
+  margin: 2rem 0 0.5rem;
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+p {
+  margin: 0.25rem 0;
+}
+p:empty {
+  margin: 0;
+}
+.feature {
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 0;
+}
+.feature-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+section > label,
+.feature-head label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.state {
+  color: var(--muted);
+}
+input[role="switch"] {
+  accent-color: var(--focus);
+  width: 2.5rem;
+  height: 1.25rem;
+  margin: 0;
+}
+button {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.25rem 0.75rem;
+  margin-top: 0.25rem;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

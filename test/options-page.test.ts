@@ -1,0 +1,220 @@
+import { beforeEach, expect, test, vi } from "vitest";
+import type { Feature } from "../src/core/feature";
+import { setEnabled, setSafeMode } from "../src/core/state";
+import { fakeBrowser, fakeFeature } from "./fake-browser";
+
+const features = vi.hoisted(() => [] as Feature[]);
+vi.mock("../src/core/features", () => ({ features }));
+
+/** Only what the options page uses; there is no DOM in the test environment. */
+class FakeElement {
+  children: FakeElement[] = [];
+  parentElement: FakeElement | null = null;
+  id = "";
+  className = "";
+  type = "";
+  checked = false;
+  disabled = false;
+  hidden = false;
+  attributes: Record<string, string> = {};
+  private text = "";
+  private handlers: Record<string, () => void> = {};
+  constructor(readonly tag: string) {}
+  get textContent(): string {
+    return this.text + this.children.map((c) => c.textContent).join("");
+  }
+  set textContent(value: string) {
+    this.text = value;
+    this.children = [];
+  }
+  append(...nodes: FakeElement[]) {
+    for (const node of nodes) node.parentElement = this;
+    this.children.push(...nodes);
+  }
+  replaceChildren(...nodes: FakeElement[]) {
+    this.children = [];
+    this.append(...nodes);
+  }
+  setAttribute(name: string, value: string) {
+    this.attributes[name] = value;
+  }
+  addEventListener(event: string, handler: () => void) {
+    this.handlers[event] = handler;
+  }
+  fire(event: string) {
+    this.handlers[event]?.();
+  }
+  focus() {
+    activeElement = this;
+  }
+  all(): FakeElement[] {
+    return [this, ...this.children.flatMap((c) => c.all())];
+  }
+}
+
+let activeElement: FakeElement | null;
+let main: FakeElement;
+let fake: ReturnType<typeof fakeBrowser>;
+
+const flush = () => new Promise((resolve) => setTimeout(resolve));
+const row = (id: string) => {
+  const found = main.all().find((e) => e.id === `feature-${id}`);
+  if (!found) throw new Error(`no row for ${id}`);
+  return found;
+};
+const find = (id: string, match: (e: FakeElement) => boolean) => {
+  const found = row(id).all().find(match);
+  if (!found) throw new Error(`nothing found in ${id}`);
+  return found;
+};
+const toggle = (id: string) => find(id, (e) => e.tag === "input");
+const grant = (id: string) => find(id, (e) => e.tag === "button");
+const live = (id: string) =>
+  row(id)
+    .all()
+    .filter((e) => e.attributes.role === "status");
+const messages = (id: string) =>
+  live(id)
+    .map((e) => e.textContent)
+    .join("");
+const pageError = () => main.all().find((e) => e.id === "error")?.textContent;
+
+async function click(id: string, on: boolean) {
+  toggle(id).checked = on;
+  toggle(id).fire("change");
+  await flush();
+}
+
+async function open(...list: Feature[]) {
+  features.splice(0, features.length, ...list);
+  await import("../src/options/options");
+  await flush();
+}
+
+beforeEach(() => {
+  vi.resetModules();
+  fake = fakeBrowser();
+  activeElement = null;
+  main = new FakeElement("main");
+  const error = new FakeElement("p");
+  error.id = "error";
+  const root = new FakeElement("div");
+  root.id = "features";
+  main.append(error, root);
+  vi.stubGlobal("document", {
+    createElement: (tag: string) => new FakeElement(tag),
+    getElementById: (id: string) => main.all().find((e) => e.id === id),
+    get activeElement() {
+      return activeElement;
+    },
+  });
+  vi.stubGlobal("window", { addEventListener: () => {} });
+});
+
+test("switching on and off stores the choice and updates the row", async () => {
+  await open(fakeFeature("a"));
+  expect(toggle("a").disabled).toBe(false);
+  await click("a", true);
+  expect(fake.browser.storage.local.data["enabled:a"]).toBe(true);
+  expect(row("a").textContent).toContain("On");
+  await click("a", false);
+  expect(row("a").textContent).toContain("Off");
+});
+
+test("follows changes made elsewhere and keeps the same elements and focus", async () => {
+  await open(fakeFeature("a", { permissions: ["tabs"] }), fakeFeature("b"));
+  const before = row("a");
+  const control = toggle("a");
+  control.focus();
+
+  await setEnabled("b", true);
+  await flush();
+  expect(toggle("b").checked).toBe(true);
+
+  await setSafeMode(true);
+  await flush();
+  expect(messages("b")).toBe("Stopped. Safe mode is on.");
+
+  await setSafeMode(false);
+  await fake.browser.permissions.request({ permissions: ["tabs"] });
+  await setEnabled("a", true);
+  await flush();
+  expect(messages("a")).toBe("");
+
+  fake.browser.permissions.revoke("tabs");
+  await flush();
+  expect(messages("a")).toBe('Stopped. It needs the "tabs" permission.');
+  expect(grant("a").hidden).toBe(false);
+
+  grant("a").focus();
+  await fake.browser.permissions.request({ permissions: ["tabs"] });
+  await flush();
+  expect(grant("a").hidden).toBe(true);
+  expect(activeElement).toBe(control);
+  expect(row("a")).toBe(before);
+  expect(toggle("a")).toBe(control);
+});
+
+test("a declined permission is announced in a live region that already exists", async () => {
+  await open(fakeFeature("a", { permissions: ["tabs"] }));
+  const regions = live("a");
+  fake.browser.permissions.answer = false;
+  await click("a", true);
+  expect(toggle("a").checked).toBe(false);
+  expect(live("a")).toEqual(regions);
+  expect(messages("a")).toContain("which was not allowed");
+});
+
+test("the decline message goes when the feature is switched off", async () => {
+  await open(fakeFeature("a", { permissions: ["tabs"] }));
+  await click("a", true);
+  fake.browser.permissions.revoke("tabs");
+  await flush();
+  fake.browser.permissions.answer = false;
+  grant("a").fire("click");
+  await flush();
+  expect(messages("a")).toContain("which was not allowed");
+
+  await click("a", false);
+  expect(messages("a")).toBe("");
+});
+
+test("a failed write is reported in the row and the switch goes back", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await open(fakeFeature("a"));
+  vi.spyOn(fake.browser.storage.local, "set").mockRejectedValueOnce(new Error("full"));
+  await click("a", true);
+  expect(toggle("a").checked).toBe(false);
+  expect(messages("a")).toBe("Could not switch on a.");
+});
+
+test("a failed read is reported on the page until a read works again", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await open(fakeFeature("a"));
+  vi.spyOn(fake.browser.storage.local, "get").mockRejectedValueOnce(new Error("broken"));
+  await setEnabled("a", true);
+  await flush();
+  expect(pageError()).toContain("Could not read");
+
+  await setEnabled("a", false);
+  await flush();
+  expect(pageError()).toBe("");
+});
+
+test("the safe mode switch stops everything and keeps the selection", async () => {
+  await open(fakeFeature("a"));
+  await click("a", true);
+  const safe = main
+    .all()
+    .filter((e) => e.tag === "input")
+    .at(-1) as FakeElement;
+  safe.checked = true;
+  safe.fire("change");
+  await flush();
+  expect(messages("a")).toBe("Stopped. Safe mode is on.");
+  safe.checked = false;
+  safe.fire("change");
+  await flush();
+  expect(messages("a")).toBe("");
+  expect(toggle("a").checked).toBe(true);
+});
