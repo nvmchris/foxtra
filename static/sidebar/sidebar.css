@@ -69,6 +69,7 @@ body {
 
 .tab {
   display: block;
+  user-select: none;
   min-height: 32px;
 }
 
@@ -187,4 +188,18 @@ body {
 
 [data-compact] .tab[aria-current="true"]:focus-visible {
   outline-color: HighlightText;
+}
+
+/* Where a dragged tab would land. */
+.tab[data-drop="before"] {
+  box-shadow: inset 0 2px 0 Highlight;
+}
+
+.tab[data-drop="after"] {
+  box-shadow: inset 0 -2px 0 Highlight;
+}
+
+.tab[data-drop="inside"] {
+  outline: 2px dashed Highlight;
+  outline-offset: -2px;
 }

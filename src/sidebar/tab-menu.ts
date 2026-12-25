@@ -50,7 +50,7 @@ export interface MenuHost {
   close: (tabIds: number[]) => void;
 }
 
-let open: { menu: HTMLUListElement; row: HTMLButtonElement } | undefined;
+let open: { menu: HTMLUListElement; row: HTMLElement } | undefined;
 let seq = 0;
 
 /** Closes the menu; focus goes back to the row unless the user moved focus elsewhere. */
@@ -62,7 +62,7 @@ export function closeMenu(focusRow = true) {
   if (focusRow && row.isConnected) row.focus();
 }
 
-async function openMenu(row: HTMLButtonElement, host: MenuHost) {
+async function openMenu(row: HTMLElement, host: MenuHost) {
   closeMenu(false);
   const current = ++seq;
   const tab = await browser.tabs.get(Number(row.dataset.id)).catch(() => undefined);
@@ -123,7 +123,7 @@ async function openMenu(row: HTMLButtonElement, host: MenuHost) {
 /** Opens the menu on right click and on the keyboard menu keys (Menu, Shift+F10) for a row of `list`. */
 export function initTabMenu(list: HTMLElement, host: MenuHost) {
   list.addEventListener("contextmenu", (event) => {
-    const row = (event.target as Element).closest<HTMLButtonElement>("button.tab");
+    const row = (event.target as Element).closest<HTMLElement>(".tab");
     if (!row || !host.isOn()) return;
     event.preventDefault();
     openMenu(row, host);
@@ -131,7 +131,7 @@ export function initTabMenu(list: HTMLElement, host: MenuHost) {
   list.addEventListener("keydown", (event) => {
     const menuKey = event.key === "ContextMenu" || (event.shiftKey && event.key === "F10");
     if (!menuKey || !host.isOn()) return;
-    const row = (event.target as Element).closest<HTMLButtonElement>("button.tab");
+    const row = (event.target as Element).closest<HTMLElement>(".tab");
     if (!row) return;
     event.preventDefault();
     openMenu(row, host);
