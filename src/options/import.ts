@@ -58,8 +58,8 @@ export async function parseImport(
   return { values, ignored };
 }
 
-/** What applying the values would change, one line each. */
-export function summarize(features: Feature[], now: Data, { values, ignored }: Parsed) {
+/** A readable name for every setting key. */
+export function settingNames(features: Feature[]) {
   const names = new Map<string, string>();
   for (const feature of features) {
     names.set(`enabled:${feature.id}`, feature.name);
@@ -68,6 +68,12 @@ export function summarize(features: Feature[], now: Data, { values, ignored }: P
     }
     names.set(`${feature.id}.siteRules`, `${feature.name}: Site rules`);
   }
+  return names;
+}
+
+/** What applying the values would change, one line each. */
+export function summarize(features: Feature[], now: Data, { values, ignored }: Parsed) {
+  const names = settingNames(features);
   const lines = Object.entries(values)
     .filter(([key, value]) => !same(now[key], value))
     .flatMap(([key, value]) => {
