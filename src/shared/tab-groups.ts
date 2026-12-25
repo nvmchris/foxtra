@@ -13,3 +13,13 @@ export const collapseGroup = (groupId: number) =>
 export function requireTabGroups() {
   if (!browser.tabGroups) throw new Error("This Firefox has no tab groups");
 }
+
+/** Every tab group with its tabs in strip order. */
+export async function listGroups() {
+  const [groups, tabs] = await Promise.all([browser.tabGroups.query({}), browser.tabs.query({})]);
+  return groups.map((group) => ({
+    ...group,
+    name: group.title || "Unnamed group",
+    tabs: tabs.filter((t) => t.groupId === group.id).sort((a, b) => a.index - b.index),
+  }));
+}
