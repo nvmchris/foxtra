@@ -3,6 +3,7 @@
 
 export type { Feature } from "./core/feature";
 export { sessionsSave } from "./features/sessions-save";
+export { tabDuplicateWarning } from "./features/tab-duplicate-warning";
 export { tabDuplicates } from "./features/tab-duplicates";
 export { tabFormGuard } from "./features/tab-form-guard";
 export { tabGroupsByDomain } from "./features/tab-groups-by-domain";

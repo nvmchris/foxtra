@@ -45,3 +45,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Settings, the feature selection and site rules can be synced with Firefox Sync (off by default)
 - Tabs can be locked from the toolbar popup, so that Foxtra does not close them (off by default; asks for the Sessions permission)
 - Duplicate tabs of all windows are listed in the toolbar popup, where extra copies can be closed and reopened (off by default; asks for the Tabs and Cookies permissions; pinned tabs are kept)
+- A notification warns when a new tab opens a page that is already open, and switches to that tab when clicked; sites can be excluded (off by default; asks for the Tabs, Cookies and Notifications permissions)
