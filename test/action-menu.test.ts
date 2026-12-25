@@ -55,6 +55,16 @@ test("rebuilding keeps one entry per item, also after a restart", async () => {
   expect(items().map((i) => i.id)).toEqual(["action:a/X", "safe-mode"]);
 });
 
+test("keeps the menu items of others, and removes those of a feature switched off", async () => {
+  await fake.browser.storage.local.set({ "enabled:a": true });
+  fake.browser.menus.create({ id: "other" });
+  await syncActionMenu(features());
+  await fake.browser.storage.local.set({ "enabled:a": false });
+  fake.restart();
+  await syncActionMenu(features());
+  expect(items().map((i) => i.id)).toEqual(["other", "safe-mode"]);
+});
+
 test("the safe mode entry shows the current state", async () => {
   await fake.browser.storage.local.set({ "enabled:a": true, "core.safeMode": true });
   await syncActionMenu(features());

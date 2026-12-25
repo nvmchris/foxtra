@@ -31,6 +31,15 @@ function runningActions(features: Feature[], running: ReadonlySet<string>): Foun
     );
 }
 
+/** Removes only the items of this module: `menus.removeAll` would take those of features too. */
+async function removeOwnItems(features: Feature[]) {
+  // From all features, not the running ones: the menu outlives the background page.
+  const all = runningActions(features, new Set(features.map((f) => f.id)));
+  const ids = [SAFE_MODE, GROUP, ...all.map((found) => found.id)];
+  // Rejects for an item that is not there.
+  await Promise.all(ids.map((id) => browser.menus.remove(id).catch(() => {})));
+}
+
 /** Groups the actions in a submenu when they would not fit at the top level. */
 export function menuItems(found: Found[], safeMode: boolean, limit: number): MenuItem[] {
   const pause: MenuItem = {
@@ -62,7 +71,7 @@ export function syncActionMenu(features: Feature[]): Promise<void> {
         browser.menus.ACTION_MENU_TOP_LEVEL_LIMIT,
       );
       // Removing first means that neither an update nor a restart can leave duplicates.
-      await browser.menus.removeAll();
+      await removeOwnItems(features);
       for (const item of items) browser.menus.create({ ...item, contexts: ["action"] });
     })
     .catch((error) => reportError("core", "build the toolbar menu", error));

@@ -134,6 +134,11 @@ function fakeMenus() {
     removeAll: vi.fn(async () => {
       items.clear();
     }),
+    /** Takes the children along, like Firefox. */
+    async remove(id: string) {
+      if (!items.delete(id)) throw new Error(`Cannot find menu item with id ${id}`);
+      for (const [child, props] of items) if (props.parentId === id) items.delete(child);
+    },
   };
 }
 
