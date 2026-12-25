@@ -2,6 +2,7 @@
 // export { myFeature } from "./features/my-feature";
 
 export type { Feature } from "./core/feature";
+export { mergeWindowsFeature } from "./features/merge-windows";
 export { sessionsSave } from "./features/sessions-save";
 export { tabCloseRules } from "./features/tab-close-rules";
 export { tabDuplicateWarning } from "./features/tab-duplicate-warning";

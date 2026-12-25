@@ -75,3 +75,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The tab to focus after closing the active one can be chosen: left, right, opener or last used (off by default)
 - Selected tabs or all tabs of a window can be copied as text, Markdown or HTML from the toolbar popup (off by default; asks for the Tabs permission)
 - Selected tabs can be moved to a new or another window from the toolbar popup, and the move undone; groups are kept and private and normal windows are never mixed (off by default; asks for the Tab groups permission)
+- The tabs of all normal windows can be merged into one from the toolbar popup, keeping pinned tabs and groups, and the merge undone (off by default; asks for the Tab groups permission)
