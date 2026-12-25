@@ -11,6 +11,7 @@ export { sessionsRestore } from "./features/sessions-restore";
 export { sessionsSave } from "./features/sessions-save";
 export { sidebarCompact } from "./features/sidebar-compact";
 export { sidebarContextMenu } from "./features/sidebar-context-menu";
+export { sidebarTabGroups } from "./features/sidebar-tab-groups";
 export { tabCloseRules } from "./features/tab-close-rules";
 export { tabDuplicateWarning } from "./features/tab-duplicate-warning";
 export { tabDuplicates } from "./features/tab-duplicates";

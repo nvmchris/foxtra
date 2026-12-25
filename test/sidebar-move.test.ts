@@ -63,3 +63,34 @@ test("Alt+Arrow picks a sibling or the parent", () => {
   expect(keyTarget(view, [1], 1, "ArrowUp")).toBeUndefined();
   expect(keyTarget(view, [1], 1, "ArrowLeft")).toBeUndefined();
 });
+
+const group = { title: "Work", color: "blue", collapsed: false };
+
+test("a group gets a header, keeps its tree apart and follows the native collapse state", () => {
+  const model = new TabListModel();
+  model.load(
+    [
+      { ...tab(1, 0), groupId: -1 },
+      { ...tab(2, 1), groupId: 7 },
+      { ...tab(3, 2), groupId: 7 },
+    ],
+    new Map([
+      [2, 1],
+      [3, 2],
+    ]),
+  );
+  model.setGroups(new Map([[7, group]]));
+  const shape = () =>
+    model.view().map((row) => `${row.id}:${row.depth}${row.hidden ? " hidden" : ""}`);
+  // Tab 2 cannot be a child of tab 1, which is outside its group. -9 is the header of group 7.
+  expect(shape()).toEqual(["1:0", "-9:0", "2:1", "3:2"]);
+  expect(planMove(model.view(), model.ids(), [1], 2, "after")?.groupId).toBe(7);
+  expect(planMove(model.view(), model.ids(), [1], -9, "before")).toBeUndefined();
+  // Alt+Down from outside moves a tab into the group.
+  expect(keyTarget(model.view(), [1], 1, "ArrowDown")).toEqual([2, "after"]);
+
+  model.setGroups(new Map([[7, { ...group, collapsed: true }]]));
+  expect(shape()).toEqual(["1:0", "-9:0", "2:1 hidden", "3:2 hidden"]);
+  model.search({ text: "3", audible: false, pinned: false });
+  expect(shape()).toEqual(["1:0 hidden", "-9:0", "2:1 hidden", "3:2"]);
+});

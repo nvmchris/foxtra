@@ -203,3 +203,19 @@ body {
   outline: 2px dashed Highlight;
   outline-offset: -2px;
 }
+
+/* A group header: its name, with the group color as a dot and an underline. */
+.tab[data-group] {
+  font-weight: 600;
+  border-bottom: 2px solid var(--group);
+}
+
+.tab[data-group]::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--group);
+}

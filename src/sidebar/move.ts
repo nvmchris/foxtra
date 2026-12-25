@@ -7,6 +7,11 @@ export interface Move {
   /** The tabs that get a new parent; their branches come along. */
   roots: number[];
   parentId: number | undefined;
+  /** The whole branch, and the group it ends up in (-1 for none). */
+  ids: number[];
+  groupId: number;
+  /** Where the first of `ids` ends up in the strip; the rest follow it. */
+  start: number;
   /** `tabs.move` calls, to run in this order. */
   moves: { id: number; index: number }[];
 }
@@ -34,7 +39,8 @@ export function planMove(
     }
   }
   const target = view.find((row) => row.id === targetId);
-  if (!target || !roots.length || branch.has(targetId)) return undefined;
+  // A group header (negative id) is not a place to drop on.
+  if (!target || target.id < 0 || !roots.length || branch.has(targetId)) return undefined;
   if (roots.some((row) => row.pinned !== target.pinned)) return undefined;
 
   const rest = order.filter((id) => !branch.has(id));
@@ -51,7 +57,10 @@ export function planMove(
       .slice(view.indexOf(target) + 1)
       .find(
         (row) =>
-          row.parentId === target.parentId && row.pinned === target.pinned && !branch.has(row.id),
+          row.id >= 0 &&
+          row.parentId === target.parentId &&
+          row.pinned === target.pinned &&
+          !branch.has(row.id),
       );
     if (where === "after" && next) at = Math.min(at, rest.indexOf(next.id));
   }
@@ -60,7 +69,8 @@ export function planMove(
   const strip = [...order];
   const moves: Move["moves"] = [];
   let previous: number | undefined;
-  for (const id of order.filter((tab) => branch.has(tab))) {
+  const moved = order.filter((tab) => branch.has(tab));
+  for (const id of moved) {
     const from = strip.indexOf(id);
     strip.splice(from, 1);
     let index = anchor === undefined ? strip.length : strip.indexOf(anchor);
@@ -72,6 +82,9 @@ export function planMove(
   return {
     roots: roots.map((row) => row.id),
     parentId: where === "inside" ? targetId : target.parentId,
+    ids: moved,
+    start: strip.indexOf(moved[0]),
+    groupId: target.groupId ?? -1,
     moves,
   };
 }
@@ -91,7 +104,10 @@ export function keyTarget(
   if (!row) return undefined;
   if (key === "ArrowLeft") return row.parentId === undefined ? undefined : [row.parentId, "after"];
   const sibling = (other: ViewRow) =>
-    other.parentId === row.parentId && other.pinned === row.pinned && !moving.includes(other.id);
+    other.id >= 0 &&
+    other.parentId === row.parentId &&
+    other.pinned === row.pinned &&
+    !moving.includes(other.id);
   const found =
     key === "ArrowDown"
       ? view.slice(at + 1).find(sibling)
