@@ -1,6 +1,7 @@
 import { conflictMessage, inConflict } from "./conflicts";
+import { reportError } from "./errors";
 import type { Feature } from "./feature";
-import { setEnabled } from "./state";
+import { readStatus, setEnabled } from "./state";
 
 export type EnableResult = { ok: true } | { ok: false; reason: string };
 
@@ -20,27 +21,88 @@ export const describeNeeds = ({ permissions, origins }: Needs) =>
     ...origins.map((o) => `access to ${o}`),
   ].join(", ");
 
+export const needsOfAll = (features: Feature[]): Needs => ({
+  permissions: [...new Set(features.flatMap((f) => needsOf(f).permissions))],
+  origins: [...new Set(features.flatMap((f) => needsOf(f).origins))],
+});
+
+/** What a click asked to switch on, for the background to finish if the page is closed. */
+const PENDING = "core.pendingEnable";
+/** A refusal can go unnoticed: a later grant must not switch these on. */
+const PENDING_MS = 2 * 60_000;
+
+async function setAllEnabled(features: Feature[]) {
+  for (const feature of features) await setEnabled(feature.id, true);
+}
+
 /**
  * `enabled` are the features that are on now (see `readStatus`); load them before the click.
  *
- * Asks for the feature's permissions and switches it on. Call it directly in a click
- * handler of an extension page, with no `await` before it, or Firefox refuses to ask.
- * Also the way to grant revoked permissions again.
+ * Asks once for the permissions of all `features` and switches them on. Call it directly in a
+ * click handler of an extension page, with no `await` before it, or Firefox refuses to ask.
  */
-export async function enableFeature(feature: Feature, enabled: Feature[]): Promise<EnableResult> {
-  const blockers = enabled.filter((other) => inConflict(feature, other));
-  if (blockers.length) return { ok: false, reason: conflictMessage(feature, blockers) };
-  const needs = needsOf(feature);
-  if (needs.permissions.length || needs.origins.length) {
-    const refused = `${feature.name} stays off. It needs ${describeNeeds(needs)}`;
-    try {
-      if (!(await browser.permissions.request(needs))) {
-        return { ok: false, reason: `${refused}, which was not allowed.` };
-      }
-    } catch (error) {
-      return { ok: false, reason: `${refused}, but Firefox could not ask: ${error}` };
-    }
+export async function enableFeatures(
+  features: Feature[],
+  enabled: Feature[],
+): Promise<EnableResult> {
+  const on = [...enabled];
+  for (const feature of features) {
+    const blockers = on.filter((other) => other.id !== feature.id && inConflict(feature, other));
+    if (blockers.length) return { ok: false, reason: conflictMessage(feature, blockers) };
+    on.push(feature);
   }
-  await setEnabled(feature.id, true);
+  const needs = needsOfAll(features);
+  if (!needs.permissions.length && !needs.origins.length) {
+    await setAllEnabled(features);
+    return { ok: true };
+  }
+  const names = features.map((f) => f.name).join(", ");
+  const stays = features.length > 1 ? "stay off. They need" : "stays off. It needs";
+  const refused = `${names} ${stays} ${describeNeeds(needs)}`;
+  // Not awaited: an await here would lose the click. Without it the request still works
+  // while the page stays open.
+  const stored = browser.storage.session
+    .set({ [PENDING]: { ids: features.map((f) => f.id), until: Date.now() + PENDING_MS } })
+    .catch((error) => reportError("core", "remember what to switch on", error));
+  const clearPending = async () => {
+    await stored;
+    await browser.storage.session
+      .remove(PENDING)
+      .catch((error) => reportError("core", "forget what to switch on", error));
+  };
+  try {
+    if (!(await browser.permissions.request(needs))) {
+      await clearPending();
+      return { ok: false, reason: `${refused}, which was not allowed.` };
+    }
+  } catch (error) {
+    await clearPending();
+    return { ok: false, reason: `${refused}, but Firefox could not ask: ${error}` };
+  }
+  // Cleared last: until everything is on, the background can still finish.
+  await setAllEnabled(features);
+  await clearPending();
   return { ok: true };
+}
+
+/** `enableFeatures` for one. Also the way to grant revoked permissions again. */
+export const enableFeature = (feature: Feature, enabled: Feature[]) =>
+  enableFeatures([feature], enabled);
+
+/** For the background, on `permissions.onAdded`: the page that asked may be gone. */
+export async function finishPending(features: Feature[]) {
+  const pending = (await browser.storage.session.get(PENDING))[PENDING] as
+    | { ids: string[]; until: number }
+    | undefined;
+  if (!pending || Date.now() > pending.until) return;
+  const statuses = await readStatus(features);
+  const wanted = features.filter((f) => pending.ids.includes(f.id));
+  const granted = statuses
+    .filter((s) => pending.ids.includes(s.id))
+    .every((s) => !s.missing.permissions.length && !s.missing.origins.length);
+  if (!granted) return; // Another grant; the one asked for may still come.
+  const on = features.filter((f) => statuses.some((s) => s.id === f.id && s.enabled));
+  const free = wanted.filter((f) => !on.some((o) => o.id !== f.id && inConflict(f, o)));
+  await setAllEnabled(free);
+  await browser.storage.session.remove(PENDING);
 }

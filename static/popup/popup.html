@@ -8,6 +8,13 @@
   </head>
   <body>
     <h1>Foxtra</h1>
+    <section id="presets" aria-labelledby="presets-title" hidden>
+      <h2 id="presets-title">Get started</h2>
+      <p class="status">Switch a few features on at once. You can change this in Options.</p>
+      <ul id="preset-list"></ul>
+      <p id="preset-message" class="status" role="status"></p>
+      <button type="button" id="presets-skip">Skip</button>
+    </section>
     <section aria-labelledby="site-title">
       <h2 id="site-title">This site</h2>
       <p id="site-info" class="status" role="status"></p>
@@ -20,6 +27,7 @@
     <p>
       <button type="button" id="arrange-toggle" aria-expanded="false">Arrange actions</button>
       <button type="button" id="options">Options</button>
+      <button type="button" id="presets-toggle" aria-expanded="false">Presets</button>
     </p>
     <script type="module" src="popup.js"></script>
   </body>
