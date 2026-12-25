@@ -272,7 +272,7 @@ describe("planRestore", () => {
     ]);
   });
 
-  test("pinned tabs are created normally, not discarded", () => {
+  test("pinned tabs are discarded, so they do not load before they are opened", () => {
     const plan = planRestore(
       saved([
         { url: "https://a.test/", pinned: true, active: true },
@@ -281,7 +281,7 @@ describe("planRestore", () => {
     );
     expect(plan.windows[0].tabs.map((t) => [t.pinned, t.active, t.discarded])).toEqual([
       [true, true, false],
-      [true, false, false],
+      [true, false, true],
     ]);
   });
 
@@ -326,15 +326,12 @@ describe("planRestore", () => {
     ]);
   });
 
-  test("moz-extension and http URLs are created", () => {
+  test("only http, https and about:blank are created; moz-extension is skipped", () => {
     const plan = planRestore(
       saved([{ url: "moz-extension://abc/page.html" }, { url: "http://c.test/" }]),
     );
-    expect(plan.skipped).toEqual([]);
-    expect(plan.windows[0].tabs.map((t) => t.url)).toEqual([
-      "moz-extension://abc/page.html",
-      "http://c.test/",
-    ]);
+    expect(plan.skipped.map((s) => s.url)).toEqual(["moz-extension://abc/page.html"]);
+    expect(plan.windows[0].tabs.map((t) => t.url)).toEqual(["http://c.test/"]);
   });
 
   test("a skipped active tab hands active to the first creatable tab", () => {

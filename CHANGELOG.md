@@ -44,6 +44,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The options page shows how much each feature stores, and can clear cached data per feature
 - Settings set by an organization through managed storage override your own and are marked as locked
 - Settings, the feature selection and site rules can be synced with Firefox Sync (off by default)
+- All normal windows can be saved as a session, with tab order, pinned tabs, groups and containers (off by default; asks for the Tabs, Cookies and Tab groups permissions; private windows are never saved)
 - Tabs can be locked from the toolbar popup, so that Foxtra does not close them (off by default; asks for the Sessions permission)
 - Duplicate tabs of all windows are listed in the toolbar popup, where extra copies can be closed and reopened (off by default; asks for the Tabs and Cookies permissions; pinned tabs are kept)
 - A notification warns when a new tab opens a page that is already open, and switches to that tab when clicked; sites can be excluded (off by default; asks for the Tabs, Cookies and Notifications permissions)
@@ -80,3 +81,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tabs playing sound are listed in the popup, with buttons to mute them or jump to them (off by default; asks for the Tabs permission)
 - Recently closed tabs are listed with title and time in the toolbar popup and can be reopened; private tabs are never listed (off by default; asks for the Sessions and Tabs permissions)
 - The toolbar popup lists tabs unused for a set number of days, to keep, save or close each; closed ones can be reopened (off by default; asks for the Tabs and Cookies permissions)
+- A saved session can be restored as new windows from the toolbar popup; tabs load only when opened, and a failing tab is listed without stopping the rest (off by default; asks for the Cookies and Tab groups permissions)
