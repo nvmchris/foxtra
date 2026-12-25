@@ -65,6 +65,14 @@ function fakePermissions() {
     onAdded,
     onRemoved,
     contains: async (request: Request) => all(request).every((name) => granted.has(name)),
+    async getAll() {
+      const names = [...granted];
+      const isOrigin = (name: string) => name.includes("/") || name.startsWith("<");
+      return {
+        permissions: names.filter((name) => !isOrigin(name)),
+        origins: names.filter(isOrigin),
+      };
+    },
     async request(request: Request) {
       if (api.answer) {
         for (const name of all(request)) granted.add(name);
@@ -149,6 +157,7 @@ export function fakeBrowser() {
     onStartup: new FakeEvent<[]>(),
     onInstalled: new FakeEvent<[{ reason: string; previousVersion?: string }]>(),
     getManifest: () => ({ version: "2.0.0" }),
+    getPlatformInfo: async () => ({ os: "linux", arch: "x86-64" }),
     onMessage,
     /** Who `sendMessage` claims to be. */
     sender: {} as { tab?: { id: number } },
