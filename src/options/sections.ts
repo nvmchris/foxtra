@@ -3,4 +3,5 @@ export type Section = (main: HTMLElement) => void;
 
 // Page sections below the feature list, one file each, one line here in alphabetical order:
 // export { mySection } from "./my-section";
+export { exportSection } from "./export-section";
 export { safeModeSection } from "./safe-mode-section";
