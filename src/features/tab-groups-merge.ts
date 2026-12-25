@@ -37,6 +37,16 @@ async function merge(targetId: number, confirmed: boolean) {
   if (plan.crossWindow && !confirmed) throw new Error("Confirm to move tabs between windows");
   // Stored before anything moves, so that a merge that stops halfway can still be undone.
   await browser.storage.session.set({ [UNDO]: [...(await readStack()), plan.undo] });
+  // Moved into the window first: Firefox destroys tabs that `group` pulls out of a window
+  // which stays open.
+  const { windowId } = await browser.tabGroups.get(targetId);
+  const elsewhere = plan.undo.filter((g) => g.windowId !== windowId).flatMap((g) => g.tabs);
+  if (elsewhere.length) {
+    await browser.tabs.move(
+      elsewhere.map((t) => t.id),
+      { windowId, index: -1 },
+    );
+  }
   await browser.tabs.group({ tabIds: plan.tabIds, groupId: targetId });
   return `Merged. Tabs moved: ${plan.tabIds.length}.`;
 }

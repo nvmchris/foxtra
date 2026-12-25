@@ -66,6 +66,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Merging tab groups across windows no longer loses tabs when the window they come from stays open
 - Rebuilding the toolbar menu keeps the menu entries of other features
 - A feature that lacks access can be granted it from the toolbar popup in one click
 - On first run the toolbar popup offers feature presets; they can be skipped and opened again later

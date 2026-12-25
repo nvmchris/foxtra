@@ -30,7 +30,11 @@ beforeEach(() => {
   });
   groups = [group(10, 1), group(20, 2)];
   Object.assign(fake.browser, {
-    tabGroups: { query: async () => groups, update },
+    tabGroups: {
+      query: async () => groups,
+      get: async (id: number) => groups.find((g) => g.id === id),
+      update,
+    },
     windows: {
       create: async ({ tabId }: { tabId: number }) => {
         of(tabId).windowId = 3;
@@ -41,8 +45,9 @@ beforeEach(() => {
       query: async () => structuredClone(tabs),
       group: async (o: { tabIds: number[]; groupId?: number }) => {
         for (const id of o.tabIds) {
-          of(id).groupId = o.groupId ?? 30;
-          if (o.groupId === 10) of(id).windowId = 1;
+          // Real Firefox may destroy a tab that `group` has to pull out of another window.
+          if (o.groupId === 10 && of(id).windowId !== 1) tabs.splice(tabs.indexOf(of(id)), 1);
+          else of(id).groupId = o.groupId ?? 30;
         }
         return o.groupId ?? 30;
       },
@@ -70,6 +75,11 @@ const merge = (confirmed: boolean) =>
 test("merging across windows needs a confirmation", async () => {
   await expect(merge(false)).rejects.toThrow("Confirm");
   expect(of(2).windowId).toBe(2);
+});
+
+test("tabs of another window are moved over before they are grouped", async () => {
+  await merge(true);
+  expect(of(2)).toMatchObject({ windowId: 1, groupId: 10 });
 });
 
 test("undo restores the group, also when its window has closed", async () => {
