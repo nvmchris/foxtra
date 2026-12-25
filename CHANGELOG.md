@@ -89,5 +89,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- A setting too large for Firefox Sync no longer stops the other settings from syncing
 - Merging tab groups across windows no longer loses tabs when the window they come from stays open
 - Rebuilding the toolbar menu keeps the menu entries of other features

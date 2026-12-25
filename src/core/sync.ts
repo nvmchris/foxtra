@@ -60,7 +60,21 @@ export async function syncSettings(features: Feature[], list = migrations) {
   // A converted account is stored again as a whole, under the current names.
   if (version < list.length) Object.assign(send, next);
 
-  let error: string | undefined;
+  // Not sent, so try again next time.
+  const unsent = (key: string) => {
+    if (seen[key] === undefined) delete next[key];
+    else next[key] = seen[key];
+  };
+  // Firefox rejects the whole write for one item over 8 KB, so such a one stays behind.
+  const tooBig = Object.keys(send).filter(
+    (key) => new TextEncoder().encode(key + JSON.stringify(send[key])).length > 8192,
+  );
+  for (const key of tooBig) {
+    delete send[key];
+    unsent(key);
+  }
+
+  let error: string | undefined = tooBig.length ? QUOTA : undefined;
   try {
     if (Object.keys(send).length || remote[VERSION] !== list.length) {
       await sync.set({ ...send, [VERSION]: list.length });
@@ -68,11 +82,7 @@ export async function syncSettings(features: Feature[], list = migrations) {
     if (drop.length) await sync.remove(drop);
   } catch (failure) {
     error = /quota/i.test(String(failure)) ? QUOTA : FAILED;
-    // Not sent, so try again next time.
-    for (const key of [...Object.keys(send), ...drop]) {
-      if (seen[key] === undefined) delete next[key];
-      else next[key] = seen[key];
-    }
+    for (const key of [...Object.keys(send), ...drop]) unsent(key);
   }
   const sameError = (state[SYNC_ERROR] ?? "") === (error ?? "");
   const unchanged = state[SEEN] && same(state[SEEN], next) && sameError;
