@@ -59,3 +59,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tab groups can be sorted by name, last use or size from the toolbar popup (off by default; asks for the Tabs and Tab groups permissions)
 - A tab group can be copied as Markdown or HTML links with its name, from the toolbar popup (off by default; asks for the Tabs and Tab groups permissions)
 - Tab groups with the same name can be merged from the toolbar popup, across windows after a confirmation, and the merge undone (off by default; asks for the Tabs and Tab groups permissions)
+- Tab group templates open a fixed set of addresses as a group from the toolbar popup and are edited on the options page (off by default; asks for the Tab groups permission)

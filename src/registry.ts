@@ -16,6 +16,7 @@ export { tabGroupsMerge } from "./features/tab-groups-merge";
 export { tabGroupsSaved } from "./features/tab-groups-saved";
 export { tabGroupsSearch } from "./features/tab-groups-search";
 export { tabGroupsSort } from "./features/tab-groups-sort";
+export { tabGroupsTemplates } from "./features/tab-groups-templates";
 export { tabGroupsUnload } from "./features/tab-groups-unload";
 export { tabLimit } from "./features/tab-limit";
 export { tabLock } from "./features/tab-lock";
