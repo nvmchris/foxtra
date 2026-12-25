@@ -1,5 +1,16 @@
-import { expect, test } from "vitest";
-import { differences, handle, type TabInfo, TabListModel } from "../src/sidebar/model";
+import { expect, test, vi } from "vitest";
+import {
+  announcer,
+  coalesce,
+  differences,
+  handle,
+  matches,
+  type TabFilter,
+  type TabInfo,
+  TabListModel,
+  type TabRow,
+  textHits,
+} from "../src/sidebar/model";
 
 const tab = (id: number, index: number, extra: Partial<TabInfo> = {}): TabInfo => ({
   id,
@@ -183,4 +194,108 @@ test("rows that a change to another tab moved, showed or re-indented are reporte
   // Closing the last child takes the branch sign off the parent.
   model.remove(2);
   expect([...differences(before, model.view())]).toContain(1);
+});
+
+const none: TabFilter = { text: "", audible: false, pinned: false };
+const row = (extra: Partial<TabRow> = {}): TabRow => ({
+  id: 1,
+  pinned: false,
+  active: false,
+  audible: false,
+  title: "Inbox - Mail",
+  url: "https://mail.example.com/inbox",
+  ...extra,
+});
+const passes = (r: TabRow, filter: TabFilter) => matches(r, filter, textHits([r], filter.text));
+
+test("an empty filter matches every row, including rows without a title", () => {
+  expect(passes(row(), none)).toBe(true);
+  expect(passes(row({ title: "", url: "" }), none)).toBe(true);
+  expect(passes(row(), { ...none, text: "   " })).toBe(true);
+});
+
+test("text matches the title or the url, case-insensitively", () => {
+  expect(passes(row(), { ...none, text: "INBOX" })).toBe(true);
+  expect(passes(row(), { ...none, text: "example" })).toBe(true);
+  expect(passes(row(), { ...none, text: "calendar" })).toBe(false);
+});
+
+test("every word of the text must match", () => {
+  expect(passes(row(), { ...none, text: "mail inbox" })).toBe(true);
+  expect(passes(row(), { ...none, text: "mail calendar" })).toBe(false);
+});
+
+test("an audible filter keeps only audible rows", () => {
+  const audio = { ...none, audible: true };
+  expect(passes(row({ audible: true }), audio)).toBe(true);
+  expect(passes(row({ audible: false }), audio)).toBe(false);
+});
+
+test("a pinned filter keeps only pinned rows", () => {
+  const pinned = { ...none, pinned: true };
+  expect(passes(row({ pinned: true }), pinned)).toBe(true);
+  expect(passes(row({ pinned: false }), pinned)).toBe(false);
+});
+
+test("combined filters must all pass", () => {
+  const both = { text: "mail", audible: true, pinned: true };
+  expect(passes(row({ audible: true, pinned: true }), both)).toBe(true);
+  expect(passes(row({ audible: true, pinned: false }), both)).toBe(false);
+  expect(passes(row({ audible: false, pinned: true }), both)).toBe(false);
+  expect(passes(row({ audible: true, pinned: true }), { ...both, text: "calendar" })).toBe(false);
+});
+
+test("a query made only of accents or marks matches nothing", () => {
+  expect(passes(row(), { ...none, text: "\u0301" })).toBe(false);
+});
+
+test("a row with no title or url never matches text and never throws", () => {
+  expect(passes(row({ title: "", url: "" }), { ...none, text: "mail" })).toBe(false);
+});
+
+test("typo matching is judged over all rows, not row by row", () => {
+  const rows = [row({ id: 1, title: "Docs", url: "" }), row({ id: 2, title: "Dogs", url: "" })];
+  expect([...textHits(rows, "docs")]).toEqual([1]);
+  // Once the literal match is gone, the typo match comes back.
+  expect([...textHits(rows.slice(1), "docs")]).toEqual([2]);
+});
+
+test("many calls in a row run the job once, and a steady stream cannot starve it", () => {
+  vi.useFakeTimers();
+  const run = vi.fn();
+  const later = coalesce(run, 200);
+  for (let i = 0; i < 100; i++) later();
+  expect(run).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(150);
+  later();
+  vi.advanceTimersByTime(50);
+  expect(run).toHaveBeenCalledTimes(1);
+  later();
+  later.cancel();
+  vi.advanceTimersByTime(1000);
+  expect(run).toHaveBeenCalledTimes(1);
+  vi.useRealTimers();
+});
+
+test("the count is announced after a pause and only when it changes", () => {
+  vi.useFakeTimers();
+  const write = vi.fn();
+  const say = announcer(write, 500);
+  say("2 matching tabs");
+  say("3 matching tabs");
+  expect(write).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(500);
+  expect(write.mock.calls).toEqual([["3 matching tabs"]]);
+  say("3 matching tabs");
+  vi.advanceTimersByTime(500);
+  say("4 matching tabs");
+  say("3 matching tabs");
+  vi.advanceTimersByTime(500);
+  expect(write).toHaveBeenCalledTimes(1);
+  // Clearing is immediate and drops what was waiting.
+  say("5 matching tabs");
+  say("");
+  vi.advanceTimersByTime(500);
+  expect(write.mock.calls.slice(1)).toEqual([[""]]);
+  vi.useRealTimers();
 });

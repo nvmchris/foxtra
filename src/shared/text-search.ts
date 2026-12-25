@@ -1,4 +1,5 @@
 // Shared text matcher: case and accent insensitive, every query word must match some field.
+// A word is matched with typos only if no item contains it as typed.
 const WORD_CHAR = /[\p{L}\p{N}]/u;
 const SEPARATOR = /[^\p{L}\p{N}]+/u;
 
@@ -43,8 +44,7 @@ function typoBudget(length: number): number {
 }
 
 // Lower is better: field order first, then word start, word middle, typo.
-function wordCost(word: string, fields: string[]): number {
-  const budget = typoBudget(word.length);
+function wordCost(word: string, fields: string[], budget: number): number {
   let best = Infinity;
   fields.forEach((field, index) => {
     let tier = substringTier(field, word);
@@ -63,13 +63,20 @@ export function searchItems<T>(
   fieldsOf: (item: T) => readonly unknown[],
 ): T[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [...items];
+  if (!query.trim()) return [...items];
+  // A query that is only accents or marks folds to nothing: match nothing, not everything.
+  if (words.length === 0) return [];
+  const folded = items.map((item) => [item, fieldsOf(item).map(fold)] as const);
+  const budgets = words.map((word) =>
+    folded.some(([, fields]) => fields.some((field) => field.includes(word)))
+      ? 0
+      : typoBudget(word.length),
+  );
   const ranked: [T, number][] = [];
-  for (const item of items) {
-    const fields = fieldsOf(item).map(fold);
+  for (const [item, fields] of folded) {
     let total = 0;
-    for (const word of words) {
-      const cost = wordCost(word, fields);
+    for (const [i, word] of words.entries()) {
+      const cost = wordCost(word, fields, budgets[i]);
       if (cost === Infinity) {
         total = Infinity;
         break;

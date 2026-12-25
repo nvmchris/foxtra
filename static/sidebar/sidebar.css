@@ -79,3 +79,30 @@ body {
   outline: 2px solid Highlight;
   outline-offset: 1px;
 }
+
+#filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+#filter label {
+  flex-basis: 100%;
+}
+
+#query {
+  flex: 1 1 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+#filter button[aria-pressed="true"] {
+  background: Highlight;
+  color: HighlightText;
+}
+
+#count {
+  flex-basis: 100%;
+  margin: 0;
+}
