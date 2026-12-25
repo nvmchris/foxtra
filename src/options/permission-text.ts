@@ -10,7 +10,13 @@ export interface Explanation {
 
 /** Every optional permission Foxtra plans to use. A new one must be added here: the type forces it. */
 export type PlannedPermission =
-  "tabs" | "tabGroups" | "sessions" | "menus.overrideContext" | "notifications" | "scripting";
+  | "tabs"
+  | "tabGroups"
+  | "sessions"
+  | "cookies"
+  | "menus.overrideContext"
+  | "notifications"
+  | "scripting";
 
 const explanations: Record<PlannedPermission, Explanation> = {
   tabs: {
@@ -25,6 +31,11 @@ const explanations: Record<PlannedPermission, Explanation> = {
   sessions: {
     title: "Recently closed tabs",
     explanation: "Lets Foxtra list and reopen tabs and windows you closed recently.",
+  },
+  cookies: {
+    title: "Container tabs",
+    explanation:
+      "Lets Foxtra reopen a closed tab in the container it was in. Foxtra does not read website cookies.",
   },
   "menus.overrideContext": {
     title: "Menus for tabs",
