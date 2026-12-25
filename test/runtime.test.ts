@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { type Feature, on } from "../src/core/feature";
+import { on } from "../src/core/feature";
 import { createRuntime } from "../src/core/runtime";
-import { FakeEvent } from "./fake-browser";
+import { FakeEvent, fakeFeature } from "./fake-browser";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -15,8 +15,7 @@ function sample() {
   const styles = new Set<string>();
   let ticks = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
-  const feature: Feature = {
-    id: "sample",
+  const feature = fakeFeature("sample", {
     listeners: [
       on(
         () => event,
@@ -34,7 +33,7 @@ function sample() {
       styles.clear();
       clearInterval(timer);
     },
-  };
+  });
   return { feature, event, seen, styles, ticks: () => ticks };
 }
 
@@ -82,16 +81,15 @@ test("one failing feature is cleaned up and does not stop the others", async () 
   const stop = vi.fn();
   const off = vi.fn();
   const runtime = createRuntime([
-    {
-      id: "broken",
+    fakeFeature("broken", {
       listeners: [on(() => event, vi.fn())],
       start: () => {
         throw new Error("boom");
       },
       stop,
-    },
-    { id: "off", start: off, stop: off },
-    { id: "ok", start: () => {}, stop: () => {} },
+    }),
+    fakeFeature("off", { start: off, stop: off }),
+    fakeFeature("ok"),
   ]);
   runtime.apply(new Set(["broken", "ok"]));
   await runtime.settled();
@@ -115,8 +113,8 @@ test("a listener the browser rejects fails only its own feature", async () => {
     removeListener: () => {},
   };
   const runtime = createRuntime([
-    { id: "bad", listeners: [on(() => rejecting, vi.fn())], start: () => {}, stop: () => {} },
-    { id: "good", start: () => {}, stop: () => {} },
+    fakeFeature("bad", { listeners: [on(() => rejecting, vi.fn())] }),
+    fakeFeature("good"),
   ]);
   runtime.apply(new Set(["bad", "good"]));
   await runtime.settled();

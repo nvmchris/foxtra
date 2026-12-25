@@ -1,5 +1,35 @@
+/** Matches the `area:` labels of the issues; the value is the heading shown in the UI. */
+export const categories = {
+  tabs: "Tabs",
+  tabgroups: "Tab groups",
+  containers: "Containers",
+  sessions: "Sessions",
+  sidebar: "Sidebar",
+  palette: "Command palette",
+  reading: "Reading",
+  appearance: "Appearance",
+  forms: "Forms",
+  media: "Media",
+  pagetools: "Page tools",
+  privacy: "Privacy",
+  bookmarks: "Bookmarks",
+  downloads: "Downloads",
+  history: "History",
+  search: "Search",
+  newtab: "New tab",
+  notes: "Notes",
+} as const;
+
 export interface Feature {
+  /** Lower case, digits and dashes. Used in storage keys, so never change it. */
   id: string;
+  name: string;
+  description: string;
+  category: keyof typeof categories;
+  /** Optional permissions, each also listed in `optional_permissions` of the manifest. */
+  permissions?: browser._manifest.OptionalPermission[];
+  /** Host permissions as match patterns, covered by `optional_host_permissions`. */
+  origins?: string[];
   /** Browser event listeners. The core adds and removes them; see `on`. */
   listeners?: Listener[];
   /** Runs again after every wake-up of the background page, so it must be idempotent. */

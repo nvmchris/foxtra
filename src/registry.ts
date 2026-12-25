@@ -1,0 +1,3 @@
+// The list of all features, one line each, in alphabetical order:
+// export { myFeature } from "./features/my-feature";
+export type { Feature } from "./core/feature";

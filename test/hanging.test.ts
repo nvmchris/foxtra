@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { type Feature, on } from "../src/core/feature";
+import { on } from "../src/core/feature";
 import { createRuntime } from "../src/core/runtime";
-import { FakeEvent } from "./fake-browser";
+import { FakeEvent, fakeFeature } from "./fake-browser";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -12,20 +12,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const plain = (id: string, parts: Partial<Feature>): Feature => ({
-  id,
-  start: () => {},
-  stop: () => {},
-  ...parts,
-});
-
 test("a feature whose start hangs can still be switched off", async () => {
   const event = new FakeEvent();
   const stop = vi.fn();
   let finish = () => {};
   const start = () => new Promise<void>((resolve) => (finish = resolve));
   const runtime = createRuntime([
-    plain("a", { listeners: [on(() => event, vi.fn())], start, stop }),
+    fakeFeature("a", { listeners: [on(() => event, vi.fn())], start, stop }),
   ]);
   runtime.apply(new Set(["a"]));
   await vi.advanceTimersByTimeAsync(0); // Now inside `start`.
@@ -44,7 +37,9 @@ test("a feature whose start hangs can still be switched off", async () => {
 
 test("a hanging stop does not block the next start", async () => {
   const start = vi.fn();
-  const runtime = createRuntime([plain("a", { start, stop: () => new Promise<void>(() => {}) })]);
+  const runtime = createRuntime([
+    fakeFeature("a", { start, stop: () => new Promise<void>(() => {}) }),
+  ]);
   for (const ids of [["a"], [], ["a"]]) {
     runtime.apply(new Set(ids));
     await vi.advanceTimersByTimeAsync(0);
@@ -63,7 +58,7 @@ test("a listener that cannot be removed does not keep the others", async () => {
   };
   const event = new FakeEvent();
   const runtime = createRuntime([
-    plain("a", { listeners: [on(() => stuck, vi.fn()), on(() => event, vi.fn())] }),
+    fakeFeature("a", { listeners: [on(() => stuck, vi.fn()), on(() => event, vi.fn())] }),
   ]);
   runtime.apply(new Set());
   await runtime.settled();
@@ -74,7 +69,7 @@ test("a start that finishes during a retry does not undo the retry", async () =>
   const finish: (() => void)[] = [];
   const start = () => new Promise<void>((resolve) => finish.push(resolve));
   const stop = vi.fn();
-  const runtime = createRuntime([plain("a", { start, stop })]);
+  const runtime = createRuntime([fakeFeature("a", { start, stop })]);
   runtime.apply(new Set(["a"]));
   await vi.advanceTimersByTimeAsync(10_000);
   runtime.apply(new Set(["a"])); // The retry.
