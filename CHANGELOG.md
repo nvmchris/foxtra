@@ -67,3 +67,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A feature that lacks access can be granted it from the toolbar popup in one click
 - On first run the toolbar popup offers feature presets; they can be skipped and opened again later
 - Search open tabs by title or address from the toolbar popup (off by default)
+- Tabs you have not used for a while can be discarded to save memory; pinned tabs, tabs playing sound and tabs with detected unsaved form input are kept
