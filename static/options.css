@@ -75,6 +75,22 @@ section > label,
   gap: 0.5rem;
   overflow-wrap: anywhere;
 }
+.shortcut {
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 0;
+}
+.shortcut input[type="text"] {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  width: 12rem;
+}
+.warning {
+  color: var(--muted);
+}
 .state {
   color: var(--muted);
 }
