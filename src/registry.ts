@@ -21,5 +21,6 @@ export { tabGroupsUnload } from "./features/tab-groups-unload";
 export { tabLimit } from "./features/tab-limit";
 export { tabLock } from "./features/tab-lock";
 export { tabMuteRules } from "./features/tab-mute-rules";
+export { tabSearch } from "./features/tab-search";
 export { tabSidebar } from "./features/tab-sidebar";
 export { tabSnooze } from "./features/tab-snooze";
