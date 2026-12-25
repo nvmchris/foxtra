@@ -33,7 +33,7 @@ export interface Snapshot {
 export interface Backup extends Snapshot {
   time: number;
   /** What was about to happen. */
-  reason: "import" | "migration" | "profile" | "reset" | "restore";
+  reason: "import" | "migration" | "profile" | "reset" | "restore" | "sync";
 }
 
 const BACKUPS = "core.backups";

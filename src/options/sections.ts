@@ -14,5 +14,6 @@ export { resetSection } from "./reset-section";
 export { safeModeSection } from "./safe-mode-section";
 export { shortcutsSection } from "./shortcuts";
 export { siteRulesSection } from "./site-rules";
+export { syncSection } from "./sync-section";
 export { undoToast } from "./toast";
 export { usageSection } from "./usage-section";

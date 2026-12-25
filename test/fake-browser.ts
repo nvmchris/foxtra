@@ -169,6 +169,7 @@ export function fakeBrowser() {
   const onChanged = new FakeEvent<[Items, string]>();
   const local = fakeArea("local", onChanged);
   const session = fakeArea("session", onChanged);
+  const sync = fakeArea("sync", onChanged);
   /** Rejects like Firefox does without a managed storage manifest. */
   const managed = {
     get: async (_keys?: string[]): Promise<Items> => {
@@ -221,7 +222,7 @@ export function fakeBrowser() {
     alarms,
     menus: fakeMenus(),
     permissions,
-    storage: { local, session, managed, onChanged },
+    storage: { local, session, sync, managed, onChanged },
     runtime,
     scripting: fakeScripting(),
     tabs,
