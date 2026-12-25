@@ -9,14 +9,23 @@ export interface SavedTab {
   cookieStoreId?: string;
   windowId?: number;
   index?: number;
+  pinned?: boolean;
 }
 
-export const savedTab = ({ url, title, cookieStoreId, windowId, index }: browser.tabs.Tab) => ({
+export const savedTab = ({
+  url,
+  title,
+  cookieStoreId,
+  windowId,
+  index,
+  pinned,
+}: browser.tabs.Tab) => ({
   url: url as string,
   title,
   cookieStoreId,
   windowId,
   index,
+  pinned,
 });
 
 /** Opens a saved tab in the background, never in a private window. */
@@ -33,6 +42,7 @@ export async function openTab(saved: SavedTab, options: { discarded?: boolean } 
       windowId: target.id,
       cookieStoreId: store,
       active: false,
+      ...(saved.pinned && { pinned: true }),
       ...(same && saved.index !== undefined && { index: saved.index }),
       // Firefox takes a title only for a tab that is not loaded yet.
       ...(options.discarded && { discarded: true, title }),
