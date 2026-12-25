@@ -33,3 +33,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The options page has a diagnostics report with the version, enabled features and recent errors, copied without private data
 - The toolbar popup shows the current site, where features with site settings can be switched off
 - The toolbar popup actions can be reordered and hidden from the keyboard; the choice is saved
+- Features can show a short text on the toolbar button; the most recent one is shown, and it can be turned off
