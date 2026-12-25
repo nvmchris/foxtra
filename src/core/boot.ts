@@ -7,6 +7,7 @@ import { migrate, migrations } from "./migrations";
 import { createRuntime } from "./runtime";
 import { migrationBackup } from "./snapshot";
 import { isStateKey, readStatus } from "./state";
+import { startSync } from "./sync";
 
 /** Wires the features to the browser. Call synchronously from the background script. */
 export function boot(features: Feature[]) {
@@ -42,6 +43,7 @@ export function boot(features: Feature[]) {
       runtime.restore(running);
     })
     .catch((error) => reportError("core", "read the previous state", error));
+  startSync(features, queue);
   const refresh = () => {
     // In order, so that an older read never overrides a newer one.
     queue = queue

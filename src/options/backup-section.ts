@@ -23,6 +23,7 @@ const REASONS: Record<Backup["reason"], string> = {
   profile: "before a profile switch",
   reset: "before a reset",
   restore: "before restoring a backup",
+  sync: "before the first sync",
 };
 
 /** Options section: the kept copies of the settings, each with a restore button. */

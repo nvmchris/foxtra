@@ -242,8 +242,8 @@ test("the safe mode switch stops everything and keeps the selection", async () =
   await click("a", true);
   const safe = main
     .all()
-    .filter((e) => e.tag === "input")
-    .at(-1) as FakeElement;
+    .find((e) => e.tag === "label" && e.textContent === "Stop all features")
+    ?.children.find((e) => e.tag === "input") as FakeElement;
   safe.checked = true;
   safe.fire("change");
   await flush();

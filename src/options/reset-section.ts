@@ -1,6 +1,7 @@
 import { features } from "../core/features";
 import { readProfiles } from "../core/profiles";
 import { readValues, writeSettings } from "../core/snapshot";
+import { SYNC_ON } from "../core/sync";
 import { planReset } from "./reset";
 import { button, element, pageSection } from "./ui";
 
@@ -30,7 +31,10 @@ export function resetSection(main: HTMLElement, all = features) {
       if (!lost.length) return `${what}: already at the defaults.`;
       const { active, list } = await readProfiles();
       const profile = list.find((p) => p.id === active);
-      const also = profile ? ` This also changes the profile in use, ${profile.name}.` : "";
+      let also = profile ? ` This also changes the profile in use, ${profile.name}.` : "";
+      if ((await browser.storage.local.get(SYNC_ON))[SYNC_ON] === true) {
+        also += " Your other synced devices are reset too.";
+      }
       const question = `Reset ${what}? You lose:\n\n${lost.join("\n")}\n\nThe current settings are backed up first.${also}`;
       if (!window.confirm(question)) return "Nothing was changed.";
       await writeSettings(all, changes, { reason: "reset" });
