@@ -51,6 +51,7 @@ async function open() {
   };
   vi.stubGlobal("document", {
     createElement,
+    addEventListener: () => {}, // Keyboard navigation.
     querySelector: (selector: keyof typeof elements) => elements[selector],
   });
   vi.resetModules();

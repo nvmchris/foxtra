@@ -47,6 +47,7 @@ async function openPopup() {
   vi.stubGlobal("document", {
     createElement: (tag: string) => new FakeElement(tag),
     querySelector: (id: string) => page[id],
+    addEventListener: () => {}, // Keyboard navigation.
   });
   await import("../src/popup/popup");
   await tick();

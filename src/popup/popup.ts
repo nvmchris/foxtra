@@ -3,6 +3,7 @@ import { features } from "../core/features";
 import { getSetting, setSetting } from "../core/settings";
 import { readSafeMode, readStatus } from "../core/state";
 import { renderArrange, rowsOf } from "./arrange";
+import { initKeyboardNavigation } from "./keyboard";
 import { popupLayout, toLayout } from "./layout";
 import { arrangeEntries, enabledEntries, renderEntries } from "./render";
 import { showSite } from "./site-section";
@@ -83,4 +84,5 @@ arrangeToggle?.addEventListener("click", async () => {
   }
 });
 
+initKeyboardNavigation(document);
 show();
