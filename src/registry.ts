@@ -6,6 +6,7 @@ export { audibleTabs } from "./features/audible-tabs";
 export { forgottenTabs } from "./features/forgotten-tabs";
 export { mergeWindowsFeature } from "./features/merge-windows";
 export { recentlyClosed } from "./features/recently-closed";
+export { sessionsAutoSave } from "./features/sessions-auto-save";
 export { sessionsRestore } from "./features/sessions-restore";
 export { sessionsSave } from "./features/sessions-save";
 export { tabCloseRules } from "./features/tab-close-rules";

@@ -9,7 +9,7 @@ import {
   type TabOptions,
 } from "../shared/session-snapshot";
 import { groupTabs } from "../shared/tab-groups";
-import { LIST, sessionKey } from "./sessions-save";
+import { type Entry, LIST, sessionKey } from "./sessions-save";
 
 export interface Failure {
   url: string;
@@ -184,8 +184,9 @@ async function render(el: HTMLElement) {
     return;
   }
   // Newest first.
-  for (const { id, savedAt } of [...list].reverse()) {
-    const label = `Restore session of ${new Date(savedAt).toLocaleString()}`;
+  for (const { id, savedAt, auto } of ([...list] as Entry[]).reverse()) {
+    const kind = auto ? " (automatic)" : "";
+    const label = `Restore session of ${new Date(savedAt).toLocaleString()}${kind}`;
     el.append(
       actionButton(label, async () => report(await send("sessions-restore/restore", { id }))),
     );

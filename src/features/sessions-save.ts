@@ -1,15 +1,23 @@
 import type { Feature } from "../core/feature";
 import { send } from "../core/messaging";
-import { buildSession, type WindowInput } from "../shared/session-snapshot";
+import {
+  buildSession,
+  parseSession,
+  planRestore,
+  type Session,
+  type WindowInput,
+} from "../shared/session-snapshot";
 
 // One key per session, plus a list of them. A save adds a key and rewrites the list in one
 // set call, so a failed write leaves earlier sessions untouched.
 export const LIST = "sessions-save.list";
 export const sessionKey = (id: string) => `sessions-save.session.${id}`;
 
-interface Entry {
+export interface Entry {
   id: string;
   savedAt: number;
+  /** Saved automatically. Only these entries are ever replaced by newer ones. */
+  auto?: true;
 }
 
 export interface SaveReply {
@@ -47,16 +55,19 @@ async function readWindows(): Promise<WindowInput[]> {
   );
 }
 
+async function readList(): Promise<Entry[]> {
+  const stored = (await browser.storage.local.get(LIST))[LIST];
+  // Existing entries are kept as they are, even ones this version does not understand.
+  return Array.isArray(stored) ? stored : [];
+}
+
 async function save(): Promise<SaveReply> {
   const session = buildSession(await readWindows(), Date.now());
   if (session.windows.length === 0) throw new Error("No normal window with tabs to save");
   const id = crypto.randomUUID();
-  const stored = (await browser.storage.local.get(LIST))[LIST];
-  // Existing entries are kept as they are, even ones this version does not understand.
-  const list: Entry[] = Array.isArray(stored) ? stored : [];
   await browser.storage.local.set({
     [sessionKey(id)]: session,
-    [LIST]: [...list, { id, savedAt: session.savedAt }],
+    [LIST]: [...(await readList()), { id, savedAt: session.savedAt }],
   });
   return {
     id,
@@ -65,6 +76,41 @@ async function save(): Promise<SaveReply> {
     tabs: session.windows.reduce((count, win) => count + win.tabs.length, 0),
   };
 }
+
+/** What makes two sessions differ. Titles and the active tab change too often to count. */
+const content = (session: Session) =>
+  JSON.stringify(
+    session.windows.map(({ groups, tabs }) => ({
+      groups,
+      tabs: tabs.map(({ title: _title, active: _active, ...rest }) => rest),
+    })),
+  );
+
+async function saveAutomatic(copies: number) {
+  const session = buildSession(await readWindows(), Date.now());
+  // A session that would restore nothing must not push out an older copy.
+  if (planRestore(session).windows.length === 0) return;
+  const list = await readList();
+  const last = list.findLast((entry) => entry?.auto === true);
+  if (last) {
+    const key = sessionKey(last.id);
+    const previous = parseSession((await browser.storage.local.get(key))[key]);
+    if (previous && content(previous) === content(session)) return;
+  }
+  const id = crypto.randomUUID();
+  const next: Entry[] = [...list, { id, savedAt: session.savedAt, auto: true }];
+  const automatic = next.filter((entry) => entry?.auto === true);
+  const old = new Set(automatic.slice(0, Math.max(0, automatic.length - copies)));
+  // Written before anything is removed, so a failed write loses nothing.
+  await browser.storage.local.set({
+    [sessionKey(id)]: session,
+    [LIST]: next.filter((entry) => !old.has(entry)),
+  });
+  if (old.size) await browser.storage.local.remove([...old].map((entry) => sessionKey(entry.id)));
+}
+
+/** Saves an automatic copy if the windows changed, and keeps only the newest `copies` of them. */
+export const autoSave = (copies: number) => serial(() => saveAutomatic(copies));
 
 export const sessionsSave: Feature = {
   id: "sessions-save",
