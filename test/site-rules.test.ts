@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { isAllowed, isSiteRules, normalizeDomain, type SiteRules } from "../src/core/site-rules";
+import { getSetting, setSetting } from "../src/core/settings";
+import {
+  isAllowed,
+  isSiteRules,
+  normalizeDomain,
+  type SiteRules,
+  siteRulesSetting,
+} from "../src/core/site-rules";
+import { fakeBrowser } from "./fake-browser";
 
 test.each([
   ["Example.COM", "example.com"],
@@ -50,4 +58,15 @@ test("validates stored rules", () => {
   for (const bad of [null, [], "x", { "Example.com": "allow" }, { "example.com": "maybe" }]) {
     expect(isSiteRules(bad)).toBe(false);
   }
+});
+
+test("gives every reader the same setting for a feature's rules", async () => {
+  const { browser } = fakeBrowser();
+  const rules = siteRulesSetting("a");
+  expect(rules.key).toBe("a.siteRules");
+  expect(await getSetting(rules)).toEqual({});
+  await browser.storage.local.set({ "a.siteRules": { "Bad.com": "block" } });
+  expect(await getSetting(rules)).toEqual({});
+  await setSetting(rules, { "example.com": "block" });
+  expect(await getSetting(rules)).toEqual({ "example.com": "block" });
 });

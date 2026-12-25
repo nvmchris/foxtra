@@ -1,0 +1,49 @@
+import { on } from "./feature";
+
+export interface Setting<T> {
+  /** `<feature id>.<name>`, used in storage.local. */
+  key: string;
+  defaultValue: T;
+  isValid(value: unknown): boolean;
+}
+
+/** Declare settings as constants in the feature file, and only there. */
+export const setting = <T>(
+  key: string,
+  defaultValue: T,
+  isValid: (value: unknown) => boolean,
+): Setting<T> => ({ key, defaultValue, isValid });
+
+/** The stored value, or a copy of the default if it is missing or invalid. */
+const validOr = <T>({ defaultValue, isValid }: Setting<T>, stored: unknown): T =>
+  stored !== undefined && isValid(stored) ? (stored as T) : structuredClone(defaultValue);
+
+export async function getSetting<T>(s: Setting<T>): Promise<T> {
+  return validOr(s, (await browser.storage.local.get(s.key))[s.key]);
+}
+
+export async function setSetting<T>(s: Setting<T>, value: T) {
+  if (!s.isValid(value)) throw new TypeError(`Invalid value for setting "${s.key}"`);
+  await browser.storage.local.set({ [s.key]: value });
+}
+
+type Changes = Record<string, browser.storage.StorageChange>;
+
+const changeHandler =
+  <T>(s: Setting<T>, handler: (value: T) => unknown) =>
+  (changes: Changes, area: string) => {
+    if (area === "local" && Object.hasOwn(changes, s.key)) {
+      return handler(validOr(s, changes[s.key].newValue));
+    }
+  };
+
+/** For a feature's `listeners`: reacts to changes and can wake the background page. */
+export const onSetting = <T>(s: Setting<T>, handler: (value: T) => unknown) =>
+  on(() => browser.storage.onChanged, changeHandler(s, handler));
+
+/** For pages and content scripts. Returns a function that stops watching. */
+export function watchSetting<T>(s: Setting<T>, handler: (value: T) => unknown) {
+  const listener = changeHandler(s, handler);
+  browser.storage.onChanged.addListener(listener);
+  return () => browser.storage.onChanged.removeListener(listener);
+}
