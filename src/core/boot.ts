@@ -4,6 +4,7 @@ import { reportError } from "./errors";
 import type { Feature } from "./feature";
 import { recordInstall } from "./lifecycle";
 import { migrate, migrations } from "./migrations";
+import { finishPending } from "./permissions";
 import { createRuntime } from "./runtime";
 import { migrationBackup } from "./snapshot";
 import { isStateKey, readStatus } from "./state";
@@ -62,6 +63,9 @@ export function boot(features: Feature[]) {
     if (area === "local" && Object.keys(changes).some(isStateKey)) refresh();
   });
   browser.permissions.onAdded.addListener(refresh);
+  browser.permissions.onAdded.addListener(() => {
+    finishPending(features).catch((error) => reportError("core", "switch on after a grant", error));
+  });
   browser.permissions.onRemoved.addListener(refresh);
   browser.runtime.onMessage.addListener(runtime.onMessage);
   browser.runtime.onInstalled.addListener((details) => {

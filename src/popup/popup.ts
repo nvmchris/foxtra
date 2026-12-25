@@ -5,6 +5,7 @@ import { readSafeMode, readStatus } from "../core/state";
 import { renderArrange, rowsOf } from "./arrange";
 import { initKeyboardNavigation } from "./keyboard";
 import { popupLayout, toLayout } from "./layout";
+import { initPresets } from "./presets";
 import { arrangeEntries, enabledEntries, renderEntries } from "./render";
 import { showSite } from "./site-section";
 
@@ -88,3 +89,6 @@ initKeyboardNavigation(document);
 // For a popup that stays open while the access is granted.
 browser.permissions.onAdded.addListener(() => show());
 show();
+initPresets(features, document, show).catch((error) =>
+  reportError("popup", "show the presets", error),
+);
