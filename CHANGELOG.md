@@ -56,3 +56,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tab groups can be saved and reopened from the toolbar popup (off by default; asks for the Tabs and Tab groups permissions; private groups are never saved)
 - Tabs in groups can be searched from the toolbar popup, which opens a collapsed group to show the result (off by default; asks for the Tabs and Tab groups permissions)
 - A whole tab group can be unloaded from the toolbar popup, except the active tab and protected tabs (off by default; asks for the Tabs and Tab groups permissions)
+- Tab groups can be sorted by name, last use or size from the toolbar popup (off by default; asks for the Tabs and Tab groups permissions)
