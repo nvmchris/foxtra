@@ -1,4 +1,5 @@
 import { on } from "./feature";
+import { readManaged } from "./managed";
 import { needsMigration } from "./migrations";
 
 export interface Setting<T> {
@@ -22,12 +23,24 @@ const validOr = <T>({ defaultValue, isValid }: Setting<T>, stored: unknown): T =
     ? (stored as T)
     : structuredClone(defaultValue);
 
+/** The value an organization enforces, if it is valid. */
+async function managedValue<T>(s: Setting<T>) {
+  const value = (await readManaged([s.key]))[s.key];
+  return value !== undefined && value !== null && s.isValid(value) ? value : undefined;
+}
+
+/** Whether the organization enforces this setting. An invalid policy value does not. */
+export const isLocked = async <T>(s: Setting<T>) => (await managedValue(s)) !== undefined;
+
 export async function getSetting<T>(s: Setting<T>): Promise<T> {
-  return validOr(s, (await browser.storage.local.get(s.key))[s.key]);
+  return validOr(s, (await managedValue(s)) ?? (await browser.storage.local.get(s.key))[s.key]);
 }
 
 export async function setSetting<T>(s: Setting<T>, value: T) {
   if (!s.isValid(value)) throw new TypeError(`Invalid value for setting "${s.key}"`);
+  if ((await managedValue(s)) !== undefined) {
+    throw new Error(`Setting "${s.key}" is managed by the organization`);
+  }
   // After a failed migration or a downgrade, writing could destroy the stored data.
   if (await needsMigration()) throw new Error("Stored settings have another schema version");
   await browser.storage.local.set({ [s.key]: value });
@@ -39,7 +52,9 @@ const changeHandler =
   <T>(s: Setting<T>, handler: (value: T) => unknown) =>
   (changes: Changes, area: string) => {
     if (area === "local" && Object.hasOwn(changes, s.key)) {
-      return handler(validOr(s, changes[s.key].newValue));
+      return managedValue(s).then((managed) =>
+        handler(validOr(s, managed ?? changes[s.key].newValue)),
+      );
     }
   };
 

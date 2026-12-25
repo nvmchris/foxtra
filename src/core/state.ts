@@ -1,5 +1,6 @@
 import { conflictMessage, inConflict } from "./conflicts";
 import type { Feature } from "./feature";
+import { readManaged } from "./managed";
 import { type Needs, needsOf } from "./permissions";
 
 /** One key per feature, so that two pages toggling at once cannot lose an update. */
@@ -22,6 +23,8 @@ export interface FeatureStatus {
   id: string;
   /** Selected by the user. */
   enabled: boolean;
+  /** `enabled` is set by the organization and cannot be changed. */
+  locked?: boolean;
   /** Should be running. */
   active: boolean;
   /** Needed but not granted. Offer `enableFeature` again if the feature is enabled. */
@@ -55,13 +58,16 @@ async function missingOf(feature: Feature): Promise<Needs> {
 
 /** What the background runs and what options page and popup show, one entry per feature. */
 export async function readStatus(features: Feature[]): Promise<FeatureStatus[]> {
-  const stored = await browser.storage.local.get(features.map((f) => PREFIX + f.id));
+  const keys = features.map((f) => PREFIX + f.id);
+  const stored = await browser.storage.local.get(keys);
+  const managed = await readManaged(keys);
   const safeMode = await readSafeMode();
   const missing = await Promise.all(features.map(missingOf));
   const active: Feature[] = [];
   // In registry order: should two conflicting ones be stored as on, the first runs.
   return features.map((feature, i) => {
-    const enabled = stored[PREFIX + feature.id] === true;
+    const locked = typeof managed[PREFIX + feature.id] === "boolean";
+    const enabled = (locked ? managed : stored)[PREFIX + feature.id] === true;
     const granted = !missing[i].permissions.length && !missing[i].origins.length;
     const blockers = enabled ? active.filter((other) => inConflict(feature, other)) : [];
     const run = !safeMode && enabled && granted && !blockers.length;
@@ -69,6 +75,7 @@ export async function readStatus(features: Feature[]): Promise<FeatureStatus[]> 
     return {
       id: feature.id,
       enabled,
+      ...(locked && { locked }),
       active: run,
       missing: missing[i],
       conflict: blockers.length ? conflictMessage(feature, blockers) : undefined,
