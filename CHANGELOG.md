@@ -18,3 +18,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Feature settings are edited on the options page: switch, text, number, select or list, with an inline error for invalid input
 - Settings and the feature selection can be exported to a JSON file from the options page
 - A toolbar popup lists the features that are on, with a button to the options
+- Features that are on can add buttons to the toolbar popup; unavailable ones are disabled with the reason
