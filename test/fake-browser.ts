@@ -52,6 +52,35 @@ function fakeArea(area: string, onChanged: FakeEvent<[Items, string]>) {
   };
 }
 
+function fakePermissions() {
+  const granted = new Set<string>();
+  const onAdded = new FakeEvent<[]>();
+  const onRemoved = new FakeEvent<[]>();
+  type Request = { permissions?: string[]; origins?: string[] };
+  const all = ({ permissions = [], origins = [] }: Request) => [...permissions, ...origins];
+  const api = {
+    granted,
+    /** What the user will answer to the next permission prompt. */
+    answer: true,
+    onAdded,
+    onRemoved,
+    contains: async (request: Request) => all(request).every((name) => granted.has(name)),
+    async request(request: Request) {
+      if (api.answer) {
+        for (const name of all(request)) granted.add(name);
+        onAdded.emit();
+      }
+      return api.answer;
+    },
+    /** As if the user removed it in the add-ons manager. */
+    revoke(name: string) {
+      granted.delete(name);
+      onRemoved.emit();
+    },
+  };
+  return api;
+}
+
 /**
  * Sets the global `browser`. `restart()` drops all listeners but keeps stored data,
  * like a suspended and woken background page.
@@ -59,12 +88,16 @@ function fakeArea(area: string, onChanged: FakeEvent<[Items, string]>) {
 export function fakeBrowser() {
   const onChanged = new FakeEvent<[Items, string]>();
   const local = fakeArea("local", onChanged);
+  const permissions = fakePermissions();
   const browser = {
+    permissions,
     storage: { local, onChanged },
     runtime: { onStartup: new FakeEvent<[]>() },
   };
   const restart = () => {
     onChanged.listeners.clear();
+    permissions.onAdded.listeners.clear();
+    permissions.onRemoved.listeners.clear();
     browser.runtime.onStartup.listeners.clear();
   };
   vi.stubGlobal("browser", browser);
