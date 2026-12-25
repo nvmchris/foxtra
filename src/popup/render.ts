@@ -1,5 +1,5 @@
 import type { Feature } from "../core/feature";
-import { describeNeeds } from "../core/permissions";
+import { describeNeeds, type EnableResult, enableFeature } from "../core/permissions";
 import type { FeatureStatus } from "../core/state";
 import { type Availability, availabilityOf, type PopupAction, type PopupSection } from "./actions";
 import { keyOf, ordered, type PopupLayout } from "./layout";
@@ -10,6 +10,8 @@ export interface Entry {
   section?: PopupSection;
   /** Why a selected feature is not running; unset while it runs. */
   reason?: string;
+  /** Asks for the missing access. Call it directly in the click handler. */
+  grant?: () => Promise<EnableResult>;
   /** A promise while `available()` is being asked. */
   actions: { action: PopupAction; availability: Availability | Promise<Availability> }[];
 }
@@ -31,7 +33,11 @@ export function enabledEntries(
       const reason = safeMode
         ? "Not running: safe mode is on."
         : (status.conflict ?? `Not running: needs ${describeNeeds(status.missing)}.`);
-      return [{ id, name, reason, actions: [] }];
+      const { permissions, origins } = status.missing;
+      const grantable = !safeMode && !status.conflict && permissions.length + origins.length > 0;
+      // The background starts the feature once granted, also if the prompt closed the popup.
+      const grant = grantable ? () => enableFeature(feature, []) : undefined;
+      return [{ id, name, reason, grant, actions: [] }];
     }
     const actions = (feature.popup?.actions ?? []).map((action) => ({
       action,
@@ -68,7 +74,7 @@ let noteCount = 0;
 export function renderEntries(root: HTMLElement, entries: Entry[], doc: Document, fail: Fail) {
   root.replaceChildren(
     ...entries.map((entry) => {
-      const { section, reason } = entry;
+      const { section, reason, grant } = entry;
       const item = doc.createElement("li");
       const label = doc.createElement("p");
       label.textContent = entry.name;
@@ -78,6 +84,7 @@ export function renderEntries(root: HTMLElement, entries: Entry[], doc: Document
         note.className = "status";
         note.textContent = reason;
         item.append(note);
+        if (grant) item.append(renderGrant(entry.name, grant, note, doc, entry.id, fail));
       }
       if (section) {
         const heading = doc.createElement("h2");
@@ -99,6 +106,34 @@ export function renderEntries(root: HTMLElement, entries: Entry[], doc: Document
       return item;
     }),
   );
+}
+
+function renderGrant(
+  name: string,
+  grant: NonNullable<Entry["grant"]>,
+  note: HTMLElement,
+  doc: Document,
+  featureId: string,
+  fail: Fail,
+): HTMLElement {
+  note.setAttribute("aria-live", "polite");
+  const button = doc.createElement("button");
+  button.type = "button";
+  button.textContent = "Allow access";
+  button.setAttribute("aria-label", `Allow access for ${name}`);
+  button.addEventListener("click", () => {
+    // No await before this call: Firefox only shows the prompt inside the click.
+    grant().then(
+      (result) => {
+        note.textContent = result.ok ? "Allowed." : result.reason;
+      },
+      (error) => {
+        note.textContent = "Could not ask for access.";
+        fail(featureId, "ask for access", error);
+      },
+    );
+  });
+  return button;
 }
 
 function renderAction(
