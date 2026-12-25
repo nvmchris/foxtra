@@ -55,12 +55,20 @@ class FakeElement {
   focus() {
     activeElement = this;
   }
+  dispatchEvent(event: { type: string }) {
+    this.fire(event.type);
+  }
+  scrollIntoView() {
+    scrolled.push(this.id);
+  }
   all(): FakeElement[] {
     return [this, ...this.children.flatMap((c) => c.all())];
   }
 }
 
 let activeElement: FakeElement | null;
+let scrolled: string[];
+let hashListeners: (() => void)[];
 let main: FakeElement;
 let fake: ReturnType<typeof fakeBrowser>;
 
@@ -106,13 +114,17 @@ beforeEach(() => {
   main = new FakeElement("main");
   const error = new FakeElement("p");
   error.id = "error";
+  const notice = new FakeElement("p");
+  notice.id = "notice";
   const root = new FakeElement("div");
   root.id = "features";
   const search = new FakeElement("input");
   search.id = "search";
   const searchStatus = new FakeElement("p");
   searchStatus.id = "search-status";
-  main.append(error, search, searchStatus, root);
+  main.append(error, notice, search, searchStatus, root);
+  scrolled = [];
+  hashListeners = [];
   vi.stubGlobal("document", {
     createElement: (tag: string) => new FakeElement(tag),
     getElementById: (id: string) => main.all().find((e) => e.id === id),
@@ -120,7 +132,10 @@ beforeEach(() => {
       return activeElement;
     },
   });
-  vi.stubGlobal("window", { addEventListener: () => {} });
+  vi.stubGlobal("location", { hash: "" });
+  vi.stubGlobal("window", {
+    addEventListener: (_event: string, handler: () => void) => hashListeners.push(handler),
+  });
 });
 
 test("switching on and off stores the choice and updates the row", async () => {
@@ -330,4 +345,56 @@ test("the filter holds while a feature is switched on and off", async () => {
     expect(section("a").hidden).toBe(true);
     expect(row("b").hidden).toBe(false);
   }
+});
+
+const notice = () => main.all().find((e) => e.id === "notice")?.textContent;
+
+test("an address with a feature id scrolls to its row and focuses it", async () => {
+  vi.stubGlobal("location", { hash: "#b" });
+  await open(fakeFeature("a"), fakeFeature("b"));
+  expect(scrolled).toEqual(["feature-b"]);
+  expect(activeElement).toBe(row("b"));
+  expect(row("b").attributes.tabindex).toBe("-1");
+  expect(notice()).toBe("");
+});
+
+test("an unknown id shows a notice and leaves every row in place", async () => {
+  vi.stubGlobal("location", { hash: "#xyz" });
+  await open(fakeFeature("a"));
+  expect(notice()).toBe('No feature called "xyz". Showing all settings.');
+  expect(scrolled).toEqual([]);
+  expect(row("a")).toBeDefined();
+});
+
+test("a malformed id is reported as unknown and does not throw", async () => {
+  vi.stubGlobal("location", { hash: "#%E0%A4%A" });
+  await open(fakeFeature("a"));
+  expect(notice()).toContain("No feature called");
+});
+
+test("an id is looked up as text, never as a selector", async () => {
+  vi.stubGlobal("location", { hash: "#a%5D%20%2C%20b" });
+  await open(fakeFeature("a"));
+  expect(notice()).toBe('No feature called "a] , b". Showing all settings.');
+});
+
+test("a changed hash while the page is open moves focus to that feature", async () => {
+  vi.stubGlobal("location", { hash: "" });
+  await open(fakeFeature("a"), fakeFeature("b"));
+  expect(hashListeners.length).toBe(1);
+  vi.stubGlobal("location", { hash: "#a" });
+  hashListeners[0]();
+  expect(activeElement).toBe(row("a"));
+  expect(scrolled).toEqual(["feature-a"]);
+});
+
+test("a hash clears a search filter that hides the target", async () => {
+  vi.stubGlobal("location", { hash: "" });
+  await open(...searchable());
+  type("dark");
+  vi.stubGlobal("location", { hash: "#a" });
+  hashListeners[0]();
+  expect(byId("search").value).toBe("");
+  expect(row("a").hidden).toBe(false);
+  expect(activeElement).toBe(row("a"));
 });

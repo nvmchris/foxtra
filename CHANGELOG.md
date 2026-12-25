@@ -24,3 +24,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - All normal windows can be saved as a session, with tab order, pinned tabs, groups and containers (off by default; asks for the Tabs and Tab groups permissions; private windows are never saved)
 - An options page lists every feature by category, with a switch and its status
 - The options page has a search field that filters features by name or description
+- The options page address can name a feature after `#` to open and focus that feature
