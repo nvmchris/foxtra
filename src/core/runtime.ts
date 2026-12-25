@@ -25,6 +25,8 @@ interface Slot {
   queue: Promise<void>;
   pending: number;
   detach: Map<Listener, () => void>;
+  /** Added while the script first ran. Only these can wake the background page. */
+  atStartup?: Set<Listener>;
 }
 
 /**
@@ -34,6 +36,7 @@ interface Slot {
 export function createRuntime(
   features: Feature[],
   remember: (id: string, running: boolean) => unknown = () => {},
+  addedLate: () => unknown = () => {},
 ) {
   let wanted: ReadonlySet<string> = new Set();
   let markReady = () => {};
@@ -131,6 +134,7 @@ export function createRuntime(
       let started: Promise<void> | undefined;
       try {
         attach(slot);
+        if ([...slot.detach.keys()].some((l) => !slot.atStartup?.has(l))) await addedLate();
         started = Promise.resolve(slot.feature.start());
         await deadline(started);
         slot.running = true;
@@ -170,6 +174,7 @@ export function createRuntime(
     } catch {
       // May only lack a permission. `transition` tries again and reports it.
     }
+    slot.atStartup = new Set(slot.detach.keys());
   }
 
   return {
