@@ -26,6 +26,7 @@ export { tabSearch } from "./features/tab-search";
 export { tabSidebar } from "./features/tab-sidebar";
 export { tabSnooze } from "./features/tab-snooze";
 export { tabSort } from "./features/tab-sort";
+export { tabStatistics } from "./features/tab-stats";
 export { tabUnloadInactive } from "./features/tab-unload-inactive";
 export { tabUnloadManual } from "./features/tab-unload-manual";
 export { tabsCopyLinks } from "./features/tabs-copy-links";
