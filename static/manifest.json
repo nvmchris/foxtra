@@ -18,7 +18,8 @@
   },
   "optional_host_permissions": ["<all_urls>"],
   "commands": {
-    "_execute_action": { "description": "Open the Foxtra popup" }
+    "_execute_action": { "description": "Open the Foxtra popup" },
+    "last-used-tab": { "description": "Switch to the last used tab" }
   },
   "action": {
     "default_title": "Foxtra",
