@@ -42,7 +42,8 @@ beforeEach(() => {
       },
     },
     tabs: {
-      query: async () => structuredClone(tabs),
+      query: async ({ windowId }: { windowId?: number } = {}) =>
+        structuredClone(tabs.filter((t) => windowId === undefined || t.windowId === windowId)),
       group: async (o: { tabIds: number[]; groupId?: number }) => {
         for (const id of o.tabIds) {
           // Real Firefox may destroy a tab that `group` has to pull out of another window.
@@ -80,6 +81,12 @@ test("merging across windows needs a confirmation", async () => {
 test("tabs of another window are moved over before they are grouped", async () => {
   await merge(true);
   expect(of(2)).toMatchObject({ windowId: 1, groupId: 10 });
+});
+
+test("a tab that did not move is not pulled over by grouping", async () => {
+  browser.tabs.move = (async () => []) as unknown as typeof browser.tabs.move;
+  await merge(true);
+  expect(of(2)).toMatchObject({ windowId: 2, groupId: 20 });
 });
 
 test("undo restores the group, also when its window has closed", async () => {

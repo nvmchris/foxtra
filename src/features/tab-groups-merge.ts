@@ -47,8 +47,11 @@ async function merge(targetId: number, confirmed: boolean) {
       { windowId, index: -1 },
     );
   }
-  await browser.tabs.group({ tabIds: plan.tabIds, groupId: targetId });
-  return `Merged. Tabs moved: ${plan.tabIds.length}.`;
+  // A move can fail silently: a tab still elsewhere must not be pulled over by `group`.
+  const here = new Set((await browser.tabs.query({ windowId })).map((t) => t.id));
+  const tabIds = plan.tabIds.filter((id) => here.has(id));
+  await browser.tabs.group({ tabIds, groupId: targetId });
+  return `Merged. Tabs moved: ${tabIds.length}.`;
 }
 
 async function undo() {
