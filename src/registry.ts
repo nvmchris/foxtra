@@ -24,5 +24,6 @@ export { tabMuteRules } from "./features/tab-mute-rules";
 export { tabSearch } from "./features/tab-search";
 export { tabSidebar } from "./features/tab-sidebar";
 export { tabSnooze } from "./features/tab-snooze";
+export { tabSort } from "./features/tab-sort";
 export { tabUnloadInactive } from "./features/tab-unload-inactive";
 export { tabUnloadManual } from "./features/tab-unload-manual";

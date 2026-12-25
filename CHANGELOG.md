@@ -69,3 +69,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Search open tabs by title or address from the toolbar popup (off by default)
 - Tabs you have not used for a while can be discarded to save memory; pinned tabs, tabs playing sound and tabs with detected unsaved form input are kept
 - Selected tabs or all other tabs can be unloaded from the toolbar popup; the active tab, pinned and playing tabs and tabs with unsaved forms are kept (off by default; asks for the Tabs permission)
+- Tabs of the current window can be sorted by title, domain or last use from the toolbar popup, and the previous order restored; pinned tabs and tab groups stay as they are (off by default; asks for the Tabs permission)
