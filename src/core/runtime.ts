@@ -1,4 +1,5 @@
 import type { Feature, Handler, Listener } from "./feature";
+import type { Envelope } from "./messaging";
 
 /** `start` and `stop` have to settle within this; long work must not be awaited there. */
 const TIMEOUT = 10_000;
@@ -44,6 +45,14 @@ export function createRuntime(features: Feature[]) {
     console.error(`Feature "${slot.feature.id}" failed to ${action}`, error);
   }
 
+  /** Calls `run` once the feature has settled; synchronously if it already has. */
+  function whenSettled<T>(slot: Slot, run: () => T): T | Promise<T> {
+    // Stays synchronous once settled, so that a user gesture is not lost.
+    return slot.running !== undefined && !slot.pending
+      ? run()
+      : ready.then(() => slot.queue).then(run);
+  }
+
   function gate(slot: Slot, handler: Handler): Handler {
     const run = (args: unknown[]) => {
       if (!slot.running) return;
@@ -55,11 +64,20 @@ export function createRuntime(features: Feature[]) {
         report(slot, "handle an event", error);
       }
     };
-    // Stays synchronous once settled, so that a user gesture is not lost.
-    return (...args) =>
-      slot.running !== undefined && !slot.pending
-        ? run(args)
-        : ready.then(() => slot.queue).then(() => run(args));
+    return (...args) => whenSettled(slot, () => run(args));
+  }
+
+  async function dispatch(message: unknown, sender: browser.runtime.MessageSender) {
+    const { type, data } = (message ?? {}) as { type?: unknown; data?: unknown };
+    const slot = slots.find(
+      (s) => typeof type === "string" && Object.hasOwn(s.feature.messages ?? {}, type),
+    );
+    if (!slot) throw new Error(`Unknown message: ${String(type)}`);
+    return whenSettled(slot, () => {
+      if (!slot.running) throw new Error(`Feature "${slot.feature.id}" is off`);
+      const handlers = slot.feature.messages as Record<string, Handler>;
+      return handlers[type as string]?.(data, sender);
+    });
   }
 
   function attach(slot: Slot) {
@@ -130,6 +148,15 @@ export function createRuntime(features: Feature[]) {
   }
 
   return {
+    /** For `runtime.onMessage`. Always answers, so that errors reach the sender. */
+    async onMessage(message: unknown, sender: browser.runtime.MessageSender): Promise<Envelope> {
+      try {
+        return { ok: true, value: await dispatch(message, sender) };
+      } catch (error) {
+        console.error("Could not answer a message", error);
+        return { ok: false, error: error instanceof Error ? error.message : String(error) };
+      }
+    },
     /** Starts and stops features until exactly the given ids run. */
     apply(ids: ReadonlySet<string>) {
       wanted = ids;

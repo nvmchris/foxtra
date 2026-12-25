@@ -10,6 +10,7 @@ function problems(list: Feature[]) {
   const hosts = (declared.optional_host_permissions ?? []) as string[];
   const found: string[] = [];
   const ids = new Set<string>();
+  const messages = new Set<string>();
   for (const feature of list) {
     const { id, name, description, category, permissions = [], origins = [] } = feature;
     if (ids.has(id)) found.push(`${id}: duplicate id`);
@@ -17,6 +18,10 @@ function problems(list: Feature[]) {
     if (!/^[a-z0-9-]+$/.test(id)) found.push(`${id}: invalid id`);
     if (!name || !description) found.push(`${id}: missing name or description`);
     if (!(category in categories)) found.push(`${id}: unknown category`);
+    for (const type of Object.keys(feature.messages ?? {})) {
+      if (messages.has(type)) found.push(`${id}: duplicate message ${type}`);
+      messages.add(type);
+    }
     for (const permission of permissions) {
       if (!optional.includes(permission)) found.push(`${id}: ${permission} not in manifest`);
     }

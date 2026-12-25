@@ -89,16 +89,25 @@ export function fakeBrowser() {
   const onChanged = new FakeEvent<[Items, string]>();
   const local = fakeArea("local", onChanged);
   const permissions = fakePermissions();
-  const browser = {
-    permissions,
-    storage: { local, onChanged },
-    runtime: { onStartup: new FakeEvent<[]>() },
+  const onMessage = new FakeEvent<[unknown, unknown]>();
+  const runtime = {
+    onStartup: new FakeEvent<[]>(),
+    onMessage,
+    /** Who `sendMessage` claims to be. */
+    sender: {} as { tab?: { id: number } },
+    /** Delivers to the listeners, copying like the real thing. */
+    async sendMessage(message: unknown) {
+      const [answer] = onMessage.emit(structuredClone(message), runtime.sender);
+      return structuredClone(await answer);
+    },
   };
+  const browser = { permissions, storage: { local, onChanged }, runtime };
   const restart = () => {
     onChanged.listeners.clear();
     permissions.onAdded.listeners.clear();
     permissions.onRemoved.listeners.clear();
-    browser.runtime.onStartup.listeners.clear();
+    runtime.onStartup.listeners.clear();
+    onMessage.listeners.clear();
   };
   vi.stubGlobal("browser", browser);
   return { browser, restart };
