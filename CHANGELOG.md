@@ -23,7 +23,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Foxtra can detect tabs with unsaved form input, for closing and unloading features to leave alone; only a yes or no per tab is stored
 - Tabs of one domain can be grouped together (off by default; asks for the Tabs permission; groups stay when switched off)
 - Tab sidebar lists the tabs of the window, pinned tabs first (off by default)
-- All normal windows can be saved as a session, with tab order, pinned tabs, groups and containers (off by default; asks for the Tabs and Tab groups permissions; private windows are never saved)
 - The options page has a search field that filters features by name or description
 - The options page address can name a feature after `#` to open and focus that feature
 - Each feature lists its permissions in plain words, shows whether each is granted, and lets you remove one
@@ -63,11 +62,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A tab group can be copied as Markdown or HTML links with its name, from the toolbar popup (off by default; asks for the Tabs and Tab groups permissions)
 - Tab groups with the same name can be merged from the toolbar popup, across windows after a confirmation, and the merge undone (off by default; asks for the Tabs and Tab groups permissions)
 - Tab group templates open a fixed set of addresses as a group from the toolbar popup and are edited on the options page (off by default; asks for the Tab groups permission)
-
-### Fixed
-
-- Merging tab groups across windows no longer loses tabs when the window they come from stays open
-- Rebuilding the toolbar menu keeps the menu entries of other features
 - A feature that lacks access can be granted it from the toolbar popup in one click
 - On first run the toolbar popup offers feature presets; they can be skipped and opened again later
 - Search open tabs by title or address from the toolbar popup (off by default)
@@ -92,3 +86,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Move tabs in the sidebar tree by dragging them or with Alt and the arrow keys
 - Tab groups show in the sidebar with their native name, color and collapse state (off by default; asks for the tab groups permission)
 - Tab previews in the sidebar on hover or keyboard focus, kept in memory only (off by default; asks for access to all sites)
+
+### Fixed
+
+- Merging tab groups across windows no longer loses tabs when the window they come from stays open
+- Rebuilding the toolbar menu keeps the menu entries of other features
