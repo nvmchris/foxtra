@@ -12,3 +12,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A feature stops when you remove a permission it needs
 - Recent feature errors are kept locally, without page content or addresses
 - Features that cannot work together are not switched on at the same time
+- Settings are kept, and converted when their format changes in an update
