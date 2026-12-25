@@ -13,7 +13,19 @@
   "commands": {
     "_execute_action": { "description": "Open the Foxtra popup" }
   },
-  "action": { "default_title": "Foxtra", "default_popup": "popup/popup.html" },
+  "action": {
+    "default_title": "Foxtra",
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icons/toolbar-dark-text.svg", "32": "icons/toolbar-dark-text.svg" },
+    "theme_icons": [
+      {
+        "size": 16,
+        "dark": "icons/toolbar-dark-text.svg",
+        "light": "icons/toolbar-light-text.svg"
+      },
+      { "size": 32, "dark": "icons/toolbar-dark-text.svg", "light": "icons/toolbar-light-text.svg" }
+    ]
+  },
   "background": { "scripts": ["background.js"], "type": "module" },
   "options_ui": { "page": "options.html", "open_in_tab": true },
   "browser_specific_settings": {

@@ -34,3 +34,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The toolbar popup shows the current site, where features with site settings can be switched off
 - The toolbar popup actions can be reordered and hidden from the keyboard; the choice is saved
 - Features can show a short text on the toolbar button; the most recent one is shown, and it can be turned off
+- The toolbar icon matches the light or dark theme
