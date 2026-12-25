@@ -1,4 +1,5 @@
 import { announceStop, unregisterScripts } from "./content-scripts";
+import { reportError } from "./errors";
 import type { Feature } from "./feature";
 import { createRuntime } from "./runtime";
 import { isStateKey, readStatus } from "./state";
@@ -25,7 +26,7 @@ export function boot(features: Feature[]) {
       for (const id of (stored[RUNNING] ?? []) as string[]) running.add(id);
       runtime.restore(running);
     })
-    .catch((error) => console.error("Could not read the previous state", error));
+    .catch((error) => reportError("core", "read the previous state", error));
   const refresh = () => {
     // In order, so that an older read never overrides a newer one.
     queue = queue
@@ -34,7 +35,7 @@ export function boot(features: Feature[]) {
         runtime.apply(new Set(status.filter((s) => s.active).map((s) => s.id)));
       })
       .catch((error) => {
-        console.error("Could not apply settings", error);
+        reportError("core", "apply settings", error);
         runtime.giveUp();
       });
     return queue;

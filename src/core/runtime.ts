@@ -1,3 +1,4 @@
+import { reportError } from "./errors";
 import type { Feature, Handler, Listener } from "./feature";
 import type { Envelope } from "./messaging";
 
@@ -47,7 +48,7 @@ export function createRuntime(
   }));
 
   function report(slot: Slot, action: string, error: unknown) {
-    console.error(`Feature "${slot.feature.id}" failed to ${action}`, error);
+    reportError(slot.feature.id, action, error);
   }
 
   /** Calls `run` once the feature has settled; synchronously if it already has. */
@@ -81,7 +82,16 @@ export function createRuntime(
     return whenSettled(slot, () => {
       if (!slot.running) throw new Error(`Feature "${slot.feature.id}" is off`);
       const handlers = slot.feature.messages as Record<string, Handler>;
-      return handlers[type as string]?.(data, sender);
+      const failed = (error: unknown) => {
+        report(slot, "answer a message", error);
+        throw error;
+      };
+      try {
+        const reply = handlers[type as string]?.(data, sender);
+        return reply instanceof Promise ? reply.catch(failed) : reply;
+      } catch (error) {
+        return failed(error);
+      }
     });
   }
 
@@ -168,7 +178,6 @@ export function createRuntime(
       try {
         return { ok: true, value: await dispatch(message, sender) };
       } catch (error) {
-        console.error("Could not answer a message", error);
         return { ok: false, error: error instanceof Error ? error.message : String(error) };
       }
     },
