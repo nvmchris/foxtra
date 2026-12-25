@@ -6,6 +6,7 @@ import { getSetting } from "../core/settings";
 import { isStateKey, readStatus } from "../core/state";
 import { clampRowHeight, rowHeight, sidebarCompact } from "../features/sidebar-compact";
 import { sidebarContextMenu } from "../features/sidebar-context-menu";
+import { sidebarPreviews } from "../features/sidebar-previews";
 import { sidebarTabGroups } from "../features/sidebar-tab-groups";
 import { tabSidebar } from "../features/tab-sidebar";
 import { groupTabs } from "../shared/tab-groups";
@@ -28,6 +29,7 @@ import {
   type ViewRow,
 } from "./model";
 import { keyTarget, planMove, type Where } from "./move";
+import { watchPreviews } from "./preview";
 import { Selection } from "./selection";
 import { closeMenu, initTabMenu } from "./tab-menu";
 
@@ -69,6 +71,7 @@ let refreshes: Promise<unknown> = Promise.resolve();
 let filter: TabFilter = { text: "", audible: false, pinned: false };
 let groups: Groups = new Map();
 let stopGroups: (() => void) | undefined;
+let stopPreviews: (() => void) | undefined;
 const searchLater = coalesce(refilter, 200);
 const sayCount = announcer((text) => {
   count.textContent = text;
@@ -254,6 +257,15 @@ function toggleGroup(id: number) {
     browser.tabGroups
       .update(groupId, { collapsed: !group.collapsed })
       .catch((error) => reportError("sidebar-tab-groups", "collapse a group", error));
+  }
+}
+
+/** Runs while the feature is active, which means it has its permissions, and the list is shown. */
+function syncPreviews(wanted: boolean) {
+  if (wanted) stopPreviews ??= watchPreviews(list);
+  else {
+    stopPreviews?.();
+    stopPreviews = undefined;
   }
 }
 
@@ -528,6 +540,7 @@ async function refresh() {
   applyCompact(document.documentElement, compact, clampRowHeight(height));
   const isOn = (feature: { id: string }) => enabledList.some((f) => f.id === feature.id);
   syncGroups(isOn(sidebarTabGroups) && isOn(tabSidebar));
+  syncPreviews(isOn(sidebarPreviews) && isOn(tabSidebar));
   const status = statuses.find((s) => s.id === tabSidebar.id);
   if (!status) return;
   if (status.active) return start();
