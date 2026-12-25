@@ -25,3 +25,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An options page lists every feature by category, with a switch and its status
 - The options page has a search field that filters features by name or description
 - The options page address can name a feature after `#` to open and focus that feature
+- Each feature lists its permissions in plain words, shows whether each is granted, and lets you remove one
