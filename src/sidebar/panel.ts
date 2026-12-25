@@ -2,11 +2,14 @@ import { reportError } from "../core/errors";
 import { type Feature, on } from "../core/feature";
 import { features } from "../core/features";
 import { enableFeature } from "../core/permissions";
+import { getSetting } from "../core/settings";
 import { isStateKey, readStatus } from "../core/state";
+import { clampRowHeight, rowHeight, sidebarCompact } from "../features/sidebar-compact";
 import { sidebarContextMenu } from "../features/sidebar-context-menu";
 import { tabSidebar } from "../features/tab-sidebar";
 import { parentsFromOpeners } from "../shared/tab-tree";
 import { closeTabs } from "./close";
+import { applyCompact } from "./compact";
 import {
   announcer,
   coalesce,
@@ -465,6 +468,13 @@ function turnOn() {
 async function refresh() {
   const statuses = await readStatus(features);
   enabledList = features.filter((f) => statuses.some((s) => s.id === f.id && s.active));
+  const compact = statuses.some((s) => s.id === sidebarCompact.id && s.active);
+  // A failed read must not keep the status below from being shown.
+  const height = await getSetting(rowHeight).catch((error) => {
+    reportError("sidebar-compact", "read the row height", error);
+    return rowHeight.defaultValue;
+  });
+  applyCompact(document.documentElement, compact, clampRowHeight(height));
   const status = statuses.find((s) => s.id === tabSidebar.id);
   if (!status) return;
   if (status.active) return start();
@@ -601,7 +611,11 @@ for (const toggle of [audibleToggle, pinnedToggle]) {
 clearButton.addEventListener("click", clearFilter);
 
 browser.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && Object.keys(changes).some(isStateKey)) refreshLater();
+  if (
+    area === "local" &&
+    Object.keys(changes).some((key) => isStateKey(key) || key === rowHeight.key)
+  )
+    refreshLater();
 });
 browser.permissions.onAdded.addListener(refreshLater);
 browser.permissions.onRemoved.addListener(refreshLater);
