@@ -2,6 +2,7 @@ import type { Feature } from "../core/feature";
 import { describeNeeds } from "../core/permissions";
 import type { FeatureStatus } from "../core/state";
 import { type Availability, availabilityOf, type PopupAction, type PopupSection } from "./actions";
+import { keyOf, ordered, type PopupLayout } from "./layout";
 
 export interface Entry {
   id: string;
@@ -39,6 +40,17 @@ export function enabledEntries(
     }));
     return [{ id, name, section: feature.popup?.section, actions }];
   });
+}
+
+/** Actions in the saved order, without the hidden ones. Entries keep their registry order. */
+export function arrangeEntries(entries: Entry[], layout: PopupLayout): Entry[] {
+  return entries.map((entry) => ({
+    ...entry,
+    actions: ordered(
+      entry.actions.map((row) => ({ ...row, key: keyOf(entry.id, row.action.id) })),
+      layout,
+    ).filter((row) => !layout.hidden.includes(row.key)),
+  }));
 }
 
 let noteCount = 0;
