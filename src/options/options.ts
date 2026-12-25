@@ -2,7 +2,7 @@ import { reportError } from "../core/errors";
 import type { Control, Feature } from "../core/feature";
 import { features } from "../core/features";
 import { enableFeature, type Needs, needsOf } from "../core/permissions";
-import { getSetting, type Setting, setSetting } from "../core/settings";
+import { getSetting, type Setting } from "../core/settings";
 import {
   type FeatureStatus,
   isStateKey,
@@ -16,6 +16,8 @@ import { permissionsPanel } from "./permissions-view";
 import { groupByCategory, stopReason } from "./render";
 import { setupSearch } from "./search";
 import * as sections from "./sections";
+import { showUndoToast } from "./toast";
+import { changeSetting } from "./undo";
 import { validateValue } from "./validate";
 
 const root = document.getElementById("features") as HTMLElement;
@@ -71,7 +73,8 @@ async function saveSetting(feature: Feature, s: Setting<unknown>, control: Contr
   const checked = validateValue(control, raw);
   if (!checked.ok) return checked.message;
   try {
-    await setSetting(s, checked.value);
+    await changeSetting(s, checked.value);
+    showUndoToast(`Saved ${control.label}.`);
   } catch (error) {
     void reportError(feature.id, "options page: save a setting", error);
     return "Could not save this setting.";

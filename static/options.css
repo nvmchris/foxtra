@@ -173,3 +173,25 @@ button {
 .perm-status {
   color: var(--muted);
 }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.5rem 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+/* Not display: none, or screen readers can miss the next message. */
+.toast:empty {
+  padding: 0;
+  border: 0;
+}
+.toast button {
+  margin-top: 0;
+}
