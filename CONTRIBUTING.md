@@ -7,6 +7,8 @@ Work through the milestones in order; v0.1 is the base for everything else.
 2. Use [Conventional Commits](https://www.conventionalcommits.org).
 3. Open a pull request with `Closes #<issue>`. CI must be green.
 
+To add a feature, follow the [developer guide](docs/development.md).
+
 ## Definition of done
 
 - Features are off by default, can be toggled without a restart, and clean up

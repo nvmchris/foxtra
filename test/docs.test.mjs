@@ -3,6 +3,16 @@ import { expect, test } from "vitest";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
+test("the code in the developer guide is the same as the files", () => {
+  const guide = read("docs/development.md");
+  const blocks = [...guide.matchAll(/<!-- file: (\S+) -->\n\n```ts\n(.*?)```/gs)];
+  expect(blocks.map(([, path]) => path)).toEqual([
+    "src/examples/tab-counter.ts",
+    "test/tab-counter.test.ts",
+  ]);
+  for (const [, path, code] of blocks) expect(code, path).toBe(read(path));
+});
+
 test("the privacy policy names every permission of the manifest", () => {
   const manifest = JSON.parse(read("static/manifest.json"));
   const policy = read("PRIVACY.md");

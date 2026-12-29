@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A developer guide that explains how to add a feature
 - A privacy policy that lists stored data, permissions and network use
 - Save sessions automatically at an interval you choose, keeping a set number of copies; unchanged sessions are not saved again (off by default)
 - Return to the last used tab with a keyboard shortcut, optionally across windows (off by default; no shortcut is set by default)

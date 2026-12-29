@@ -29,7 +29,8 @@ npm run build && npm run lint:ext
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[developer guide](docs/development.md).
 
 ## Privacy
 
