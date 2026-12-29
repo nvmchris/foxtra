@@ -1,6 +1,7 @@
 import type { Feature } from "../core/feature";
 import { send } from "../core/messaging";
 import { renderRows } from "../popup/rows";
+import { t } from "../shared/i18n";
 import { listGroups, requireTabGroups } from "../shared/tab-groups";
 import { protectionState, splitByProtection } from "../shared/tab-protection";
 
@@ -20,14 +21,17 @@ async function unload(groupId: number) {
   // Firefox may refuse a tab, so count what is unloaded now.
   const after = await browser.tabs.query({ discarded: true });
   const unloaded = after.filter((t) => ids.includes(t.id as number)).length;
-  return `Unloaded tabs: ${unloaded}. Kept as they were: ${tabs.length - unloaded}.`;
+  return t("groupUnloaded", unloaded, tabs.length - unloaded);
 }
 
 export const tabGroupsUnload: Feature = {
   id: "tab-groups-unload",
-  name: "Unload a tab group",
-  description:
-    "Unloads the tabs of a group from the toolbar popup; a tab loads again when you open it. The active tab, locked, pinned and playing tabs, pages with unsaved forms (while that protection is on) and non-web pages are kept.",
+  get name() {
+    return t("tabGroupsUnloadName");
+  },
+  get description() {
+    return t("tabGroupsUnloadDescription");
+  },
   category: "tabgroups",
   permissions: ["tabs", "tabGroups"],
   messages: {
@@ -38,7 +42,9 @@ export const tabGroupsUnload: Feature = {
   },
   popup: {
     section: {
-      title: "Unload a group",
+      get title() {
+        return t("tabGroupsUnloadTitle");
+      },
       render: (el) =>
         renderRows(
           el,
@@ -46,10 +52,15 @@ export const tabGroupsUnload: Feature = {
             (await listGroups()).map((g) => ({
               name: g.name,
               buttons: [
-                { label: "Unload", run: () => send("tab-groups-unload/unload", { groupId: g.id }) },
+                {
+                  get label() {
+                    return t("unloadAction");
+                  },
+                  run: () => send("tab-groups-unload/unload", { groupId: g.id }),
+                },
               ],
             })),
-          "No tab groups.",
+          t("noTabGroups"),
         ),
     },
   },

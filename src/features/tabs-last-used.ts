@@ -1,5 +1,6 @@
 import { type Feature, on } from "../core/feature";
 import { getSetting, setting } from "../core/settings";
+import { t } from "../shared/i18n";
 
 const COMMAND = "last-used-tab";
 
@@ -42,11 +43,23 @@ export async function switchToLastUsed() {
 
 export const tabsLastUsed: Feature = {
   id: "tabs-last-used",
-  name: "Return to the last used tab",
-  description: "A keyboard shortcut switches back to the tab you used before the current one.",
+  get name() {
+    return t("tabsLastUsedName");
+  },
+  get description() {
+    return t("tabsLastUsedDescription");
+  },
   category: "tabs",
   settings: [
-    { setting: crossWindow, control: { type: "switch", label: "Also switch between windows" } },
+    {
+      setting: crossWindow,
+      control: {
+        type: "switch",
+        get label() {
+          return t("tabsLastUsedCrossWindow");
+        },
+      },
+    },
   ],
   listeners: [
     on(

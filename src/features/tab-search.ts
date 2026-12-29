@@ -1,12 +1,11 @@
 import { reportError } from "../core/errors";
 import type { Feature } from "../core/feature";
 import type { PopupSection } from "../popup/actions";
+import { plural, t } from "../shared/i18n";
 import { searchItems } from "../shared/text-search";
 
 const RESULT_LIMIT = 50;
 const DEBOUNCE_MS = 60;
-const NO_PERMISSION =
-  "Search needs the tabs permission. Switch the feature off and on to grant it.";
 const INPUT_ID = "tab-search-input";
 const LIST_ID = "tab-search-results";
 
@@ -41,7 +40,7 @@ function renderSearch(el: HTMLElement) {
   const doc = el.ownerDocument;
   const label = doc.createElement("label");
   label.htmlFor = INPUT_ID;
-  label.textContent = "Search open tabs by title or address";
+  label.textContent = t("tabSearchLabel");
   const input = doc.createElement("input");
   input.id = INPUT_ID;
   input.type = "search";
@@ -53,7 +52,7 @@ function renderSearch(el: HTMLElement) {
   const list = doc.createElement("ul");
   list.id = LIST_ID;
   list.setAttribute("role", "listbox");
-  list.setAttribute("aria-label", "Matching tabs");
+  list.setAttribute("aria-label", t("matchingTabs"));
   const status = doc.createElement("p");
   status.className = "status";
   status.setAttribute("role", "status");
@@ -89,7 +88,7 @@ function renderSearch(el: HTMLElement) {
         },
         () => {},
       );
-      status.textContent = "Could not switch to that tab.";
+      status.textContent = t("switchFailed");
     });
   };
 
@@ -102,7 +101,7 @@ function renderSearch(el: HTMLElement) {
         item.id = `${LIST_ID}-${i}`;
         item.setAttribute("role", "option");
         const title = doc.createElement("span");
-        title.textContent = tab.title || tab.url || "Untitled tab";
+        title.textContent = tab.title || tab.url || t("untitledTab");
         const address = doc.createElement("span");
         address.className = "address";
         address.textContent = tab.url ?? "";
@@ -114,11 +113,11 @@ function renderSearch(el: HTMLElement) {
     input.setAttribute("aria-expanded", String(results.length > 0));
     highlight(results.length ? 0 : -1);
     status.textContent = !granted
-      ? NO_PERMISSION
+      ? t("tabSearchNeedsPermission")
       : input.value.trim()
         ? results.length
-          ? `${results.length} ${results.length === 1 ? "tab" : "tabs"} found`
-          : "No tabs match"
+          ? plural("tabsFound", results.length, results.length)
+          : t("noTabsMatch")
         : "";
   };
 
@@ -152,7 +151,7 @@ function renderSearch(el: HTMLElement) {
     }
   });
 
-  status.textContent = "Loading tabs…";
+  status.textContent = t("loadingTabs");
   // Tabs are read once per popup open. Without the permission Firefox hides titles and URLs.
   const loaded = Promise.all([
     normalTabs(),
@@ -161,20 +160,29 @@ function renderSearch(el: HTMLElement) {
     .then(([all, allowed]) => {
       tabs = all;
       granted = allowed;
-      status.textContent = granted ? "" : NO_PERMISSION;
+      status.textContent = granted ? "" : t("tabSearchNeedsPermission");
     })
     .catch((error) => {
-      status.textContent = "Could not read the tabs.";
+      status.textContent = t("couldNotReadTabs");
       return reportError("tab-search", "read the tabs", error);
     });
 }
 
-const section: PopupSection = { title: "Search open tabs", render: renderSearch };
+const section: PopupSection = {
+  get title() {
+    return t("tabSearchName");
+  },
+  render: renderSearch,
+};
 
 export const tabSearch: Feature = {
   id: "tab-search",
-  name: "Search open tabs",
-  description: "Find an open tab by its title or address and switch to it.",
+  get name() {
+    return t("tabSearchName");
+  },
+  get description() {
+    return t("tabSearchDescription");
+  },
   category: "tabs",
   permissions: ["tabs"],
   popup: { section },

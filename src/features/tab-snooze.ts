@@ -4,6 +4,7 @@ import { type Feature, on } from "../core/feature";
 import { type MessageHandlers, send } from "../core/messaging";
 import { actionButton } from "../popup/button";
 import { openTab, type SavedTab, savedTab } from "../shared/close-tabs";
+import { t } from "../shared/i18n";
 import { protectionState } from "../shared/tab-protection";
 
 const ID = "tab-snooze";
@@ -60,12 +61,12 @@ const wake = () =>
 
 async function snooze(tabId: number, wakeAt: number) {
   const tab = (await browser.tabs.get(tabId)) as browser.tabs.Tab;
-  if (tab.incognito) throw new Error("Private tabs cannot be snoozed");
-  if (!/^https?:/.test(tab.url ?? "")) throw new Error("Only web pages can be snoozed");
-  if (!(wakeAt > Date.now())) throw new Error("The time must be in the future");
+  if (tab.incognito) throw new Error(t("snoozePrivate"));
+  if (!/^https?:/.test(tab.url ?? "")) throw new Error(t("snoozeNotWeb"));
+  if (!(wakeAt > Date.now())) throw new Error(t("snoozePast"));
   const state = await protectionState([tab]);
-  if (state.locked.has(tabId)) throw new Error("This tab is locked");
-  if (state.unsavedForms.has(tabId)) throw new Error("This tab has unsaved form input");
+  if (state.locked.has(tabId)) throw new Error(t("snoozeLocked"));
+  if (state.unsavedForms.has(tabId)) throw new Error(t("snoozeUnsaved"));
   const item: Snoozed = { ...savedTab(tab), id: crypto.randomUUID(), wakeAt };
   // Saved first: the tab is only closed once it cannot be lost.
   const before = await snoozed();
@@ -111,30 +112,35 @@ async function render(el: HTMLElement) {
   input.min = localInput(Date.now());
   input.value = localInput(Date.now() + 60 * 60_000);
   const label = document.createElement("label");
-  label.append("Bring back at ", input);
+  label.append(t("snoozeBringBack"), input);
   el.append(
     label,
-    actionButton("Snooze this tab", async () => {
+    actionButton(t("snoozeThis"), async () => {
       const wakeAt = new Date(input.value).getTime();
-      if (!(wakeAt > Date.now())) return "Choose a time in the future.";
+      if (!(wakeAt > Date.now())) return t("snoozeFuture");
       const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
       try {
         await send("tab-snooze/snooze", { tabId: tab.id as number, wakeAt });
       } catch (error) {
         // Says why, for example that the tab is locked.
-        return `Not snoozed: ${(error as Error).message}.`;
+        return t("notSnoozed", (error as Error).message);
       }
-      return "Snoozed.";
+      return t("snoozed");
     }),
   );
   for (const item of await snoozed()) {
     const text = document.createElement("p");
-    text.textContent = `${item.title || item.url} (${item.url}), back at ${new Date(item.wakeAt).toLocaleString()}`;
+    text.textContent = t(
+      "snoozedItem",
+      item.title || item.url,
+      item.url,
+      new Date(item.wakeAt).toLocaleString(),
+    );
     el.append(
       text,
-      actionButton(`Open now: ${item.title || item.url}`, async () => {
+      actionButton(t("openNow", item.title || item.url), async () => {
         await send("tab-snooze/open", { id: item.id });
-        return "Opened.";
+        return t("opened");
       }),
     );
   }
@@ -142,13 +148,23 @@ async function render(el: HTMLElement) {
 
 export const tabSnooze: Feature = {
   id: ID,
-  name: "Snooze tabs",
-  description:
-    "Closes a tab and opens it again at the time you choose, also after a restart. Snoozed tabs are kept while this is off and return when it is on again. Private and locked tabs cannot be snoozed, nor tabs with unsaved input while Protect unsaved forms is on.",
+  get name() {
+    return t("tabSnoozeName");
+  },
+  get description() {
+    return t("tabSnoozeDescription");
+  },
   category: "tabs",
   permissions: ["tabs", "cookies"],
   messages,
-  popup: { section: { title: "Snooze", render } },
+  popup: {
+    section: {
+      get title() {
+        return t("tabSnoozeTitle");
+      },
+      render,
+    },
+  },
   listeners: [onAlarm(ID, "wake", wake), on(() => browser.runtime.onStartup, wake)],
   // Alarms do not survive a restart. Not awaited: opening many tabs may take long.
   start: () => {

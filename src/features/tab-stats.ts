@@ -1,9 +1,9 @@
 import type { Feature } from "../core/feature";
 import type { PopupSection } from "../popup/actions";
+import { t } from "../shared/i18n";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
-const RESTRICTED = "(restricted)";
 
 type Counted = Partial<Pick<browser.tabs.Tab, "url" | "windowId" | "lastAccessed" | "incognito">>;
 
@@ -12,19 +12,19 @@ export const tabAgeMs = (tab: Pick<Counted, "lastAccessed">, now: number) =>
   tab.lastAccessed === undefined ? undefined : Math.max(0, now - tab.lastAccessed);
 
 export function ageBucket(ageMs: number): string {
-  if (ageMs < HOUR) return "Under 1 hour";
-  if (ageMs < DAY) return "1 to 24 hours";
-  if (ageMs < 7 * DAY) return "1 to 7 days";
-  return "Over 7 days";
+  if (ageMs < HOUR) return t("ageUnderHour");
+  if (ageMs < DAY) return t("ageUnderDay");
+  if (ageMs < 7 * DAY) return t("ageUnderWeek");
+  return t("ageOverWeek");
 }
 
-const BUCKETS = ["Under 1 hour", "1 to 24 hours", "1 to 7 days", "Over 7 days"];
+const buckets = () => [t("ageUnderHour"), t("ageUnderDay"), t("ageUnderWeek"), t("ageOverWeek")];
 
 export function domainOf(url: string | undefined): string {
   try {
-    return new URL(url ?? "").hostname || RESTRICTED;
+    return new URL(url ?? "").hostname || t("restrictedDomain");
   } catch {
-    return RESTRICTED;
+    return t("restrictedDomain");
   }
 }
 
@@ -43,21 +43,21 @@ export function summarize(tabs: Counted[], now: number): Stats {
   const shown = tabs.filter((tab) => !tab.incognito);
   const domains = new Map<string, number>();
   const windows = new Map<number, number>();
-  const ages = new Map<string, number>(BUCKETS.map((name) => [name, 0]));
+  const ages = new Map<string, number>(buckets().map((name) => [name, 0]));
   for (const tab of shown) {
     const domain = domainOf(tab.url);
     domains.set(domain, (domains.get(domain) ?? 0) + 1);
     const window = tab.windowId ?? -1;
     windows.set(window, (windows.get(window) ?? 0) + 1);
     const age = tabAgeMs(tab, now);
-    const bucket = age === undefined ? "Unknown" : ageBucket(age);
+    const bucket = age === undefined ? t("ageUnknown") : ageBucket(age);
     ages.set(bucket, (ages.get(bucket) ?? 0) + 1);
   }
   return {
     total: shown.length,
     domains: [...domains].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
     windows: [...windows.values()],
-    ages: [...ages].filter(([name, count]) => count > 0 || BUCKETS.includes(name)),
+    ages: [...ages].filter(([name, count]) => count > 0 || buckets().includes(name)),
   };
 }
 
@@ -66,7 +66,7 @@ function list(doc: Document, title: string, rows: [string, number][]) {
   heading.textContent = title;
   const items = rows.map(([label, count]) => {
     const item = doc.createElement("li");
-    item.textContent = `${label}: ${count}`;
+    item.textContent = t("countRow", label, count);
     return item;
   });
   const ul = doc.createElement("ul");
@@ -75,37 +75,43 @@ function list(doc: Document, title: string, rows: [string, number][]) {
 }
 
 const tabStatsSection: PopupSection = {
-  title: "Tab statistics",
+  get title() {
+    return t("tabStatsName");
+  },
   render(el) {
-    el.textContent = "Counting tabs...";
+    el.textContent = t("countingTabs");
     browser.tabs
       .query({})
       .then((tabs) => {
         const stats = summarize(tabs, Date.now());
         const doc = el.ownerDocument;
         const total = doc.createElement("p");
-        total.textContent = `Open tabs: ${stats.total}`;
+        total.textContent = t("openTabs", stats.total);
         const windows = stats.windows.map((count, index): [string, number] => [
-          `Window ${index + 1}`,
+          t("windowNumber", index + 1),
           count,
         ]);
         el.replaceChildren(
           total,
-          ...list(doc, "By domain", stats.domains),
-          ...list(doc, "By window", windows),
-          ...list(doc, "By age", stats.ages),
+          ...list(doc, t("byDomain"), stats.domains),
+          ...list(doc, t("byWindow"), windows),
+          ...list(doc, t("byAge"), stats.ages),
         );
       })
       .catch(() => {
-        el.textContent = "Could not count the tabs.";
+        el.textContent = t("countFailed");
       });
   },
 };
 
 export const tabStatistics: Feature = {
   id: "tab-statistics",
-  name: "Tab statistics",
-  description: "Counts open tabs by domain, window and age, in the toolbar popup.",
+  get name() {
+    return t("tabStatsName");
+  },
+  get description() {
+    return t("tabStatsDescription");
+  },
   category: "tabs",
   permissions: ["tabs"],
   popup: { section: tabStatsSection },

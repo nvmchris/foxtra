@@ -77,6 +77,7 @@ test("importing the registry touches no browser API", async () => {
   const registry = await import("../src/registry");
   expect(Object.keys(registry)).toHaveLength(features.length);
   expect(used).toEqual([]);
+  vi.unstubAllGlobals();
 });
 
 test("a disabled feature runs no code, calls nothing and keeps no listener", async () => {

@@ -1,6 +1,7 @@
 import type { Feature } from "../core/feature";
 import { send } from "../core/messaging";
 import type { PopupAction } from "../popup/actions";
+import { type MessageKey, t } from "../shared/i18n";
 import { restoreOrder, sortTabs, type TabSortKey } from "../shared/sort-tabs";
 
 declare module "../core/messaging" {
@@ -142,7 +143,7 @@ export async function sortWindow(windowId: number, by: TabSortKey): Promise<Sort
 /** Puts the tabs of one window back into the order saved by the last sort. */
 export async function undoSort(windowId: number): Promise<SortReport> {
   const saved = (await readSaved())[windowId];
-  if (!saved) throw new Error("Nothing to undo in this window.");
+  if (!saved) throw new Error(t("noSortToUndo"));
   const savedIds = [...saved].sort((a, b) => a[1] - b[1]).map(([id]) => id);
   const open = await windowTabs(windowId);
   const openIds = open.map((tab) => tab.id);
@@ -166,13 +167,15 @@ const serial = <T>(run: () => Promise<T>): Promise<T> => {
 /** The window the popup was opened from. */
 async function popupWindow(): Promise<number> {
   const { id } = await browser.windows.getCurrent();
-  if (id === undefined) throw new Error("No window to sort.");
+  if (id === undefined) throw new Error(t("noSortWindow"));
   return id;
 }
 
-const sortAction = (by: TabSortKey, label: string): PopupAction => ({
+const sortAction = (by: TabSortKey, key: MessageKey): PopupAction => ({
   id: `tab-sort-${by}`,
-  label,
+  get label() {
+    return t(key);
+  },
   run: async () => {
     await send("tab-sort/sort", { windowId: await popupWindow(), by });
   },
@@ -180,7 +183,9 @@ const sortAction = (by: TabSortKey, label: string): PopupAction => ({
 
 const undoAction: PopupAction = {
   id: "tab-sort-undo",
-  label: "Restore previous order",
+  get label() {
+    return t("tabSortRestore");
+  },
   run: async () => {
     await send("tab-sort/undo", { windowId: await popupWindow() });
   },
@@ -188,22 +193,25 @@ const undoAction: PopupAction = {
     const saved = await readSaved();
     return (await popupWindow()) in saved
       ? { ok: true }
-      : { ok: false, reason: "Nothing to restore yet: sort this window first." };
+      : { ok: false, reason: t("nothingToRestore") };
   },
 };
 
 export const tabSort: Feature = {
   id: "tab-sort",
-  name: "Sort tabs",
-  description:
-    "Sorts the tabs of the current window by title, domain or last use. Pinned tabs stay in front, tab groups are not changed, and the previous order can be restored.",
+  get name() {
+    return t("tabSortName");
+  },
+  get description() {
+    return t("tabSortDescription");
+  },
   category: "tabs",
   permissions: ["tabs"],
   popup: {
     actions: [
-      sortAction("title", "Sort by title"),
-      sortAction("domain", "Sort by domain"),
-      sortAction("lastUse", "Sort by last use"),
+      sortAction("title", "sortByTitle"),
+      sortAction("domain", "sortByDomain"),
+      sortAction("lastUse", "sortByLastUse"),
       undoAction,
     ],
   },

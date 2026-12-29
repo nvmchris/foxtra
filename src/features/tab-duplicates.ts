@@ -4,6 +4,7 @@ import { getSetting, setting } from "../core/settings";
 import { actionButton } from "../popup/button";
 import { closableTabs, closedTabs, closeTabs, reopenTabs } from "../shared/close-tabs";
 import { copiesToClose, findDuplicateGroups } from "../shared/duplicate-tabs";
+import { t } from "../shared/i18n";
 
 const ID = "tab-duplicates";
 const CLOSED = `${ID}.closed`;
@@ -50,14 +51,14 @@ const messages: MessageHandlers = {
 
 async function render(el: HTMLElement) {
   const groups = await duplicates();
-  if (!groups.length) el.append("No duplicate tabs.");
+  if (!groups.length) el.append(t("noDuplicates"));
   for (const group of groups) {
     const url = document.createElement("p");
     url.textContent = group[0].url ?? "";
     el.append(url);
     for (const [i, tab] of group.entries()) {
       el.append(
-        actionButton(`Switch to copy ${i + 1}: ${tab.title || tab.url}`, async () => {
+        actionButton(t("switchToCopy", i + 1, tab.title || tab.url || ""), async () => {
           await browser.tabs.update(tab.id as number, { active: true });
           await browser.windows.update(tab.windowId as number, { focused: true });
           return "";
@@ -66,17 +67,17 @@ async function render(el: HTMLElement) {
     }
   }
   const reopen = () =>
-    actionButton("Reopen closed duplicates", async () => {
-      return `Reopened tabs: ${await send("tab-duplicates/reopen", null)}.`;
+    actionButton(t("reopenDuplicates"), async () => {
+      return t("reopenedTabs", await send("tab-duplicates/reopen", null));
     });
   const ids = (await extras()).map((tab) => tab.id as number);
   const hadClosed = (await closedTabs(CLOSED)).length > 0;
   if (ids.length) {
     el.append(
-      actionButton(`Close extra copies (${ids.length})`, async () => {
+      actionButton(t("closeExtraCopies", ids.length), async () => {
         const closed = await send("tab-duplicates/close", { ids });
         if (closed && !hadClosed) el.append(reopen());
-        return `Closed tabs: ${closed}.`;
+        return t("closedTabs", closed);
       }),
     );
   }
@@ -85,19 +86,34 @@ async function render(el: HTMLElement) {
 
 export const tabDuplicates: Feature = {
   id: ID,
-  name: "Find duplicate tabs",
-  description:
-    "Lists tabs that show the same page, in the toolbar popup. Closing extra copies keeps one of each and every pinned, active, playing or locked tab. Private windows are left out.",
+  get name() {
+    return t("tabDuplicatesName");
+  },
+  get description() {
+    return t("tabDuplicatesDescription");
+  },
   category: "tabs",
   permissions: ["tabs", "cookies"],
   settings: [
     {
       setting: ignoreFragment,
-      control: { type: "switch", label: "Ignore the part of an address after #" },
+      control: {
+        type: "switch",
+        get label() {
+          return t("tabDuplicatesIgnoreFragment");
+        },
+      },
     },
   ],
   messages,
-  popup: { section: { title: "Duplicate tabs", render } },
+  popup: {
+    section: {
+      get title() {
+        return t("tabDuplicatesTitle");
+      },
+      render,
+    },
+  },
   start: () => {},
   stop: () => {},
 };

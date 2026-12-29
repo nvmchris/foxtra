@@ -1,5 +1,6 @@
 import { type Feature, on } from "../core/feature";
 import { getSetting, onSetting, setting } from "../core/settings";
+import { t } from "../shared/i18n";
 
 type Tab = browser.tabs.Tab;
 
@@ -44,14 +45,23 @@ async function prepare(windowId?: number, gone?: number) {
 
 export const tabsFocusAfterClose: Feature = {
   id: ID,
-  name: "Choose the tab to focus after closing",
-  description:
-    "When the active tab is closed, focuses the tab to its left or right, its opener or the last used tab.",
+  get name() {
+    return t("tabsFocusAfterCloseName");
+  },
+  get description() {
+    return t("tabsFocusAfterCloseDescription");
+  },
   category: "tabs",
   settings: [
     {
       setting: focusRule,
-      control: { type: "select", label: "Focus after closing", options: RULES },
+      control: {
+        type: "select",
+        get label() {
+          return t("tabsFocusLabel");
+        },
+        options: RULES,
+      },
     },
   ],
   listeners: [

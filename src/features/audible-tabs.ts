@@ -1,8 +1,6 @@
 import { reportError } from "../core/errors";
 import type { Feature } from "../core/feature";
-
-const EMPTY = "No tabs are playing sound.";
-const UNTITLED = "Untitled tab";
+import { t } from "../shared/i18n";
 
 interface Row {
   id: number;
@@ -16,15 +14,15 @@ interface Row {
   jump: HTMLButtonElement;
 }
 
-const titleOf = (tab: browser.tabs.Tab) => tab.title || UNTITLED;
+const titleOf = (tab: browser.tabs.Tab) => tab.title || t("untitledTab");
 
 function paint(row: Row) {
-  const verb = row.muted ? "Unmute" : "Mute";
+  const verb = t(row.muted ? "unmute" : "mute");
   row.name.textContent = row.title;
-  row.state.textContent = row.muted ? "(muted)" : "";
+  row.state.textContent = row.muted ? t("muted") : "";
   row.mute.textContent = verb;
-  row.mute.setAttribute("aria-label", `${verb} ${row.title}`);
-  row.jump.setAttribute("aria-label", `Jump to ${row.title}`);
+  row.mute.setAttribute("aria-label", t("labelFor", verb, row.title));
+  row.jump.setAttribute("aria-label", t("jumpTo", row.title));
 }
 
 /** Shows the tabs that play sound, updated while the popup is open. Private tabs are left out. */
@@ -34,19 +32,19 @@ function render(el: HTMLElement) {
   note.className = "status";
   note.setAttribute("role", "status");
   const list = doc.createElement("ul");
-  list.setAttribute("aria-label", "Tabs playing sound");
+  list.setAttribute("aria-label", t("audibleList"));
   el.append(note, list);
 
   const rows = new Map<number, Row>();
   const refreshNote = () => {
-    note.textContent = rows.size ? "" : EMPTY;
+    note.textContent = rows.size ? "" : t("noAudibleTabs");
   };
 
   const attempt = async (label: string, action: () => Promise<void>) => {
     try {
       await action();
     } catch (error) {
-      note.textContent = "The tab could not be changed.";
+      note.textContent = t("tabNotChanged");
       await reportError("audible-tabs", label, error);
     }
   };
@@ -59,7 +57,7 @@ function render(el: HTMLElement) {
     mute.type = "button";
     const jump = doc.createElement("button");
     jump.type = "button";
-    jump.textContent = "Jump";
+    jump.textContent = t("jump");
     const row: Row = {
       id: tab.id,
       windowId: tab.windowId ?? -1,
@@ -155,7 +153,7 @@ function render(el: HTMLElement) {
       for (const tab of tabs) if (!touched.has(tab.id ?? -1)) sync(tab);
       refreshNote();
     } catch (error) {
-      note.textContent = "Could not read the tabs.";
+      note.textContent = t("couldNotReadTabs");
       await reportError("audible-tabs", "read the tabs", error);
     }
   };
@@ -164,12 +162,22 @@ function render(el: HTMLElement) {
 
 export const audibleTabs: Feature = {
   id: "audible-tabs",
-  name: "Tabs playing sound",
-  description:
-    "In the popup, lists the tabs that play sound, with buttons to mute them or jump to them.",
+  get name() {
+    return t("audibleTabsName");
+  },
+  get description() {
+    return t("audibleTabsDescription");
+  },
   category: "tabs",
   permissions: ["tabs"],
-  popup: { section: { title: "Playing sound", render } },
+  popup: {
+    section: {
+      get title() {
+        return t("audibleTitle");
+      },
+      render,
+    },
+  },
   start() {},
   stop() {},
 };

@@ -1,6 +1,7 @@
 import type { Feature } from "../core/feature";
 import { send } from "../core/messaging";
 import { actionButton } from "../popup/button";
+import { t } from "../shared/i18n";
 import {
   parseSession,
   planRestore,
@@ -74,14 +75,14 @@ async function openTab(
     }
     failed.push({
       url: tab.url,
-      reason: `container ${cookieStoreId} could not be used, opened in the default container`,
+      reason: t("restoreContainer", cookieStoreId),
     });
   }
   if (pinned && created.id !== undefined) {
     try {
       await browser.tabs.update(created.id, { pinned: true });
     } catch (error) {
-      failed.push({ url: tab.url, reason: `could not be pinned: ${errorText(error)}` });
+      failed.push({ url: tab.url, reason: t("restorePin", errorText(error)) });
     }
   }
   return created.id;
@@ -92,7 +93,7 @@ async function restoreWindow(win: RestoreWindow, failed: Failure[]): Promise<num
   // No `url` list: that would load every tab at once. Tabs are added one by one below.
   const window = await browser.windows.create({});
   const windowId = window.id;
-  if (windowId === undefined) throw new Error("Firefox did not return the new window");
+  if (windowId === undefined) throw new Error(t("restoreNoWindow"));
   // The blank tab Firefox put in the new window. Only this one is ever removed again.
   const blank = window.tabs?.[0]?.id;
   const ids: (number | undefined)[] = [];
@@ -123,7 +124,7 @@ async function restoreWindow(win: RestoreWindow, failed: Failure[]): Promise<num
     } catch (error) {
       failed.push({
         url: win.tabs[group.tabs[0]].url,
-        reason: `group "${group.title}" could not be restored: ${errorText(error)}`,
+        reason: t("restoreGroup", group.title, errorText(error)),
       });
     }
   }
@@ -131,16 +132,16 @@ async function restoreWindow(win: RestoreWindow, failed: Failure[]): Promise<num
 }
 
 async function restore(id: string): Promise<RestoreReply> {
-  if (running.has(id)) throw new Error("This session is already being restored");
+  if (running.has(id)) throw new Error(t("restoreBusy"));
   running.add(id);
   try {
     const list = (await browser.storage.local.get(LIST))[LIST];
     if (!Array.isArray(list) || !list.some((entry) => entry?.id === id)) {
-      throw new Error("No saved session has this id");
+      throw new Error(t("restoreUnknown"));
     }
     const key = sessionKey(id);
     const session = parseSession((await browser.storage.local.get(key))[key]);
-    if (!session) throw new Error("The saved session cannot be read");
+    if (!session) throw new Error(t("restoreUnreadable"));
 
     const plan = planRestore(session);
     const failed: Failure[] = [];
@@ -167,7 +168,7 @@ async function restore(id: string): Promise<RestoreReply> {
 /** What the popup says after a restore. */
 export function report({ windows, tabs, skipped, failed }: RestoreReply): string {
   const problems = [...skipped, ...failed].map(({ url, reason }) => `${url}: ${reason}`);
-  return [`Restored. Windows: ${windows}, tabs: ${tabs}.`, ...problems].join(" ");
+  return [t("restored", windows, tabs), ...problems].join(" ");
 }
 
 async function render(el: HTMLElement) {
@@ -175,18 +176,18 @@ async function render(el: HTMLElement) {
   if (typeof last === "string") {
     const note = document.createElement("p");
     note.className = "status";
-    note.textContent = `Last restore: ${last}`;
+    note.textContent = t("lastRestore", last);
     el.append(note);
   }
   const list = (await browser.storage.local.get(LIST))[LIST];
   if (!Array.isArray(list) || !list.length) {
-    el.append("No saved sessions.");
+    el.append(t("noSavedSessions"));
     return;
   }
   // Newest first.
   for (const { id, savedAt, auto } of ([...list] as Entry[]).reverse()) {
-    const kind = auto ? " (automatic)" : "";
-    const label = `Restore session of ${new Date(savedAt).toLocaleString()}${kind}`;
+    const time = new Date(savedAt).toLocaleString();
+    const label = t(auto ? "restoreSessionAuto" : "restoreSession", time);
     el.append(
       actionButton(label, async () => report(await send("sessions-restore/restore", { id }))),
     );
@@ -195,13 +196,23 @@ async function render(el: HTMLElement) {
 
 export const sessionsRestore: Feature = {
   id: "sessions-restore",
-  name: "Restore a saved session",
-  description:
-    "Opens the windows and tabs of a saved session again, as new windows. Tabs load only when you open them.",
+  get name() {
+    return t("sessionsRestoreName");
+  },
+  get description() {
+    return t("sessionsRestoreDescription");
+  },
   category: "sessions",
   // "cookies" lets tabs return to their containers.
   permissions: ["cookies", "tabGroups"],
-  popup: { section: { title: "Saved sessions", render } },
+  popup: {
+    section: {
+      get title() {
+        return t("savedSessionsTitle");
+      },
+      render,
+    },
+  },
   messages: {
     "sessions-restore/restore": (data, sender) => {
       if (sender.tab) throw new Error("Only extension pages can restore a session");

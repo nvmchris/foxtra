@@ -1,6 +1,7 @@
 import type { Feature } from "../core/feature";
 import { getSetting, onSetting, setting } from "../core/settings";
 import { autoGroup } from "../shared/auto-group";
+import { t } from "../shared/i18n";
 import { compileRule, firstMatch, isValidRule } from "../shared/url-match";
 
 const ID = "tab-groups-by-rules";
@@ -21,9 +22,12 @@ const grouping = autoGroup(ID, async () => {
 
 export const tabGroupsByRules: Feature = {
   id: ID,
-  name: "Group tabs by custom rules",
-  description:
-    "Puts ungrouped tabs that match a domain or URL pattern into a tab group. The first matching rule wins. Your own groups are not changed. Cannot run with grouping by domain.",
+  get name() {
+    return t("tabGroupsByRulesName");
+  },
+  get description() {
+    return t("tabGroupsByRulesDescription");
+  },
   category: "tabgroups",
   permissions: ["tabs"],
   settings: [
@@ -31,7 +35,9 @@ export const tabGroupsByRules: Feature = {
       setting: rulesSetting,
       control: {
         type: "list",
-        label: "Rules, one per line (example.com or example.com/docs/*)",
+        get label() {
+          return t("tabGroupsByRulesLabel");
+        },
         pattern: "[a-z0-9._~*/?=&%+:-]+",
       },
     },

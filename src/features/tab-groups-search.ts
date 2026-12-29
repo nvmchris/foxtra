@@ -1,5 +1,6 @@
 import type { Feature } from "../core/feature";
 import { send } from "../core/messaging";
+import { t } from "../shared/i18n";
 import { listGroups, requireTabGroups } from "../shared/tab-groups";
 import { searchItems } from "../shared/text-search";
 
@@ -18,7 +19,7 @@ export function searchGroups(groups: Awaited<ReturnType<typeof listGroups>>, que
 async function render(el: HTMLElement) {
   const groups = await listGroups();
   const label = document.createElement("label");
-  label.textContent = "Search tabs in groups";
+  label.textContent = t("groupSearchLabel");
   const input = document.createElement("input");
   input.type = "search";
   label.append(input);
@@ -33,26 +34,29 @@ async function render(el: HTMLElement) {
         const item = document.createElement("li");
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = `${tab.title || tab.url} (${group})`;
+        button.textContent = t("groupSearchRow", tab.title || tab.url || "", group);
         button.addEventListener("click", () => {
           send("tab-groups-search/show", { tabId: tab.id as number }).catch(() => {
-            status.textContent = "That tab is gone.";
+            status.textContent = t("tabIsGone");
           });
         });
         item.append(button);
         return item;
       }),
     );
-    status.textContent = input.value.trim() ? `Results: ${found.length}` : "";
+    status.textContent = input.value.trim() ? t("resultCount", found.length) : "";
   });
   el.replaceChildren(label, status, list);
 }
 
 export const tabGroupsSearch: Feature = {
   id: "tab-groups-search",
-  name: "Search in tab groups",
-  description:
-    "Finds tabs in your groups from the toolbar popup, and opens a collapsed group to show one.",
+  get name() {
+    return t("tabGroupsSearchName");
+  },
+  get description() {
+    return t("tabGroupsSearchDescription");
+  },
   category: "tabgroups",
   permissions: ["tabs", "tabGroups"],
   messages: {
@@ -67,7 +71,14 @@ export const tabGroupsSearch: Feature = {
       await browser.windows.update(tab.windowId as number, { focused: true });
     },
   },
-  popup: { section: { title: "Search groups", render } },
+  popup: {
+    section: {
+      get title() {
+        return t("tabGroupsSearchTitle");
+      },
+      render,
+    },
+  },
   start: requireTabGroups,
   stop: () => {},
 };

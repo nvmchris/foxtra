@@ -1,6 +1,7 @@
 import { reportError } from "../core/errors";
 import type { Feature } from "../core/feature";
 import type { PopupSection } from "../popup/actions";
+import { t } from "../shared/i18n";
 
 export interface ClosedTab {
   sessionId: string;
@@ -16,7 +17,7 @@ export function closedTabs(sessions: browser.sessions.Session[]): ClosedTab[] {
       ? [
           {
             sessionId: tab.sessionId,
-            title: tab.title || tab.url || "Untitled tab",
+            title: tab.title || tab.url || t("untitledTab"),
             time: lastModified,
           },
         ]
@@ -25,7 +26,9 @@ export function closedTabs(sessions: browser.sessions.Session[]): ClosedTab[] {
 }
 
 const section: PopupSection = {
-  title: "Recently closed tabs",
+  get title() {
+    return t("recentlyClosedTitle");
+  },
   render(el) {
     const doc = el.ownerDocument;
     const list = doc.createElement("ul");
@@ -33,19 +36,18 @@ const section: PopupSection = {
     note.setAttribute("role", "status");
     el.append(list, note);
     if (!browser.sessions) {
-      note.textContent =
-        "Reopening needs the sessions and tabs permissions. Turn this feature off and on again.";
+      note.textContent = t("recentlyClosedNeedsPermission");
       return;
     }
     browser.sessions
       .getRecentlyClosed()
       .then((sessions) => {
         const tabs = closedTabs(sessions);
-        note.textContent = tabs.length ? "" : "No closed tabs to show.";
+        note.textContent = tabs.length ? "" : t("noClosedTabs");
         list.replaceChildren(...tabs.map((closed) => item(doc, closed, note)));
       })
       .catch((error) => {
-        note.textContent = "Could not read the closed tabs.";
+        note.textContent = t("couldNotReadClosed");
         reportError("recently-closed", "read closed tabs", error);
       });
   },
@@ -60,14 +62,14 @@ function item(doc: Document, closed: ClosedTab, note: HTMLElement) {
   time.textContent = new Date(closed.time).toLocaleString();
   const button = doc.createElement("button");
   button.type = "button";
-  button.textContent = "Reopen";
-  button.setAttribute("aria-label", `Reopen ${closed.title}`);
+  button.textContent = t("reopen");
+  button.setAttribute("aria-label", t("reopenTab", closed.title));
   button.addEventListener("click", () => {
     browser.sessions
       .restore(closed.sessionId)
       .then(() => row.remove())
       .catch((error) => {
-        note.textContent = "That tab could not be reopened.";
+        note.textContent = t("tabNotReopened");
         reportError("recently-closed", "restore a tab", error);
       });
   });
@@ -77,8 +79,12 @@ function item(doc: Document, closed: ClosedTab, note: HTMLElement) {
 
 export const recentlyClosed: Feature = {
   id: "recently-closed",
-  name: "Reopen closed tabs",
-  description: "Lists recently closed tabs in the toolbar popup, so you can reopen them.",
+  get name() {
+    return t("recentlyClosedName");
+  },
+  get description() {
+    return t("recentlyClosedDescription");
+  },
   category: "tabs",
   // Without "tabs" Firefox leaves out the titles and addresses of closed tabs.
   permissions: ["sessions", "tabs"],

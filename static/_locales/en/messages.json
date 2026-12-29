@@ -208,5 +208,1319 @@
         "content": "$1"
       }
     }
+  },
+  "audibleTabsName": {
+    "message": "Tabs playing sound"
+  },
+  "audibleTabsDescription": {
+    "message": "In the popup, lists the tabs that play sound, with buttons to mute them or jump to them."
+  },
+  "forgottenTabsName": {
+    "message": "Forgotten tabs"
+  },
+  "forgottenTabsDescription": {
+    "message": "Lists tabs not used for a set number of days, with buttons to keep, save or close each, and the saved pages."
+  },
+  "mergeWindowsName": {
+    "message": "Merge windows"
+  },
+  "mergeWindowsDescription": {
+    "message": "Moves the tabs of all other normal windows into one window, with undo."
+  },
+  "recentlyClosedName": {
+    "message": "Reopen closed tabs"
+  },
+  "recentlyClosedDescription": {
+    "message": "Lists recently closed tabs in the toolbar popup, so you can reopen them."
+  },
+  "sessionsAutoSaveName": {
+    "message": "Save sessions automatically"
+  },
+  "sessionsAutoSaveDescription": {
+    "message": "Saves all normal windows as a session at a regular interval, if tabs, order or groups changed. The oldest automatic copies are replaced; sessions you saved yourself are kept. Private windows are never saved."
+  },
+  "sessionsRestoreName": {
+    "message": "Restore a saved session"
+  },
+  "sessionsRestoreDescription": {
+    "message": "Opens the windows and tabs of a saved session again, as new windows. Tabs load only when you open them."
+  },
+  "sessionsSaveName": {
+    "message": "Save windows as a session"
+  },
+  "sessionsSaveDescription": {
+    "message": "Saves all normal windows with their tabs, order, pinned tabs, groups and containers on this computer. Private windows are never saved."
+  },
+  "sidebarCompactName": {
+    "message": "Compact sidebar rows"
+  },
+  "sidebarCompactDescription": {
+    "message": "Makes the rows of the tab sidebar shorter."
+  },
+  "sidebarContextMenuName": {
+    "message": "Sidebar context menu"
+  },
+  "sidebarContextMenuDescription": {
+    "message": "Right-click or Shift+F10 on a tab in the sidebar opens its actions: close, pin, duplicate, move to new window, reload, mute."
+  },
+  "sidebarPreviewsName": {
+    "message": "Tab previews in sidebar"
+  },
+  "sidebarPreviewsDescription": {
+    "message": "Shows a picture of a tab while the pointer or the keyboard is on it in the tab sidebar. The pictures are kept in memory only."
+  },
+  "sidebarTabGroupsName": {
+    "message": "Tab groups in sidebar"
+  },
+  "sidebarTabGroupsDescription": {
+    "message": "Shows tab groups with their name and color in the tab sidebar."
+  },
+  "tabCloseRulesName": {
+    "message": "Close tabs by rule"
+  },
+  "tabCloseRulesDescription": {
+    "message": "Buttons in the toolbar popup close the tabs left or right of the current one, of its domain, or not used for a while. Pinned, active, playing and locked tabs stay, and unsaved-form tabs while Protect unsaved forms is on. Closed tabs can be reopened."
+  },
+  "tabDuplicateWarningName": {
+    "message": "Warn about duplicate tabs"
+  },
+  "tabDuplicateWarningDescription": {
+    "message": "Shows a notification when a new tab opens a page that is already open. Click it to switch to that tab. No tab is closed. Private windows are left out."
+  },
+  "tabDuplicatesName": {
+    "message": "Find duplicate tabs"
+  },
+  "tabDuplicatesDescription": {
+    "message": "Lists tabs that show the same page, in the toolbar popup. Closing extra copies keeps one of each and every pinned, active, playing or locked tab. Private windows are left out."
+  },
+  "tabFormGuardName": {
+    "message": "Protect unsaved forms"
+  },
+  "tabFormGuardDescription": {
+    "message": "Detects unsaved form input, so that Foxtra can keep such tabs open. Some rich editors are missed."
+  },
+  "tabGroupCollapseName": {
+    "message": "Collapse inactive tab groups"
+  },
+  "tabGroupCollapseDescription": {
+    "message": "Collapses tab groups that were not used for the idle time. The group with the active tab stays open."
+  },
+  "tabGroupNamesName": {
+    "message": "Name and color tab groups"
+  },
+  "tabGroupNamesDescription": {
+    "message": "Gives the groups made by domain or rule a name and a color. Names you set yourself are not changed."
+  },
+  "tabGroupsByDomainName": {
+    "message": "Group tabs by domain"
+  },
+  "tabGroupsByDomainDescription": {
+    "message": "Puts ungrouped tabs of one domain into a tab group. Your own groups are not changed, and the groups stay when you switch this off."
+  },
+  "tabGroupsByRulesName": {
+    "message": "Group tabs by custom rules"
+  },
+  "tabGroupsByRulesDescription": {
+    "message": "Puts ungrouped tabs that match a domain or URL pattern into a tab group. The first matching rule wins. Your own groups are not changed. Cannot run with grouping by domain."
+  },
+  "tabGroupsExportName": {
+    "message": "Export a tab group as links"
+  },
+  "tabGroupsExportDescription": {
+    "message": "Copies the links of a group, with its name, as Markdown or HTML."
+  },
+  "tabGroupsMergeName": {
+    "message": "Merge tab groups with the same name"
+  },
+  "tabGroupsMergeDescription": {
+    "message": "Merges groups that share a name, from the toolbar popup, also across windows after a confirmation. A merge can be undone until Firefox restarts. Private windows are left out."
+  },
+  "tabGroupsSavedName": {
+    "message": "Save and reopen tab groups"
+  },
+  "tabGroupsSavedDescription": {
+    "message": "Saves a tab group on this computer and opens it again later, from the toolbar popup. Private groups are never saved."
+  },
+  "tabGroupsSearchName": {
+    "message": "Search in tab groups"
+  },
+  "tabGroupsSearchDescription": {
+    "message": "Finds tabs in your groups from the toolbar popup, and opens a collapsed group to show one."
+  },
+  "tabGroupsSortName": {
+    "message": "Sort tab groups"
+  },
+  "tabGroupsSortDescription": {
+    "message": "Sorts the tab groups of the window by name, last use or size, from the toolbar popup. The groups move behind the ungrouped tabs."
+  },
+  "tabGroupsTemplatesName": {
+    "message": "Tab group templates"
+  },
+  "tabGroupsTemplatesDescription": {
+    "message": "Opens a fixed set of addresses as a tab group, from the toolbar popup. Templates are edited on the options page."
+  },
+  "tabGroupsUnloadName": {
+    "message": "Unload a tab group"
+  },
+  "tabGroupsUnloadDescription": {
+    "message": "Unloads the tabs of a group from the toolbar popup; a tab loads again when you open it. The active tab, locked, pinned and playing tabs, pages with unsaved forms (while that protection is on) and non-web pages are kept."
+  },
+  "tabLimitName": {
+    "message": "Limit open tabs"
+  },
+  "tabLimitDescription": {
+    "message": "Tells you when more tabs are open than your limit, and lists the least recently used ones in the toolbar popup. Nothing is closed unless you choose it. Private windows do not count."
+  },
+  "tabLockName": {
+    "message": "Lock tabs"
+  },
+  "tabLockDescription": {
+    "message": "Lock a tab from the toolbar popup, and Foxtra will not close it. Firefox itself still can. A lock is kept when the session is restored."
+  },
+  "tabMuteRulesName": {
+    "message": "Mute sites by rule"
+  },
+  "tabMuteRulesDescription": {
+    "message": "Mutes tabs of the sites you list, including their subdomains. A tab you unmute stays unmuted for that site. Private windows are left alone."
+  },
+  "tabSearchName": {
+    "message": "Search open tabs"
+  },
+  "tabSearchDescription": {
+    "message": "Find an open tab by its title or address and switch to it."
+  },
+  "tabSidebarName": {
+    "message": "Tab sidebar"
+  },
+  "tabSidebarDescription": {
+    "message": "Shows the tabs of this window in the sidebar, pinned tabs first. Move tabs by dragging them, or with Alt and an arrow key."
+  },
+  "tabSnoozeName": {
+    "message": "Snooze tabs"
+  },
+  "tabSnoozeDescription": {
+    "message": "Closes a tab and opens it again at the time you choose, also after a restart. Snoozed tabs are kept while this is off and return when it is on again. Private and locked tabs cannot be snoozed, nor tabs with unsaved input while Protect unsaved forms is on."
+  },
+  "tabSortName": {
+    "message": "Sort tabs"
+  },
+  "tabSortDescription": {
+    "message": "Sorts the tabs of the current window by title, domain or last use. Pinned tabs stay in front, tab groups are not changed, and the previous order can be restored."
+  },
+  "tabStatsName": {
+    "message": "Tab statistics"
+  },
+  "tabStatsDescription": {
+    "message": "Counts open tabs by domain, window and age, in the toolbar popup."
+  },
+  "tabUnloadInactiveName": {
+    "message": "Unload inactive tabs"
+  },
+  "tabUnloadInactiveDescription": {
+    "message": "Discards tabs you have not used for a while to save memory. Locked and pinned tabs and tabs playing sound are kept. With \"Protect unsaved forms\" on, tabs where it detects unsaved input are kept too, but it misses some, for example in rich editors and embedded frames. Without it, unsaved input is lost. A discarded tab reloads when you open it."
+  },
+  "tabUnloadManualName": {
+    "message": "Unload tabs manually"
+  },
+  "tabUnloadManualDescription": {
+    "message": "Unload one or more selected tabs, or all other tabs, from the toolbar popup. The active tab, locked and pinned tabs, playing tabs and tabs with unsaved forms are kept."
+  },
+  "tabsCopyLinksName": {
+    "message": "Copy tabs as links"
+  },
+  "tabsCopyLinksDescription": {
+    "message": "Copy selected tabs or this window's tabs as text, Markdown or HTML from the popup."
+  },
+  "tabsFocusAfterCloseName": {
+    "message": "Choose the tab to focus after closing"
+  },
+  "tabsFocusAfterCloseDescription": {
+    "message": "When the active tab is closed, focuses the tab to its left or right, its opener or the last used tab."
+  },
+  "tabsLastUsedName": {
+    "message": "Return to the last used tab"
+  },
+  "tabsLastUsedDescription": {
+    "message": "A keyboard shortcut switches back to the tab you used before the current one."
+  },
+  "tabsMoveWindowName": {
+    "message": "Move tabs between windows"
+  },
+  "tabsMoveWindowDescription": {
+    "message": "Moves the selected tabs to a new or another normal window from the toolbar popup."
+  },
+  "tabsNewPositionName": {
+    "message": "Choose where new tabs open"
+  },
+  "tabsNewPositionDescription": {
+    "message": "Opens new tabs next to the current tab, at the end, or at the start."
+  },
+  "sidebarCompactRowHeight": {
+    "message": "Row height in pixels (24 to 48)"
+  },
+  "tabGroupsExportTitle": {
+    "message": "Copy a group as links"
+  },
+  "tabGroupsExportMarkdown": {
+    "message": "Copy Markdown"
+  },
+  "tabGroupsExportHtml": {
+    "message": "Copy HTML"
+  },
+  "tabGroupsUnloadTitle": {
+    "message": "Unload a group"
+  },
+  "unloadAction": {
+    "message": "Unload"
+  },
+  "savedSessionsTitle": {
+    "message": "Saved sessions"
+  },
+  "recentlyClosedTitle": {
+    "message": "Recently closed tabs"
+  },
+  "forgottenTabsDays": {
+    "message": "Days without use"
+  },
+  "sessionsAutoSaveInterval": {
+    "message": "Minutes between saves"
+  },
+  "sessionsAutoSaveCopies": {
+    "message": "Automatic copies kept"
+  },
+  "sessionsSaveAction": {
+    "message": "Save all windows as a session"
+  },
+  "tabSnoozeTitle": {
+    "message": "Snooze"
+  },
+  "tabsFocusLabel": {
+    "message": "Focus after closing"
+  },
+  "tabGroupsMergeTitle": {
+    "message": "Merge groups"
+  },
+  "tabDuplicatesIgnoreFragment": {
+    "message": "Ignore the part of an address after #"
+  },
+  "tabDuplicatesTitle": {
+    "message": "Duplicate tabs"
+  },
+  "tabGroupsByDomainMin": {
+    "message": "Minimum tabs per group"
+  },
+  "tabLimitMax": {
+    "message": "Most tabs"
+  },
+  "tabLimitScope": {
+    "message": "Counted per"
+  },
+  "tabLimitTitle": {
+    "message": "Tab limit"
+  },
+  "tabGroupCollapseIdle": {
+    "message": "Idle minutes"
+  },
+  "tabsLastUsedCrossWindow": {
+    "message": "Also switch between windows"
+  },
+  "tabMuteRulesSites": {
+    "message": "Muted sites"
+  },
+  "tabGroupsTemplatesLabel": {
+    "message": "Templates, one per line: Name | https://a.example https://b.example"
+  },
+  "tabGroupsTemplatesTitle": {
+    "message": "Group templates"
+  },
+  "tabCloseRulesTitle": {
+    "message": "Close tabs"
+  },
+  "tabsNewPositionLabel": {
+    "message": "Open new tabs"
+  },
+  "tabUnloadInactiveMinutes": {
+    "message": "Minutes without use"
+  },
+  "audibleTitle": {
+    "message": "Playing sound"
+  },
+  "tabGroupsSearchTitle": {
+    "message": "Search groups"
+  },
+  "tabGroupsSavedTitle": {
+    "message": "Saved groups"
+  },
+  "tabGroupsByRulesLabel": {
+    "message": "Rules, one per line (example.com or example.com/docs/*)"
+  },
+  "moveSelectedTabs": {
+    "message": "Move selected tabs"
+  },
+  "mergeAll": {
+    "message": "Merge all windows"
+  },
+  "mergeUndo": {
+    "message": "Undo merge"
+  },
+  "tabSortRestore": {
+    "message": "Restore previous order"
+  },
+  "noAudibleTabs": {
+    "message": "No tabs are playing sound."
+  },
+  "untitledTab": {
+    "message": "Untitled tab"
+  },
+  "mute": {
+    "message": "Mute"
+  },
+  "unmute": {
+    "message": "Unmute"
+  },
+  "muted": {
+    "message": "(muted)"
+  },
+  "labelFor": {
+    "message": "$ACTION$ $TAB$",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      },
+      "tab": {
+        "content": "$2"
+      }
+    }
+  },
+  "jumpTo": {
+    "message": "Jump to $TAB$",
+    "placeholders": {
+      "tab": {
+        "content": "$1"
+      }
+    }
+  },
+  "jump": {
+    "message": "Jump"
+  },
+  "audibleList": {
+    "message": "Tabs playing sound"
+  },
+  "tabNotChanged": {
+    "message": "The tab could not be changed."
+  },
+  "couldNotReadTabs": {
+    "message": "Could not read the tabs."
+  },
+  "recentlyClosedNeedsPermission": {
+    "message": "Reopening needs the sessions and tabs permissions. Turn this feature off and on again."
+  },
+  "noClosedTabs": {
+    "message": "No closed tabs to show."
+  },
+  "couldNotReadClosed": {
+    "message": "Could not read the closed tabs."
+  },
+  "reopen": {
+    "message": "Reopen"
+  },
+  "reopenTab": {
+    "message": "Reopen $TAB$",
+    "placeholders": {
+      "tab": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabNotReopened": {
+    "message": "That tab could not be reopened."
+  },
+  "mergeNotPrivate": {
+    "message": "Open this from a normal window: private windows are never merged."
+  },
+  "mergedPartly": {
+    "message": "Moved $MOVED$ tabs, $FAILED$ could not be moved.",
+    "placeholders": {
+      "moved": {
+        "content": "$1"
+      },
+      "failed": {
+        "content": "$2"
+      }
+    }
+  },
+  "mergedAll": {
+    "message": "Moved $MOVED$ tabs.",
+    "placeholders": {
+      "moved": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeOnlyOne": {
+    "message": "Only one normal window is open."
+  },
+  "mergeNoWindow": {
+    "message": "No window"
+  },
+  "nothingToUndoSentence": {
+    "message": "Nothing to undo."
+  },
+  "nothingToUndo": {
+    "message": "Nothing to undo"
+  },
+  "checkingTabs": {
+    "message": "Checking tabs..."
+  },
+  "labelledAction": {
+    "message": "$ACTION$: $NAME$",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
+  },
+  "keep": {
+    "message": "Keep"
+  },
+  "keepFailed": {
+    "message": "Could not keep the page."
+  },
+  "keptListFull": {
+    "message": "The kept list is full ($LIMIT$). Stop keeping a page first.",
+    "placeholders": {
+      "limit": {
+        "content": "$1"
+      }
+    }
+  },
+  "save": {
+    "message": "Save"
+  },
+  "saveFailed": {
+    "message": "Could not save the page."
+  },
+  "savedListFull": {
+    "message": "The saved list is full ($LIMIT$). Remove a saved page first.",
+    "placeholders": {
+      "limit": {
+        "content": "$1"
+      }
+    }
+  },
+  "close": {
+    "message": "Close"
+  },
+  "closeAsk": {
+    "message": "Close?"
+  },
+  "closeAskFor": {
+    "message": "Close? $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeAgain": {
+    "message": "Press again to close $NAME$. You can reopen it here.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "keptProtected": {
+    "message": "Kept: the tab is locked, has unsaved input or is not a web page."
+  },
+  "closeFailed": {
+    "message": "Could not close the tab."
+  },
+  "pageSaved": {
+    "message": "$NAME$ (saved)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "pageNotSaved": {
+    "message": "$NAME$ (not saved)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reopenClosedTabs": {
+    "message": "Reopen closed tabs"
+  },
+  "reopenedTabs": {
+    "message": "Reopened tabs: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reopenFailed": {
+    "message": "Could not reopen the tabs."
+  },
+  "open": {
+    "message": "Open"
+  },
+  "openFailed": {
+    "message": "Could not open the page."
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "removeFailed": {
+    "message": "Could not remove the page."
+  },
+  "stopKeeping": {
+    "message": "Stop keeping"
+  },
+  "keptChangeFailed": {
+    "message": "Could not change the kept list."
+  },
+  "forgottenDaysLabel": {
+    "message": "Unused for more than (days) "
+  },
+  "forgottenDaysInvalid": {
+    "message": "Enter a whole number of days from 1 to 3650."
+  },
+  "forgottenDaysFailed": {
+    "message": "Could not save the number of days."
+  },
+  "noForgottenTabs": {
+    "message": "No forgotten tabs."
+  },
+  "forgottenNoPermission": {
+    "message": "Foxtra has no permission to see your tabs. Allow \"Access browser tabs\" for Foxtra in the Add-ons Manager."
+  },
+  "savedPages": {
+    "message": "Saved pages"
+  },
+  "keptPages": {
+    "message": "Kept pages"
+  },
+  "forgottenCheckFailed": {
+    "message": "Could not check the tabs."
+  },
+  "snoozeBringBack": {
+    "message": "Bring back at "
+  },
+  "snoozeThis": {
+    "message": "Snooze this tab"
+  },
+  "snoozeFuture": {
+    "message": "Choose a time in the future."
+  },
+  "notSnoozed": {
+    "message": "Not snoozed: $REASON$.",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "snoozed": {
+    "message": "Snoozed."
+  },
+  "snoozedItem": {
+    "message": "$TITLE$ ($URL$), back at $TIME$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "url": {
+        "content": "$2"
+      },
+      "time": {
+        "content": "$3"
+      }
+    }
+  },
+  "openNow": {
+    "message": "Open now: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "opened": {
+    "message": "Opened."
+  },
+  "snoozePrivate": {
+    "message": "Private tabs cannot be snoozed"
+  },
+  "snoozeNotWeb": {
+    "message": "Only web pages can be snoozed"
+  },
+  "snoozePast": {
+    "message": "The time must be in the future"
+  },
+  "snoozeLocked": {
+    "message": "This tab is locked"
+  },
+  "snoozeUnsaved": {
+    "message": "This tab has unsaved form input"
+  },
+  "groupCopied": {
+    "message": "Copied $NAME$. Tabs: $COUNT$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "noTabGroups": {
+    "message": "No tab groups."
+  },
+  "groupUnloaded": {
+    "message": "Unloaded tabs: $COUNT$. Kept as they were: $KEPT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "kept": {
+        "content": "$2"
+      }
+    }
+  },
+  "restoreContainer": {
+    "message": "container $CONTAINER$ could not be used, opened in the default container",
+    "placeholders": {
+      "container": {
+        "content": "$1"
+      }
+    }
+  },
+  "restorePin": {
+    "message": "could not be pinned: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "restoreGroup": {
+    "message": "group \"$GROUP$\" could not be restored: $ERROR$",
+    "placeholders": {
+      "group": {
+        "content": "$1"
+      },
+      "error": {
+        "content": "$2"
+      }
+    }
+  },
+  "restoreBusy": {
+    "message": "This session is already being restored"
+  },
+  "restoreUnknown": {
+    "message": "No saved session has this id"
+  },
+  "restoreUnreadable": {
+    "message": "The saved session cannot be read"
+  },
+  "restoreNoWindow": {
+    "message": "Firefox did not return the new window"
+  },
+  "restored": {
+    "message": "Restored. Windows: $WINDOWS$, tabs: $TABS$.",
+    "placeholders": {
+      "windows": {
+        "content": "$1"
+      },
+      "tabs": {
+        "content": "$2"
+      }
+    }
+  },
+  "lastRestore": {
+    "message": "Last restore: $REPORT$",
+    "placeholders": {
+      "report": {
+        "content": "$1"
+      }
+    }
+  },
+  "noSavedSessions": {
+    "message": "No saved sessions."
+  },
+  "restoreSession": {
+    "message": "Restore session of $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "restoreSessionAuto": {
+    "message": "Restore session of $TIME$ (automatic)",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "saveNothing": {
+    "message": "No normal window with tabs to save"
+  },
+  "savedSession": {
+    "message": "Saved. Windows: $WINDOWS$, tabs: $TABS$.",
+    "placeholders": {
+      "windows": {
+        "content": "$1"
+      },
+      "tabs": {
+        "content": "$2"
+      }
+    }
+  },
+  "groupsChanged": {
+    "message": "These groups have changed"
+  },
+  "mergeConfirmNeeded": {
+    "message": "Confirm to move tabs between windows"
+  },
+  "groupsMerged": {
+    "message": "Merged. Tabs moved: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "groupsUndone": {
+    "message": "Undone. Tabs moved back: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeRow": {
+    "message": "$TITLE$ ($COUNT$ groups)",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "mergeRowAcross": {
+    "message": "$TITLE$ ($COUNT$ groups, across windows)",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "merge": {
+    "message": "Merge"
+  },
+  "lastMerge": {
+    "message": "Last merge"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "noSameNameGroups": {
+    "message": "No groups share a name."
+  },
+  "noDuplicates": {
+    "message": "No duplicate tabs."
+  },
+  "switchToCopy": {
+    "message": "Switch to copy $NUMBER$: $TAB$",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      },
+      "tab": {
+        "content": "$2"
+      }
+    }
+  },
+  "reopenDuplicates": {
+    "message": "Reopen closed duplicates"
+  },
+  "closeExtraCopies": {
+    "message": "Close extra copies ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closedTabs": {
+    "message": "Closed tabs: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabLimitNoticeTitle": {
+    "message": "$COUNT$ tabs open, your limit is $LIMIT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
+  "tabLimitNoticeMessage": {
+    "message": "Nothing was closed. The Foxtra toolbar button lists tabs you could close."
+  },
+  "tabLimitStatus": {
+    "message": "Open: $OPEN$. Limit: $LIMIT$.",
+    "placeholders": {
+      "open": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
+  "tabLimitReopen": {
+    "message": "Reopen tabs closed for the limit"
+  },
+  "closed": {
+    "message": "Closed."
+  },
+  "notClosed": {
+    "message": "Not closed."
+  },
+  "templateChanged": {
+    "message": "This template has changed"
+  },
+  "noTemplates": {
+    "message": "No templates yet. Add them on the options page."
+  },
+  "groupGone": {
+    "message": "This group is gone"
+  },
+  "groupPrivate": {
+    "message": "Private groups are never saved"
+  },
+  "groupSaved": {
+    "message": "Saved. Tabs: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "savedGroupGone": {
+    "message": "This saved group is gone"
+  },
+  "deleted": {
+    "message": "Deleted."
+  },
+  "savedGroupRow": {
+    "message": "Saved: $NAME$ ($COUNT$)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "noTabGroupsYet": {
+    "message": "No tab groups yet."
+  },
+  "noActiveTab": {
+    "message": "No active tab"
+  },
+  "lockThis": {
+    "message": "Lock this tab"
+  },
+  "unlockThis": {
+    "message": "Unlock this tab"
+  },
+  "alreadyLocked": {
+    "message": "This tab is locked."
+  },
+  "notLocked": {
+    "message": "This tab is not locked."
+  },
+  "tabLocked": {
+    "message": "Tab locked."
+  },
+  "tabUnlocked": {
+    "message": "Tab unlocked."
+  },
+  "duplicateNoticeTitle": {
+    "message": "This page is already open"
+  },
+  "duplicateNoticeMessage": {
+    "message": "Click to switch to the tab that has it."
+  },
+  "tabSearchNeedsPermission": {
+    "message": "Search needs the tabs permission. Switch the feature off and on to grant it."
+  },
+  "tabSearchLabel": {
+    "message": "Search open tabs by title or address"
+  },
+  "matchingTabs": {
+    "message": "Matching tabs"
+  },
+  "switchFailed": {
+    "message": "Could not switch to that tab."
+  },
+  "tabsFound_one": {
+    "message": "$COUNT$ tab found",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabsFound_other": {
+    "message": "$COUNT$ tabs found",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "noTabsMatch": {
+    "message": "No tabs match"
+  },
+  "loadingTabs": {
+    "message": "Loading tabs…"
+  },
+  "groupSearchLabel": {
+    "message": "Search tabs in groups"
+  },
+  "groupSearchRow": {
+    "message": "$TAB$ ($GROUP$)",
+    "placeholders": {
+      "tab": {
+        "content": "$1"
+      },
+      "group": {
+        "content": "$2"
+      }
+    }
+  },
+  "tabIsGone": {
+    "message": "That tab is gone."
+  },
+  "resultCount": {
+    "message": "Results: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "groupsSorted": {
+    "message": "Sorted groups: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sortGroupsByName": {
+    "message": "Sort tab groups by name"
+  },
+  "sortGroupsByUse": {
+    "message": "Sort tab groups by last use"
+  },
+  "sortGroupsBySize": {
+    "message": "Sort tab groups by size"
+  },
+  "noSortToUndo": {
+    "message": "Nothing to undo in this window."
+  },
+  "noSortWindow": {
+    "message": "No window to sort."
+  },
+  "nothingToRestore": {
+    "message": "Nothing to restore yet: sort this window first."
+  },
+  "sortByTitle": {
+    "message": "Sort by title"
+  },
+  "sortByDomain": {
+    "message": "Sort by domain"
+  },
+  "sortByLastUse": {
+    "message": "Sort by last use"
+  },
+  "copyNeedsAccess": {
+    "message": "Allow tab access for this feature to copy tabs."
+  },
+  "copyNothing": {
+    "message": "No tabs to copy."
+  },
+  "copyNotRead": {
+    "message": "The tabs were not read when the popup opened."
+  },
+  "copySelectedText": {
+    "message": "Copy selected tabs as text"
+  },
+  "copySelectedMarkdown": {
+    "message": "Copy selected tabs as Markdown"
+  },
+  "copySelectedHtml": {
+    "message": "Copy selected tabs as HTML"
+  },
+  "copyWindowText": {
+    "message": "Copy this window's tabs as text"
+  },
+  "copyWindowMarkdown": {
+    "message": "Copy this window's tabs as Markdown"
+  },
+  "copyWindowHtml": {
+    "message": "Copy this window's tabs as HTML"
+  },
+  "noIdReturned": {
+    "message": "The browser did not return an id."
+  },
+  "tabDidNotMove": {
+    "message": "A tab did not move."
+  },
+  "noSelectedTabs": {
+    "message": "No tabs are selected."
+  },
+  "moveFromNormal": {
+    "message": "Tabs can only be moved from a normal window."
+  },
+  "windowIncompatible": {
+    "message": "That window cannot take these tabs."
+  },
+  "targetWindow": {
+    "message": "Target window "
+  },
+  "undoLastMove": {
+    "message": "Undo last move"
+  },
+  "newWindow": {
+    "message": "New window"
+  },
+  "windowNumber": {
+    "message": "Window $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      }
+    }
+  },
+  "windowsNotListed": {
+    "message": "Could not list the windows."
+  },
+  "moving": {
+    "message": "Moving..."
+  },
+  "movedTabs_one": {
+    "message": "Moved $COUNT$ tab.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "movedTabs_other": {
+    "message": "Moved $COUNT$ tabs.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveFailed": {
+    "message": "Could not move all the tabs. Undo restores them."
+  },
+  "undoing": {
+    "message": "Undoing..."
+  },
+  "tabsRestored": {
+    "message": "Restored the tabs."
+  },
+  "reasonActive": {
+    "message": "active"
+  },
+  "reasonRestricted": {
+    "message": "not a web page"
+  },
+  "reasonLocked": {
+    "message": "locked"
+  },
+  "reasonUnsavedForm": {
+    "message": "unsaved form"
+  },
+  "reasonUnloaded": {
+    "message": "already unloaded"
+  },
+  "reasonPinned": {
+    "message": "pinned"
+  },
+  "reasonAudible": {
+    "message": "playing sound"
+  },
+  "unloadNoneSelected": {
+    "message": "No tabs selected."
+  },
+  "unloadNoOthers": {
+    "message": "No other tabs to unload."
+  },
+  "unloadFailed": {
+    "message": "Unloading failed. See the error log."
+  },
+  "reasonCount": {
+    "message": "$COUNT$ $REASON$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "unloadedKept": {
+    "message": "Unloaded $COUNT$, kept $KEPT$ ($DETAIL$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "kept": {
+        "content": "$2"
+      },
+      "detail": {
+        "content": "$3"
+      }
+    }
+  },
+  "unloadedCount": {
+    "message": "Unloaded $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "unloadSelected": {
+    "message": "Unload selected tabs"
+  },
+  "unloadOthers": {
+    "message": "Unload all other tabs"
+  },
+  "closeRuleLeft": {
+    "message": "Close $COUNT$ tabs to the left",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRuleRight": {
+    "message": "Close $COUNT$ tabs to the right",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRuleDomain": {
+    "message": "Close $COUNT$ tabs of the same domain",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRuleUnused": {
+    "message": "Close $COUNT$ tabs not used for $DAYS$ days",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "days": {
+        "content": "$2"
+      }
+    }
+  },
+  "reopenClosedByRule": {
+    "message": "Reopen tabs closed by rule"
+  },
+  "restrictedDomain": {
+    "message": "(restricted)"
+  },
+  "ageUnderHour": {
+    "message": "Under 1 hour"
+  },
+  "ageUnderDay": {
+    "message": "1 to 24 hours"
+  },
+  "ageUnderWeek": {
+    "message": "1 to 7 days"
+  },
+  "ageOverWeek": {
+    "message": "Over 7 days"
+  },
+  "ageUnknown": {
+    "message": "Unknown"
+  },
+  "countRow": {
+    "message": "$LABEL$: $COUNT$",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "countingTabs": {
+    "message": "Counting tabs..."
+  },
+  "openTabs": {
+    "message": "Open tabs: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "byDomain": {
+    "message": "By domain"
+  },
+  "byWindow": {
+    "message": "By window"
+  },
+  "byAge": {
+    "message": "By age"
+  },
+  "countFailed": {
+    "message": "Could not count the tabs."
   }
 }

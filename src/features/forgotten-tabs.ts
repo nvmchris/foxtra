@@ -3,6 +3,7 @@ import { send } from "../core/messaging";
 import { getSetting, type Setting, setSetting, setting } from "../core/settings";
 import type { PopupSection } from "../popup/actions";
 import { closedTabs, closeTabs, reopenTabs } from "../shared/close-tabs";
+import { t } from "../shared/i18n";
 import { tabAgeMs } from "./tab-stats";
 
 const CLOSED = "forgotten-tabs.closed";
@@ -130,7 +131,7 @@ function syncRows(
 /** Lists forgotten, saved and kept pages. Only the user's second Close press closes a tab. */
 async function draw(el: HTMLElement) {
   const doc = el.ownerDocument;
-  el.textContent = "Checking tabs...";
+  el.textContent = t("checkingTabs");
   const allowed = await browser.permissions.contains({ permissions: ["tabs"] });
   let [days, kept, saved, tabs] = await Promise.all([
     getSetting(daysSetting),
@@ -154,7 +155,7 @@ async function draw(el: HTMLElement) {
   const button = (text: string, of: string, run: (event: MouseEvent) => void) => {
     const control = make("button", text);
     control.type = "button";
-    control.setAttribute("aria-label", `${text}: ${of}`);
+    control.setAttribute("aria-label", t("labelledAction", text, of));
     control.addEventListener("click", run);
     // A held Enter key must not run through the rows that take over the focus.
     control.addEventListener("keydown", (event) => {
@@ -198,30 +199,23 @@ async function draw(el: HTMLElement) {
     const url = tab.url ?? "";
     const name = tab.title || url;
     const title = make("p");
-    const keep = button("Keep", name, () =>
-      store(
-        keptSetting,
-        (urls) => withUrl(urls, url),
-        "Could not keep the page.",
-        `The kept list is full (${LIMIT}). Stop keeping a page first.`,
-      ),
+    const keep = button(t("keep"), name, () =>
+      store(keptSetting, (urls) => withUrl(urls, url), t("keepFailed"), t("keptListFull", LIMIT)),
     );
-    const save = button("Save", name, () =>
-      store(
-        savedSetting,
-        (urls) => withUrl(urls, url),
-        "Could not save the page.",
-        `The saved list is full (${LIMIT}). Remove a saved page first.`,
-      ),
+    const save = button(t("save"), name, () =>
+      store(savedSetting, (urls) => withUrl(urls, url), t("saveFailed"), t("savedListFull", LIMIT)),
     );
     let armed = false;
     const arm = (on: boolean) => {
       armed = on;
-      close.textContent = on ? "Close?" : "Close";
-      close.setAttribute("aria-label", on ? `Close? ${name}` : `Close: ${name}`);
-      say(on ? `Press again to close ${name}. You can reopen it here.` : "");
+      close.textContent = t(on ? "closeAsk" : "close");
+      close.setAttribute(
+        "aria-label",
+        on ? t("closeAskFor", name) : t("labelledAction", t("close"), name),
+      );
+      say(on ? t("closeAgain", name) : "");
     };
-    const close = button("Close", name, (event) => {
+    const close = button(t("close"), name, (event) => {
       // The second half of a double-click is not a confirmation.
       if (event.detail > 1) return;
       if (!armed) return arm(true);
@@ -230,7 +224,7 @@ async function draw(el: HTMLElement) {
         .then((closed) => {
           if (!closed) {
             arm(false);
-            return say("Kept: the tab is locked, has unsaved input or is not a web page.");
+            return say(t("keptProtected"));
           }
           tabs = tabs.filter((other) => other.id !== tab.id);
           say("");
@@ -239,7 +233,7 @@ async function draw(el: HTMLElement) {
         })
         .catch(() => {
           arm(false);
-          say("Could not close the tab.");
+          say(t("closeFailed"));
         });
     });
     close.addEventListener("blur", () => {
@@ -248,43 +242,43 @@ async function draw(el: HTMLElement) {
     return {
       ...row(String(tab.id), title, [keep, save, close]),
       update() {
-        title.textContent = `${name} (${saved.includes(url) ? "saved" : "not saved"})`;
+        title.textContent = t(saved.includes(url) ? "pageSaved" : "pageNotSaved", name);
       },
     };
   };
 
-  const reopen = make("button", "Reopen closed tabs");
+  const reopen = make("button", t("reopenClosedTabs"));
   reopen.type = "button";
   reopen.hidden = (await closedTabs(CLOSED)).length === 0;
   reopen.addEventListener("click", () => {
     send("forgotten-tabs/reopen", null)
       .then(async (count) => {
-        say(`Reopened tabs: ${count}.`);
+        say(t("reopenedTabs", count));
         reopen.hidden = (await closedTabs(CLOSED)).length === 0;
         tabs = await browser.tabs.query({});
         sync();
       })
-      .catch(() => say("Could not reopen the tabs."));
+      .catch(() => say(t("reopenFailed")));
   });
 
   const savedRow = (url: string): Row => {
-    const open = button("Open", url, () => {
-      browser.tabs.create({ url }).catch(() => say("Could not open the page."));
+    const open = button(t("open"), url, () => {
+      browser.tabs.create({ url }).catch(() => say(t("openFailed")));
     });
-    const remove = button("Remove", url, () =>
-      store(savedSetting, without(url), "Could not remove the page."),
+    const remove = button(t("remove"), url, () =>
+      store(savedSetting, without(url), t("removeFailed")),
     );
     return row(url, make("p", url), isWebUrl(url) ? [open, remove] : [remove]);
   };
 
   const keptRow = (url: string): Row => {
-    const unkeep = button("Stop keeping", url, () =>
-      store(keptSetting, without(url), "Could not change the kept list."),
+    const unkeep = button(t("stopKeeping"), url, () =>
+      store(keptSetting, without(url), t("keptChangeFailed")),
     );
     return row(url, make("p", url), [unkeep]);
   };
 
-  const label = make("label", "Unused for more than (days) ");
+  const label = make("label", t("forgottenDaysLabel"));
   const input = make("input");
   input.type = "number";
   input.min = "1";
@@ -293,26 +287,21 @@ async function draw(el: HTMLElement) {
   label.append(input);
   input.addEventListener("change", () => {
     const value = input.valueAsNumber;
-    if (!daysSetting.isValid(value)) return say("Enter a whole number of days from 1 to 3650.");
+    if (!daysSetting.isValid(value)) return say(t("forgottenDaysInvalid"));
     say("");
     setSetting(daysSetting, value)
       .then(() => {
         days = value;
         sync();
       })
-      .catch(() => say("Could not save the number of days."));
+      .catch(() => say(t("forgottenDaysFailed")));
   });
 
   const list = make("ul");
-  const empty = make(
-    "p",
-    allowed
-      ? "No forgotten tabs."
-      : 'Foxtra has no permission to see your tabs. Allow "Access browser tabs" for Foxtra in the Add-ons Manager.',
-  );
-  const savedHeading = make("h3", "Saved pages");
+  const empty = make("p", allowed ? t("noForgottenTabs") : t("forgottenNoPermission"));
+  const savedHeading = make("h3", t("savedPages"));
   const savedList = make("ul");
-  const keptHeading = make("h3", "Kept pages");
+  const keptHeading = make("h3", t("keptPages"));
   const keptList = make("ul");
 
   let tabRows: Row[] = [];
@@ -357,19 +346,24 @@ async function draw(el: HTMLElement) {
 }
 
 const forgottenSection: PopupSection = {
-  title: "Forgotten tabs",
+  get title() {
+    return t("forgottenTabsName");
+  },
   render(el) {
     draw(el).catch(() => {
-      el.textContent = "Could not check the tabs.";
+      el.textContent = t("forgottenCheckFailed");
     });
   },
 };
 
 export const forgottenTabs: Feature = {
   id: "forgotten-tabs",
-  name: "Forgotten tabs",
-  description:
-    "Lists tabs not used for a set number of days, with buttons to keep, save or close each, and the saved pages.",
+  get name() {
+    return t("forgottenTabsName");
+  },
+  get description() {
+    return t("forgottenTabsDescription");
+  },
   category: "tabs",
   // "cookies" lets a reopened tab return to its container.
   permissions: ["tabs", "cookies"],
@@ -377,10 +371,33 @@ export const forgottenTabs: Feature = {
   settings: [
     {
       setting: daysSetting,
-      control: { type: "number", label: "Days without use", min: 1, max: 3650 },
+      control: {
+        type: "number",
+        get label() {
+          return t("forgottenTabsDays");
+        },
+        min: 1,
+        max: 3650,
+      },
     },
-    { setting: keptSetting, control: { type: "list", label: "Kept pages" } },
-    { setting: savedSetting, control: { type: "list", label: "Saved pages" } },
+    {
+      setting: keptSetting,
+      control: {
+        type: "list",
+        get label() {
+          return t("keptPages");
+        },
+      },
+    },
+    {
+      setting: savedSetting,
+      control: {
+        type: "list",
+        get label() {
+          return t("savedPages");
+        },
+      },
+    },
   ],
   popup: { section: forgottenSection },
   messages: {
