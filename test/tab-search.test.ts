@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { nextIndex, normalTabs, searchTabs, showTab, tabSearch } from "../src/features/tab-search";
+import { stubBrowser } from "./fake-browser";
 
 type Tab = browser.tabs.Tab;
 const tab = (id: number, windowId: number, title: string, url: string) =>
@@ -43,7 +44,7 @@ test("1000 tabs are searched within a generous time budget", () => {
 });
 
 test("private windows are left out of the tab list", async () => {
-  vi.stubGlobal("browser", {
+  stubBrowser({
     windows: {
       getAll: vi.fn(async () => [
         { id: 1, incognito: false },
@@ -62,7 +63,7 @@ test("private windows are left out of the tab list", async () => {
 
 test("showing a tab activates it, then focuses its window", async () => {
   const calls: string[] = [];
-  vi.stubGlobal("browser", {
+  stubBrowser({
     tabs: { update: vi.fn(async (id: number) => calls.push(`tab ${id}`)) },
     windows: { update: vi.fn(async (id: number) => calls.push(`window ${id}`)) },
   });
@@ -110,7 +111,7 @@ function openPopup() {
     tab(3, 1, "Beta two", "https://c.example/"),
   ];
   const update = vi.fn(async (_id: number) => {});
-  vi.stubGlobal("browser", {
+  stubBrowser({
     windows: { getAll: async () => [{ id: 1, incognito: false }], update: async () => {} },
     tabs: { query: async () => [...open], update },
     permissions: { contains: async () => true },

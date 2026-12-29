@@ -18,6 +18,43 @@ export class FakeEvent<A extends unknown[] = unknown[]> {
 
 type Items = Record<string, unknown>;
 
+/**
+ * Names the code under test used but the stubbed `browser` lacks. `setup.ts` fails the test on
+ * them, as the code may well swallow the thrown error.
+ */
+export const unknownCalls: string[] = [];
+
+/** Fails on every name the fake does not have. */
+function strict<T extends object>(
+  target: T,
+  path: string,
+  cache = new WeakMap<object, object>(),
+): T {
+  const known = cache.get(target);
+  if (known) return known as T;
+  const proxy = new Proxy(target, {
+    get(object, key) {
+      if (typeof key === "symbol") return Reflect.get(object, key);
+      if (!(key in object)) {
+        unknownCalls.push(`${path}.${key}`);
+        throw new Error(`Unknown API: ${path}.${key}`);
+      }
+      const value = Reflect.get(object, key);
+      const namespace = value !== null && typeof value === "object";
+      return namespace && !(value instanceof Map || value instanceof Set || Array.isArray(value))
+        ? strict(value, `${path}.${key}`, cache)
+        : value;
+    },
+  });
+  cache.set(target, proxy);
+  return proxy;
+}
+
+/** Sets the global `browser` to `api`, failing on every name it does not have. */
+export function stubBrowser(api: object) {
+  vi.stubGlobal("browser", strict(api, "browser"));
+}
+
 /** In-memory `storage` area that reports changes like Firefox does. */
 function fakeArea(area: string, onChanged: FakeEvent<[Items, string]>) {
   const data: Items = {};
@@ -167,7 +204,7 @@ function fakeAlarms() {
 }
 
 /**
- * Sets the global `browser`. `restart()` drops all listeners but keeps stored data,
+ * Sets the global `browser`, strict like `stubBrowser`. `restart()` drops all listeners but keeps stored data,
  * like a suspended and woken background page.
  */
 export function fakeBrowser() {
@@ -244,7 +281,7 @@ export function fakeBrowser() {
     alarms.onAlarm.listeners.clear();
     browser.menus.onClicked.listeners.clear();
   };
-  vi.stubGlobal("browser", browser);
+  stubBrowser(browser);
   return { browser, restart };
 }
 

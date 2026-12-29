@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { clipboardPayload, tabsCopyLinks } from "../src/features/tabs-copy-links";
 import type { LinkItem } from "../src/shared/format-links";
+import { stubBrowser } from "./fake-browser";
 
 const docs: LinkItem[] = [
   { title: "Docs <b>", url: "https://a.test/docs" },
@@ -15,9 +16,9 @@ const action = (id: string) => {
   return found;
 };
 
-function stubBrowser(granted: boolean, tabs: LinkItem[]) {
+function stubTabs(granted: boolean, tabs: LinkItem[]) {
   const query = vi.fn(async () => tabs);
-  vi.stubGlobal("browser", {
+  stubBrowser({
     permissions: { contains: vi.fn(async () => granted) },
     tabs: { query },
   });
@@ -52,7 +53,7 @@ test("html carries a plain text version next to the html", () => {
 });
 
 test("available reads only the requested scope and needs the tabs permission", async () => {
-  const query = stubBrowser(true, docs);
+  const query = stubTabs(true, docs);
   expect(await action("copy-selected-text").available?.()).toEqual({ ok: true });
   expect(query).toHaveBeenLastCalledWith({ currentWindow: true, highlighted: true });
   await action("copy-window-html").available?.();
@@ -60,9 +61,9 @@ test("available reads only the requested scope and needs the tabs permission", a
 });
 
 test("available says why it cannot copy", async () => {
-  stubBrowser(false, docs);
+  stubTabs(false, docs);
   expect(await action("copy-window-text").available?.()).toMatchObject({ ok: false });
-  stubBrowser(true, []);
+  stubTabs(true, []);
   expect(await action("copy-window-text").available?.()).toEqual({
     ok: false,
     reason: "No tabs to copy.",
@@ -70,7 +71,7 @@ test("available says why it cannot copy", async () => {
 });
 
 test("run writes to the clipboard synchronously, before any await", async () => {
-  stubBrowser(true, docs);
+  stubTabs(true, docs);
   const { writeText } = stubClipboard();
   await action("copy-selected-text").available?.();
   const pending = action("copy-selected-text").run();
@@ -79,7 +80,7 @@ test("run writes to the clipboard synchronously, before any await", async () => 
 });
 
 test("html is written with text/plain and text/html", async () => {
-  stubBrowser(true, docs);
+  stubTabs(true, docs);
   const { write } = stubClipboard();
   await action("copy-window-html").available?.();
   await action("copy-window-html").run();

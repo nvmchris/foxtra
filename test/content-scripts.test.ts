@@ -3,7 +3,7 @@ import { boot } from "../src/core/boot";
 import { onFeatureStopped } from "../src/core/content";
 import { registerScripts } from "../src/core/content-scripts";
 import { setEnabled } from "../src/core/state";
-import { FakeEvent, fakeBrowser, fakeFeature } from "./fake-browser";
+import { fakeBrowser, fakeFeature } from "./fake-browser";
 
 let fake: ReturnType<typeof fakeBrowser>;
 beforeEach(() => {
@@ -43,13 +43,12 @@ test("removes registrations left over from before a wake-up", async () => {
 });
 
 test("a content script cleans up once, only for its own feature", () => {
-  const onMessage = new FakeEvent<[unknown]>();
-  vi.stubGlobal("browser", { runtime: { onMessage } });
+  const { onMessage } = fake.browser.runtime;
   const cleanup = vi.fn();
   onFeatureStopped("a", cleanup);
-  onMessage.emit({ type: "core/stopped", id: "b" });
+  onMessage.emit({ type: "core/stopped", id: "b" }, {});
   expect(cleanup).not.toHaveBeenCalled();
-  onMessage.emit({ type: "core/stopped", id: "a" });
-  onMessage.emit({ type: "core/stopped", id: "a" });
+  onMessage.emit({ type: "core/stopped", id: "a" }, {});
+  onMessage.emit({ type: "core/stopped", id: "a" }, {});
   expect(cleanup).toHaveBeenCalledOnce();
 });
