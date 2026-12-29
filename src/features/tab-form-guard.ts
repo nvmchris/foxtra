@@ -2,6 +2,7 @@ import { registerScripts } from "../core/content-scripts";
 import { type Feature, on } from "../core/feature";
 import type { MessageHandlers } from "../core/messaging";
 import { batchedStorage } from "../shared/batched-storage";
+import { t } from "../shared/i18n";
 
 const ID = "tab-form-guard";
 const KEY = "tab-form-guard:dirty";
@@ -52,9 +53,12 @@ const messages: MessageHandlers = {
 
 export const tabFormGuard: Feature = {
   id: ID,
-  name: "Protect unsaved forms",
-  description:
-    "Detects unsaved form input, so that Foxtra can keep such tabs open. Some rich editors are missed.",
+  get name() {
+    return t("tabFormGuardName");
+  },
+  get description() {
+    return t("tabFormGuardDescription");
+  },
   category: "tabs",
   permissions: ["scripting"],
   origins: ["<all_urls>"],

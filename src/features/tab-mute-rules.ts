@@ -2,6 +2,7 @@ import { reportError } from "../core/errors";
 import { type Feature, on } from "../core/feature";
 import { getSetting, onSetting, setting } from "../core/settings";
 import { normalizeDomain } from "../core/site-rules";
+import { t } from "../shared/i18n";
 
 const ID = "tab-mute-rules";
 const mutedSites = setting<string[]>(
@@ -62,12 +63,25 @@ async function applyAll() {
 
 export const tabMuteRules: Feature = {
   id: ID,
-  name: "Mute sites by rule",
-  description:
-    "Mutes tabs of the sites you list, including their subdomains. A tab you unmute stays unmuted for that site. Private windows are left alone.",
+  get name() {
+    return t("tabMuteRulesName");
+  },
+  get description() {
+    return t("tabMuteRulesDescription");
+  },
   category: "tabs",
   permissions: ["tabs"],
-  settings: [{ setting: mutedSites, control: { type: "list", label: "Muted sites" } }],
+  settings: [
+    {
+      setting: mutedSites,
+      control: {
+        type: "list",
+        get label() {
+          return t("tabMuteRulesSites");
+        },
+      },
+    },
+  ],
   listeners: [
     on(
       () => browser.tabs.onCreated,

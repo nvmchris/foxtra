@@ -1,12 +1,13 @@
 import type { Feature } from "../core/feature";
 import { type Needs, needsOf } from "../core/permissions";
+import { t } from "../shared/i18n";
 import { explainHost, explainPermission } from "./permission-text";
 
-export const statusFor = (granted: boolean) => (granted ? "Granted" : "Not granted");
+export const statusFor = (granted: boolean) => t(granted ? "granted" : "notGranted");
 
 /** Warning text for a removal: names the features that would stop, or nothing. */
 export const stopWarning = (names: string[]) =>
-  names.length ? `Removing this stops ${names.join(", ")}.` : "";
+  names.length ? t("removingStops", names.join(", ")) : "";
 
 interface Item {
   key: string;
@@ -44,7 +45,7 @@ function element(tag: string, text = "", className = "") {
 export function permissionsPanel(feature: Feature, remove: (needs: Needs) => void) {
   const items = itemsOf(feature);
   const details = element("details", "", "permissions");
-  const summary = element("summary", `Permissions (${items.length})`);
+  const summary = element("summary", t("permissionsCount", items.length));
   details.append(summary);
   details.hidden = items.length === 0; // Features without permissions get no panel.
 
@@ -56,7 +57,7 @@ export function permissionsPanel(feature: Feature, remove: (needs: Needs) => voi
     status.tabIndex = -1; // Focus goes here after a removal.
     const warning = element("p", "", "perm-warning");
     const button = document.createElement("button");
-    button.textContent = "Remove permission";
+    button.textContent = t("removePermission");
     button.type = "button";
     button.addEventListener("click", () => remove(item.needs));
     row.append(title, detail, status, warning, button);

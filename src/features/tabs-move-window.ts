@@ -2,6 +2,7 @@ import { reportError } from "../core/errors";
 import type { Feature } from "../core/feature";
 import { send } from "../core/messaging";
 import type { PopupSection } from "../popup/actions";
+import { plural, t } from "../shared/i18n";
 import { groupOf, type KeptGroup, restoreGroups } from "../shared/regroup";
 
 const UNDO = "tabs-move-window.undo";
@@ -22,7 +23,7 @@ type Tab = browser.tabs.Tab & { id: number; windowId: number };
 const isTab = (tab: browser.tabs.Tab): tab is Tab =>
   tab.id !== undefined && tab.windowId !== undefined;
 const need = (value: number | undefined): number => {
-  if (value === undefined) throw new Error("The browser did not return an id.");
+  if (value === undefined) throw new Error(t("noIdReturned"));
   return value;
 };
 
@@ -42,7 +43,7 @@ async function place(tab: Tab, windowId: number | undefined, index: number): Pro
   }
   const after = await browser.tabs.get(tab.id);
   // tabs.move can fail silently (for example on pinned order), so check where the tab is.
-  if (after.windowId !== target) throw new Error("A tab did not move.");
+  if (after.windowId !== target) throw new Error(t("tabDidNotMove"));
   if (after.pinned !== tab.pinned) await browser.tabs.update(tab.id, { pinned: tab.pinned });
   return target;
 }
@@ -54,13 +55,13 @@ export async function selectedTabs(windowId: number): Promise<Tab[]> {
 
 /** Moves the tabs, in their order, to a window or to a new one. Records how to undo it. */
 export async function moveTabs(tabs: Tab[], target: number | "new") {
-  if (!tabs.length) throw new Error("No tabs are selected.");
+  if (!tabs.length) throw new Error(t("noSelectedTabs"));
   const source = await browser.windows.get(tabs[0].windowId);
-  if (source.type !== "normal") throw new Error("Tabs can only be moved from a normal window.");
+  if (source.type !== "normal") throw new Error(t("moveFromNormal"));
   let windowId: number | undefined;
   if (target !== "new") {
     const win = await browser.windows.get(target);
-    if (!compatible(source, win)) throw new Error("That window cannot take these tabs.");
+    if (!compatible(source, win)) throw new Error(t("windowIncompatible"));
     windowId = need(win.id);
   }
   const groups = await Promise.all(tabs.map((t) => groupOf(t.groupId)));
@@ -91,7 +92,7 @@ export async function moveTabs(tabs: Tab[], target: number | "new") {
 /** Puts every saved tab back where it was; recreates a window that has closed. */
 export async function undoMove() {
   const saved = (await browser.storage.session.get(UNDO))[UNDO] as Saved | undefined;
-  if (!saved) throw new Error("Nothing to undo.");
+  if (!saved) throw new Error(t("nothingToUndoSentence"));
   const homes = new Map<number, number>();
   const placed = new Map<number, { tabId: number; group?: KeptGroup }[]>();
   for (const rec of [...saved.tabs].sort((a, b) => a.index - b.index)) {
@@ -132,18 +133,20 @@ const serial = <T>(task: () => Promise<T>): Promise<T> => {
 };
 
 const section: PopupSection = {
-  title: "Move selected tabs",
+  get title() {
+    return t("moveSelectedTabs");
+  },
   render(el) {
     const doc = el.ownerDocument;
     const select = doc.createElement("select");
     const label = doc.createElement("label");
-    label.append("Target window ", select);
+    label.append(t("targetWindow"), select);
     const move = doc.createElement("button");
     move.type = "button";
-    move.textContent = "Move selected tabs";
+    move.textContent = t("moveSelectedTabs");
     const undo = doc.createElement("button");
     undo.type = "button";
-    undo.textContent = "Undo last move";
+    undo.textContent = t("undoLastMove");
     const note = doc.createElement("p");
     note.className = "status";
     note.setAttribute("aria-live", "polite");
@@ -153,8 +156,8 @@ const section: PopupSection = {
       const source = await browser.windows.getCurrent();
       const wins = await targetWindows(source);
       const options = [
-        new Option("New window", "new"),
-        ...wins.map((w, i) => new Option(`Window ${i + 1}`, String(w.id))),
+        new Option(t("newWindow"), "new"),
+        ...wins.map((w, i) => new Option(t("windowNumber", i + 1), String(w.id))),
       ];
       select.replaceChildren(...options);
     };
@@ -162,24 +165,24 @@ const section: PopupSection = {
       note.textContent = text;
       return reportError("tabs-move-window", action, error);
     };
-    fill().catch((error) => fail("list the windows", error, "Could not list the windows."));
+    fill().catch((error) => fail("list the windows", error, t("windowsNotListed")));
 
     // A second click would pick up whatever tab became active meanwhile.
     let busy = false;
     move.addEventListener("click", async () => {
       if (busy) return;
       busy = true;
-      note.textContent = "Moving...";
+      note.textContent = t("moving");
       try {
         // In the background: the popup closes as soon as another window takes the focus.
         const count = await send("tabs-move-window/move", {
           windowId: (await browser.windows.getCurrent()).id as number,
           target: select.value === "new" ? "new" : Number(select.value),
         });
-        note.textContent = `Moved ${count} tab${count === 1 ? "" : "s"}.`;
+        note.textContent = plural("movedTabs", count, count);
         await fill();
       } catch (error) {
-        await fail("move the tabs", error, "Could not move all the tabs. Undo restores them.");
+        await fail("move the tabs", error, t("moveFailed"));
       } finally {
         busy = false;
       }
@@ -187,13 +190,13 @@ const section: PopupSection = {
     undo.addEventListener("click", async () => {
       if (busy) return;
       busy = true;
-      note.textContent = "Undoing...";
+      note.textContent = t("undoing");
       try {
         await send("tabs-move-window/undo", null);
-        note.textContent = "Restored the tabs.";
+        note.textContent = t("tabsRestored");
         await fill();
       } catch (error) {
-        await fail("undo the move", error, "Nothing to undo.");
+        await fail("undo the move", error, t("nothingToUndoSentence"));
       } finally {
         busy = false;
       }
@@ -203,8 +206,12 @@ const section: PopupSection = {
 
 export const tabsMoveWindow: Feature = {
   id: "tabs-move-window",
-  name: "Move tabs between windows",
-  description: "Moves the selected tabs to a new or another normal window from the toolbar popup.",
+  get name() {
+    return t("tabsMoveWindowName");
+  },
+  get description() {
+    return t("tabsMoveWindowDescription");
+  },
   category: "tabs",
   permissions: ["tabGroups"],
   popup: { section },

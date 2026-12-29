@@ -2,6 +2,7 @@ import { reportError } from "../core/errors";
 import { features } from "../core/features";
 import { getSetting, setSetting } from "../core/settings";
 import { readSafeMode, readStatus } from "../core/state";
+import { localizePage, t } from "../shared/i18n";
 import { renderArrange, rowsOf } from "./arrange";
 import { initKeyboardNavigation } from "./keyboard";
 import { popupLayout, toLayout } from "./layout";
@@ -37,11 +38,11 @@ async function show() {
     const { layout, safeMode, statuses, entries } = await loadEntries();
     if (safeModeNotice) safeModeNotice.hidden = !safeMode;
     renderEntries(list, arrangeEntries(entries, layout), document, reportError);
-    message.textContent = entries.length ? "" : "No features are on.";
+    message.textContent = entries.length ? "" : t("noFeaturesOn");
     const on = features.filter((f) => statuses.some((s) => s.id === f.id && s.enabled));
     await showSite(on, document);
   } catch (error) {
-    message.textContent = "Could not read the settings.";
+    message.textContent = t("settingsReadFailed");
     await reportError("popup", "read the settings", error);
   }
 }
@@ -49,7 +50,7 @@ async function show() {
 // Called on click without an await before it, so that Firefox allows opening the page.
 options?.addEventListener("click", () => {
   browser.runtime.openOptionsPage().catch(() => {
-    if (message) message.textContent = "The options page is not available.";
+    if (message) message.textContent = t("optionsUnavailable");
   });
 });
 
@@ -57,7 +58,7 @@ let arranging = false;
 arrangeToggle?.addEventListener("click", async () => {
   if (!list || !message || !arrange || !arrangeToggle) return;
   arranging = !arranging;
-  arrangeToggle.textContent = arranging ? "Done arranging" : "Arrange actions";
+  arrangeToggle.textContent = t(arranging ? "arrangeDone" : "arrangeActions");
   arrangeToggle.setAttribute("aria-expanded", String(arranging));
   list.hidden = arranging;
   arrange.hidden = !arranging;
@@ -80,11 +81,12 @@ arrangeToggle?.addEventListener("click", async () => {
       document,
     );
   } catch (error) {
-    message.textContent = "Could not read the settings.";
+    message.textContent = t("settingsReadFailed");
     await reportError("popup", "read the settings", error);
   }
 });
 
+localizePage();
 initKeyboardNavigation(document);
 // For a popup that stays open while the access is granted.
 browser.permissions.onAdded.addListener(() => show());

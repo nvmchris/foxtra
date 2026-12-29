@@ -1,12 +1,13 @@
 import { reportError } from "../core/errors";
+import { type MessageKey, t } from "../shared/i18n";
 import type { Section } from "./sections";
 import { type UndoResult, undoLastChange } from "./undo";
 
 const HIDE_AFTER_MS = 8_000;
-const results: Record<UndoResult, string> = {
-  undone: "Change undone.",
-  "changed-elsewhere": "Setting changed elsewhere, undo skipped.",
-  nothing: "Nothing to undo.",
+const results: Record<UndoResult, MessageKey> = {
+  undone: "undoDone",
+  "changed-elsewhere": "undoSkipped",
+  nothing: "nothingToUndoSentence",
 };
 
 let region: HTMLElement | undefined;
@@ -35,7 +36,7 @@ function say(text: string, undo: boolean) {
   if (undo) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = "Undo";
+    button.textContent = t("undo");
     button.addEventListener("click", () => void runUndo());
     button.addEventListener("focusout", () => {
       if (expired) hide();
@@ -54,10 +55,10 @@ function say(text: string, undo: boolean) {
 async function runUndo() {
   let text: string;
   try {
-    text = results[await undoLastChange()];
+    text = t(results[await undoLastChange()]);
   } catch (error) {
     void reportError("core", "options page: undo a setting change", error);
-    text = "Could not undo the change.";
+    text = t("undoFailed");
   }
   say(text, false);
 }

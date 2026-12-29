@@ -1,17 +1,21 @@
 import type { Feature } from "../core/feature";
 import type { Availability, PopupAction } from "../popup/actions";
 import { formatLinks, type LinkFormat, type LinkItem } from "../shared/format-links";
+import { type MessageKey, t } from "../shared/i18n";
 
 type Scope = "selected" | "window";
 
-const scopes: Record<Scope, { query: Parameters<typeof browser.tabs.query>[0]; label: string }> = {
-  selected: { query: { currentWindow: true, highlighted: true }, label: "selected tabs" },
-  window: { query: { currentWindow: true }, label: "this window's tabs" },
+const scopes: Record<Scope, Parameters<typeof browser.tabs.query>[0]> = {
+  selected: { currentWindow: true, highlighted: true },
+  window: { currentWindow: true },
 };
-const formatNames: Record<LinkFormat, string> = {
-  text: "text",
-  markdown: "Markdown",
-  html: "HTML",
+const labels: Record<Scope, Record<LinkFormat, MessageKey>> = {
+  selected: {
+    text: "copySelectedText",
+    markdown: "copySelectedMarkdown",
+    html: "copySelectedHtml",
+  },
+  window: { text: "copyWindowText", markdown: "copyWindowMarkdown", html: "copyWindowHtml" },
 };
 
 // Filled by `available` when the popup opens. `run` must not await tabs.query, or the
@@ -20,11 +24,11 @@ const copied: Partial<Record<Scope, LinkItem[]>> = {};
 
 async function load(scope: Scope): Promise<Availability> {
   if (!(await browser.permissions.contains({ permissions: ["tabs"] }))) {
-    return { ok: false, reason: "Allow tab access for this feature to copy tabs." };
+    return { ok: false, reason: t("copyNeedsAccess") };
   }
-  const tabs = await browser.tabs.query(scopes[scope].query);
+  const tabs = await browser.tabs.query(scopes[scope]);
   copied[scope] = tabs.map(({ title, url }) => ({ title, url }));
-  return copied[scope].length ? { ok: true } : { ok: false, reason: "No tabs to copy." };
+  return copied[scope].length ? { ok: true } : { ok: false, reason: t("copyNothing") };
 }
 
 /** Plain text is always the fallback, so HTML also carries a text/plain item. */
@@ -45,14 +49,16 @@ function writeClipboard({ text, html }: { text: string; html?: string }): Promis
 
 function copy(scope: Scope, format: LinkFormat): Promise<void> {
   const items = copied[scope];
-  if (!items) throw new Error("The tabs were not read when the popup opened.");
+  if (!items) throw new Error(t("copyNotRead"));
   return writeClipboard(clipboardPayload(items, format));
 }
 
 const actions: PopupAction[] = (["selected", "window"] as const).flatMap((scope) =>
   (["text", "markdown", "html"] as const).map((format) => ({
     id: `copy-${scope}-${format}`,
-    label: `Copy ${scopes[scope].label} as ${formatNames[format]}`,
+    get label() {
+      return t(labels[scope][format]);
+    },
     available: () => load(scope),
     run: () => copy(scope, format),
   })),
@@ -60,8 +66,12 @@ const actions: PopupAction[] = (["selected", "window"] as const).flatMap((scope)
 
 export const tabsCopyLinks: Feature = {
   id: "tabs-copy-links",
-  name: "Copy tabs as links",
-  description: "Copy selected tabs or this window's tabs as text, Markdown or HTML from the popup.",
+  get name() {
+    return t("tabsCopyLinksName");
+  },
+  get description() {
+    return t("tabsCopyLinksDescription");
+  },
   category: "tabs",
   permissions: ["tabs"],
   start() {},

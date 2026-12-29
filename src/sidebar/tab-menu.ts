@@ -1,20 +1,22 @@
 // The sidebar's menu for one tab row: a plain DOM menu, not menus.overrideContext (untested in a sidebar).
 // Tests live in test/sidebar-tab-menu.test.ts.
 import { reportError } from "../core/errors";
+import { isRtl } from "../shared/direction";
+import { type PluralKey, plural, t } from "../shared/i18n";
 
 export const tabActions = ["close", "pin", "duplicate", "new-window", "reload", "mute"] as const;
 export type TabAction = (typeof tabActions)[number];
 
 /** Menu labels, read when the menu opens. The state shown is the one of the tab it opened on. */
 export function menuItems(tab: browser.tabs.Tab, count = 1): [TabAction, string][] {
-  const what = count > 1 ? `${count} tabs` : "tab";
+  const label = (key: PluralKey) => plural(key, count, count);
   return [
-    ["close", `Close ${what}`],
-    ["pin", `${tab.pinned ? "Unpin" : "Pin"} ${what}`],
-    ["duplicate", `Duplicate ${what}`],
-    ["new-window", count > 1 ? `Move ${what} to new window` : "Move to new window"],
-    ["reload", `Reload ${what}`],
-    ["mute", `${tab.mutedInfo?.muted ? "Unmute" : "Mute"} ${what}`],
+    ["close", label("menuClose")],
+    ["pin", label(tab.pinned ? "menuUnpin" : "menuPin")],
+    ["duplicate", label("menuDuplicate")],
+    ["new-window", label("menuNewWindow")],
+    ["reload", label("menuReload")],
+    ["mute", label(tab.mutedInfo?.muted ? "menuUnmute" : "menuMute")],
   ];
 }
 
@@ -74,9 +76,10 @@ async function openMenu(row: HTMLElement, host: MenuHost) {
   const menu = document.createElement("ul");
   menu.className = "tab-menu";
   menu.setAttribute("role", "menu");
-  menu.setAttribute("aria-label", "Tab actions");
+  menu.setAttribute("aria-label", t("tabActionsMenu"));
   for (const [action, label] of menuItems(tab, targets.length)) {
     const item = document.createElement("li");
+    item.setAttribute("role", "none"); // The list markup would split the menu from its items.
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("role", "menuitem");
@@ -113,8 +116,10 @@ async function openMenu(row: HTMLElement, host: MenuHost) {
   });
 
   document.body.append(menu);
-  const { left, bottom } = row.getBoundingClientRect();
-  menu.style.left = `${Math.max(0, Math.min(left + 8, innerWidth - menu.offsetWidth))}px`;
+  const { left, right, bottom } = row.getBoundingClientRect();
+  // Just inside the row's starting edge.
+  const x = isRtl() ? right - 8 - menu.offsetWidth : left + 8;
+  menu.style.left = `${Math.max(0, Math.min(x, innerWidth - menu.offsetWidth))}px`;
   menu.style.top = `${Math.max(0, Math.min(bottom, innerHeight - menu.offsetHeight))}px`;
   open = { menu, row };
   (menu.querySelector("button") as HTMLButtonElement).focus();

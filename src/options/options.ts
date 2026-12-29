@@ -10,6 +10,7 @@ import {
   readStatus,
   setEnabled,
 } from "../core/state";
+import { localizePage, t } from "../shared/i18n";
 import { scrollBehavior } from "../shared/motion";
 import { settingRow } from "./controls";
 import { parseHash } from "./hash";
@@ -21,6 +22,7 @@ import { showUndoToast } from "./toast";
 import { changeSetting } from "./undo";
 import { validateValue } from "./validate";
 
+localizePage();
 const root = document.getElementById("features") as HTMLElement;
 const pageError = document.getElementById("error") as HTMLElement;
 const notice = document.getElementById("notice") as HTMLElement;
@@ -48,9 +50,12 @@ function finish(feature: Feature, note?: string) {
   return refresh();
 }
 
-function failed(feature: Feature, action: string, error: unknown) {
+function failed(feature: Feature, action: "switch on" | "switch off", error: unknown) {
   void reportError(feature.id, `options page: ${action}`, error);
-  return finish(feature, `Could not ${action} ${feature.name}.`);
+  return finish(
+    feature,
+    t(action === "switch on" ? "switchOnFailed" : "switchOffFailed", feature.name),
+  );
 }
 
 function turnOn(feature: Feature) {
@@ -82,10 +87,10 @@ async function saveSetting(feature: Feature, s: Setting<unknown>, control: Contr
   if (!checked.ok) return checked.message;
   try {
     await changeSetting(s, checked.value);
-    showUndoToast(`Saved ${control.label}.`);
+    showUndoToast(t("savedName", control.label));
   } catch (error) {
     void reportError(feature.id, "options page: save a setting", error);
-    return "Could not save this setting.";
+    return t("saveSettingFailed");
   }
 }
 
@@ -104,14 +109,13 @@ function removeNeeds(feature: Feature, needs: Needs) {
   const stopping = features.filter((f) => statuses.get(f.id)?.enabled && usesAny(f));
   return browser.permissions.remove(needs).then(
     async (removed) => {
-      if (!removed)
-        return finish(feature, `Firefox did not remove a permission of ${feature.name}.`);
+      if (!removed) return finish(feature, t("permissionNotRemoved", feature.name));
       for (const other of stopping) await setEnabled(other.id, false);
       return finish(feature);
     },
     (error) => {
       void reportError(feature.id, "options page: remove permission", error);
-      return finish(feature, `Could not remove a permission of ${feature.name}.`);
+      return finish(feature, t("permissionRemoveFailed", feature.name));
     },
   );
 }
@@ -170,7 +174,7 @@ function renderFeatureRow(feature: Feature) {
 
   // Live regions exist before their text does, or screen readers may stay silent.
   const reason = paragraph("", "status");
-  const grant = button("Grant permission again", () => void turnOn(feature));
+  const grant = button(t("grantAgain"), () => void turnOn(feature));
   grant.hidden = true;
   const note = paragraph("", "status");
   const permissions = permissionsPanel(feature, (needs) => void removeNeeds(feature, needs));
@@ -187,8 +191,8 @@ function renderFeatureRow(feature: Feature) {
     toggle.disabled = status.locked === true;
     // The switch shows what the user selected; a stopped feature stays On with its reason below.
     toggle.checked = status.enabled;
-    const by = status.locked ? ", set by your organization" : "";
-    setText(state, `${status.enabled ? "On" : "Off"}${by}`);
+    const shown = t(status.enabled ? "on" : "off");
+    setText(state, status.locked ? t("stateByOrganization", shown) : shown);
     setText(reason, stopReason(status, safeMode) ?? "");
     const missing = status.missing.permissions.length + status.missing.origins.length;
     const ungranted = status.enabled && missing > 0;
@@ -217,7 +221,7 @@ async function refresh() {
     setText(pageError, "");
   } catch (error) {
     if (call !== latest) return;
-    setText(pageError, "Could not read the current state. Reload the page to try again.");
+    setText(pageError, t("stateReadFailed"));
     void reportError("core", "options page: read the state", error);
   }
 }
@@ -251,7 +255,7 @@ function openFromHash() {
   const id = parseHash(location.hash);
   const row = id === null ? undefined : featureRows.get(id);
   if (!row) {
-    setText(notice, `No feature called "${id ?? raw}". Showing all settings.`);
+    setText(notice, t("unknownFeature", id ?? raw));
     return;
   }
   setText(notice, "");

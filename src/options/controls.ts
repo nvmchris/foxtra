@@ -1,4 +1,5 @@
 import type { Control } from "../core/feature";
+import { t } from "../shared/i18n";
 
 /** Text for a stored value or a rejected draft. A list shows one item per line. */
 const asText = (value: unknown) =>
@@ -34,7 +35,7 @@ export function settingRow(
     // On/Off is written as text too, so the state is not shown by color alone.
     const state = document.createElement("span");
     state.className = "state";
-    const write = () => (state.textContent = box.checked ? "On" : "Off");
+    const write = () => (state.textContent = t(box.checked ? "on" : "off"));
     box.addEventListener("change", write);
     box.addEventListener("show", write);
     const label = document.createElement("label");
@@ -53,6 +54,7 @@ export function settingRow(
       saveOn = ["change"];
     } else if (control.type === "list") {
       target = document.createElement("textarea");
+      target.dir = "auto";
       saveOn = ["blur"];
     } else {
       const input = document.createElement("input");
@@ -61,6 +63,7 @@ export function settingRow(
         if (control.min !== undefined) input.min = String(control.min);
         if (control.max !== undefined) input.max = String(control.max);
       }
+      if (control.type !== "number") input.dir = "auto";
       target = input;
       saveOn = ["blur", "keydown"];
     }
@@ -98,7 +101,7 @@ export function settingRow(
   const show = (value: unknown, locked = false) => {
     const text = asText(value);
     target.disabled = locked;
-    lock.textContent = locked ? "Set by your organization." : "";
+    lock.textContent = locked ? t("setByOrganization") : "";
     if (text === stored) return;
     stored = text;
     if (control.type === "switch") {

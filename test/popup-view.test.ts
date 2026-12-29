@@ -48,6 +48,8 @@ async function openPopup() {
     createElement: (tag: string) => new FakeElement(tag),
     querySelector: (id: string) => page[id],
     addEventListener: () => {}, // Keyboard navigation.
+    documentElement: {},
+    querySelectorAll: () => [], // Static texts.
   });
   await import("../src/popup/popup");
   await tick();

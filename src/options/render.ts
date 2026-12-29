@@ -1,6 +1,7 @@
 import { categories } from "../core/feature";
 import { describeNeeds } from "../core/permissions";
 import type { FeatureStatus } from "../core/state";
+import { t } from "../shared/i18n";
 
 export interface Group<T> {
   key: string;
@@ -18,7 +19,7 @@ export function groupByCategory<T extends { category?: string }>(items: T[]): Gr
     const key = isKnown(item.category) ? item.category : "other";
     let group = groups.get(key);
     if (!group) {
-      const title = isKnown(item.category) ? categories[item.category] : "Other";
+      const title = isKnown(item.category) ? categories[item.category] : t("categoryOther");
       group = { key, title, items: [] };
       groups.set(key, group);
     }
@@ -30,11 +31,11 @@ export function groupByCategory<T extends { category?: string }>(items: T[]): Gr
 /** Why a selected feature is not running, or undefined if it runs or is not selected. */
 export function stopReason(status: FeatureStatus, safeMode: boolean): string | undefined {
   if (!status.enabled || status.active) return undefined;
-  if (safeMode) return "Stopped. Safe mode is on.";
+  if (safeMode) return t("stoppedSafeMode");
   if (status.conflict) return status.conflict;
   const { permissions, origins } = status.missing;
   if (permissions.length || origins.length) {
-    return `Stopped. It needs ${describeNeeds(status.missing)}.`;
+    return t("stoppedNeeds", describeNeeds(status.missing));
   }
   return undefined;
 }

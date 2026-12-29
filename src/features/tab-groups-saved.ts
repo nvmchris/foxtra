@@ -1,6 +1,7 @@
 import type { Feature } from "../core/feature";
 import { type MessageHandlers, send } from "../core/messaging";
 import { renderRows } from "../popup/rows";
+import { t } from "../shared/i18n";
 import { type LinkTab, openAsGroup } from "../shared/open-group";
 import { listGroups, requireTabGroups } from "../shared/tab-groups";
 
@@ -37,8 +38,8 @@ const change = (next: (list: SavedGroup[]) => SavedGroup[]) => {
 
 async function save(groupId: number) {
   const group = (await listGroups()).find((g) => g.id === groupId);
-  if (!group?.tabs.length) throw new Error("This group is gone");
-  if (group.tabs.some((t) => t.incognito)) throw new Error("Private groups are never saved");
+  if (!group?.tabs.length) throw new Error(t("groupGone"));
+  if (group.tabs.some((t) => t.incognito)) throw new Error(t("groupPrivate"));
   const entry: SavedGroup = {
     id: crypto.randomUUID(),
     title: group.title ?? "",
@@ -46,7 +47,7 @@ async function save(groupId: number) {
     tabs: group.tabs.map((t) => ({ url: t.url ?? "", title: t.title })),
   };
   await change((list) => [...list, entry]);
-  return `Saved. Tabs: ${entry.tabs.length}.`;
+  return t("groupSaved", entry.tabs.length);
 }
 
 const messages: MessageHandlers = {
@@ -57,13 +58,13 @@ const messages: MessageHandlers = {
   "tab-groups-saved/open": async ({ id, windowId }, sender) => {
     if (sender.tab) throw new Error("Only extension pages can open a group");
     const saved = (await read()).find((g) => g.id === id);
-    if (!saved) throw new Error("This saved group is gone");
+    if (!saved) throw new Error(t("savedGroupGone"));
     return openAsGroup(windowId, saved.title, saved.color, saved.tabs);
   },
   "tab-groups-saved/delete": async ({ id }, sender) => {
     if (sender.tab) throw new Error("Only extension pages can delete a group");
     await change((list) => list.filter((g) => g.id !== id));
-    return "Deleted.";
+    return t("deleted");
   },
 };
 
@@ -73,38 +74,43 @@ async function openRows() {
     .filter((g) => !g.tabs.some((t) => t.incognito))
     .map((g) => ({
       name: g.name,
-      buttons: [{ label: "Save", run: () => send("tab-groups-saved/save", { groupId: g.id }) }],
+      buttons: [{ label: t("save"), run: () => send("tab-groups-saved/save", { groupId: g.id }) }],
     }));
 }
 
 async function savedRows() {
   const windowId = (await browser.windows.getCurrent()).id as number;
   return (await read()).map(({ id, title, tabs }) => ({
-    name: `Saved: ${title || "Unnamed group"} (${tabs.length})`,
+    name: t("savedGroupRow", title || t("unnamedGroup"), tabs.length),
     buttons: [
-      { label: "Open", run: () => send("tab-groups-saved/open", { id, windowId }) },
-      { label: "Delete", confirm: true, run: () => send("tab-groups-saved/delete", { id }) },
+      { label: t("open"), run: () => send("tab-groups-saved/open", { id, windowId }) },
+      { label: t("delete"), confirm: true, run: () => send("tab-groups-saved/delete", { id }) },
     ],
   }));
 }
 
 export const tabGroupsSaved: Feature = {
   id: ID,
-  name: "Save and reopen tab groups",
-  description:
-    "Saves a tab group on this computer and opens it again later, from the toolbar popup. Private groups are never saved.",
+  get name() {
+    return t("tabGroupsSavedName");
+  },
+  get description() {
+    return t("tabGroupsSavedDescription");
+  },
   category: "tabgroups",
   permissions: ["tabs", "tabGroups"],
   messages,
   popup: {
     section: {
-      title: "Saved groups",
+      get title() {
+        return t("tabGroupsSavedTitle");
+      },
       // One list, so that a group appears among the saved ones as soon as it is saved.
       render: (el) =>
         renderRows(
           el,
           async () => [...(await openRows()), ...(await savedRows())],
-          "No tab groups yet.",
+          t("noTabGroupsYet"),
         ),
     },
   },

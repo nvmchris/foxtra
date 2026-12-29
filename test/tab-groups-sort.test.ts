@@ -1,10 +1,11 @@
 import { expect, test, vi } from "vitest";
 import { tabGroupsSort } from "../src/features/tab-groups-sort";
+import { stubBrowser } from "./fake-browser";
 
 test("moves the groups of one window to the end in sorted order", async () => {
   const move = vi.fn(async () => {});
   const tab = (groupId: number, index: number) => ({ groupId, index, lastAccessed: index });
-  vi.stubGlobal("browser", {
+  stubBrowser({
     tabGroups: {
       query: async () => [
         { id: 1, windowId: 1, title: "b" },

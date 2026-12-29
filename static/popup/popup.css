@@ -20,21 +20,27 @@
 body {
   margin: 0;
   padding: 12px;
-  width: 280px;
+  /* In rem, so it grows with the text. A Firefox popup is at most 800px wide, and scrolls past 600px. */
+  width: min(17.5rem, 800px - 24px);
+  overflow-wrap: anywhere;
   font-family: system-ui, sans-serif;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.4;
   color: var(--fg);
   background: var(--bg);
 }
 h1 {
-  font-size: 16px;
+  font-size: 1rem;
   margin: 0 0 8px;
 }
 h2 {
-  font-size: 13px;
+  font-size: 0.8125rem;
   margin: 6px 0 2px;
   color: var(--muted);
+}
+/* Titles, names and addresses read in their own direction, but line up with the layout. */
+:is([dir="auto"], [dir="ltr"]):not(html, textarea) {
+  text-align: match-parent;
 }
 ul {
   list-style: none;
@@ -79,7 +85,7 @@ input[type="search"] {
 }
 .address {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   overflow-wrap: anywhere;
 }
 /* Not display: none, or screen readers miss the first announcement. */

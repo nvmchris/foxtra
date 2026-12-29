@@ -41,6 +41,7 @@ import { claimBadge, releaseBadge } from "../badge";
 import { type Feature, on } from "../core/feature";
 import { send } from "../core/messaging";
 import { getSetting, onSetting, setting } from "../core/settings";
+import { t } from "../shared/i18n";
 
 const ID = "tab-counter";
 
@@ -66,12 +67,27 @@ const show = async (closed?: number) =>
 
 export const tabCounter: Feature = {
   id: ID,
-  name: "Tab counter",
-  description: "Shows the number of open tabs on the toolbar button.",
+  // Getters, because texts must not be read while this file loads.
+  get name() {
+    return t("tabCounterName");
+  },
+  get description() {
+    return t("tabCounterDescription");
+  },
   category: "tabs",
   // Needed to read the address of a tab.
   permissions: ["tabs"],
-  settings: [{ setting: webOnly, control: { type: "switch", label: "Count only web pages" } }],
+  settings: [
+    {
+      setting: webOnly,
+      control: {
+        type: "switch",
+        get label() {
+          return t("tabCounterWebOnly");
+        },
+      },
+    },
+  ],
   listeners: [
     on(
       () => browser.tabs.onCreated,
@@ -94,8 +110,10 @@ export const tabCounter: Feature = {
     actions: [
       {
         id: `${ID}-count`,
-        label: "Count tabs",
-        run: async () => `Open tabs: ${await send("tab-counter/count", null)}`,
+        get label() {
+          return t("tabCounterAction");
+        },
+        run: async () => t("tabCounterResult", await send("tab-counter/count", null)),
       },
     ],
   },
@@ -111,6 +129,11 @@ export const tabCounter: Feature = {
 Create `src/features/<id>.ts`. The id has lower case letters, digits and dashes.
 It is part of storage keys, so never change it later. Set `id`, `name`,
 `description`, `category`, `start` and `stop`.
+
+Every text a user can see is a message in `static/_locales/en/messages.json`. Read
+it with `t("key")`, or with `plural` for counts. In the feature object, use a getter
+(`get name()`), because texts must not be read while the file loads. Tests fail on
+text left in the code and on messages that nothing uses.
 
 ### 2. Register it
 

@@ -1,5 +1,6 @@
 import { type Feature, on } from "../core/feature";
 import { getSetting, setting } from "../core/settings";
+import { t } from "../shared/i18n";
 
 type Where = "next" | "end" | "start";
 
@@ -77,13 +78,23 @@ function enqueue(tab: Tab) {
 /** Nothing to start or stop: the listener below is added and removed by the core. */
 export const tabsNewPosition: Feature = {
   id: "tabs-new-position",
-  name: "Choose where new tabs open",
-  description: "Opens new tabs next to the current tab, at the end, or at the start.",
+  get name() {
+    return t("tabsNewPositionName");
+  },
+  get description() {
+    return t("tabsNewPositionDescription");
+  },
   category: "tabs",
   settings: [
     {
       setting: where,
-      control: { type: "select", label: "Open new tabs", options: ["next", "end", "start"] },
+      control: {
+        type: "select",
+        get label() {
+          return t("tabsNewPositionLabel");
+        },
+        options: ["next", "end", "start"],
+      },
     },
   ],
   listeners: [on(() => browser.tabs.onCreated, enqueue)],

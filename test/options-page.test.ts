@@ -136,6 +136,8 @@ beforeEach(() => {
   hashListeners = [];
   vi.stubGlobal("document", {
     createElement: (tag: string) => new FakeElement(tag),
+    documentElement: {},
+    querySelectorAll: () => [], // Static texts.
     getElementById: (id: string) => main.all().find((e) => e.id === id),
     get activeElement() {
       return activeElement;

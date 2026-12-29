@@ -8,6 +8,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - A developer guide that explains how to add a feature
 - A privacy policy that lists stored data, permissions and network use
+- A user guide with screenshots (docs/user-guide.md), made again with `npm run screenshots`
+- Right-to-left support: when Firefox's interface runs from right to left, the popup, settings, changelog and sidebar are mirrored, including the sidebar's arrow keys, while tab titles and addresses keep their own direction
+- Popup, sidebar and settings pages work at 200 percent text size: text grows with the font size and wraps instead of being cut off, and a cut off tab title is shown in full as a tooltip
+
 - Save sessions automatically at an interval you choose, keeping a set number of copies; unchanged sessions are not saved again (off by default)
 - Return to the last used tab with a keyboard shortcut, optionally across windows (off by default; no shortcut is set by default)
 - Project setup and plan
@@ -97,6 +101,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The settings page no longer scrolls sideways at 200 percent text size in a narrow window
+- Closing several tabs at once no longer fills the error list from the tab sidebar
+- A very long page title can no longer freeze the tab search
+- Tab sorting and its undo can no longer be triggered from a web page's content script
+- Screen readers see the items of the sidebar tab menu as one menu
 - Merging tab groups leaves a tab where it is if Firefox did not move it to the window of the group
 - A setting too large for Firefox Sync no longer stops the other settings from syncing
 - Merging tab groups across windows no longer loses tabs when the window they come from stays open

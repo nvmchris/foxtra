@@ -3,6 +3,7 @@ import { type MessageHandlers, send } from "../core/messaging";
 import { getSetting, setting } from "../core/settings";
 import { actionButton } from "../popup/button";
 import { closableTabs, closedTabs, closeTabs, reopenTabs } from "../shared/close-tabs";
+import { t } from "../shared/i18n";
 
 const ID = "tab-limit";
 const CLOSED = `${ID}.closed`;
@@ -50,8 +51,8 @@ function check(windowId: number, closing?: number) {
     if (count <= limit) return;
     await browser.notifications.create(ID, {
       type: "basic",
-      title: `${count} tabs open, your limit is ${limit}`,
-      message: "Nothing was closed. The Foxtra toolbar button lists tabs you could close.",
+      title: t("tabLimitNoticeTitle", count, limit),
+      message: t("tabLimitNoticeMessage"),
     });
   });
   queue = run.catch(() => {});
@@ -77,11 +78,11 @@ async function render(el: HTMLElement) {
   const window = await browser.windows.getCurrent();
   const tabs = await counted(window.id as number);
   const text = document.createElement("p");
-  text.textContent = `Open: ${tabs.length}. Limit: ${await getSetting(max)}.`;
+  text.textContent = t("tabLimitStatus", tabs.length, await getSetting(max));
   el.append(text);
   const reopen = () =>
-    actionButton("Reopen tabs closed for the limit", async () => {
-      return `Reopened tabs: ${await send("tab-limit/reopen", null)}.`;
+    actionButton(t("tabLimitReopen"), async () => {
+      return t("reopenedTabs", await send("tab-limit/reopen", null));
     });
   const hadClosed = (await closedTabs(CLOSED)).length > 0;
   let offered = hadClosed;
@@ -91,13 +92,13 @@ async function render(el: HTMLElement) {
       .slice(0, OFFERED);
     for (const tab of oldest) {
       el.append(
-        actionButton(`Close: ${tab.title || tab.url}`, async () => {
+        actionButton(t("labelledAction", t("close"), tab.title || tab.url || ""), async () => {
           const closed = await send("tab-limit/close", { ids: [tab.id as number] });
           if (closed && !offered) {
             offered = true;
             el.append(reopen());
           }
-          return closed ? "Closed." : "Not closed.";
+          return t(closed ? "closed" : "notClosed");
         }),
       );
     }
@@ -107,20 +108,45 @@ async function render(el: HTMLElement) {
 
 export const tabLimit: Feature = {
   id: ID,
-  name: "Limit open tabs",
-  description:
-    "Tells you when more tabs are open than your limit, and lists the least recently used ones in the toolbar popup. Nothing is closed unless you choose it. Private windows do not count.",
+  get name() {
+    return t("tabLimitName");
+  },
+  get description() {
+    return t("tabLimitDescription");
+  },
   category: "tabs",
   permissions: ["tabs", "cookies", "notifications"],
   settings: [
-    { setting: max, control: { type: "number", label: "Most tabs", min: 1 } },
+    {
+      setting: max,
+      control: {
+        type: "number",
+        get label() {
+          return t("tabLimitMax");
+        },
+        min: 1,
+      },
+    },
     {
       setting: scope,
-      control: { type: "select", label: "Counted per", options: ["window", "total"] },
+      control: {
+        type: "select",
+        get label() {
+          return t("tabLimitScope");
+        },
+        options: ["window", "total"],
+      },
     },
   ],
   messages,
-  popup: { section: { title: "Tab limit", render } },
+  popup: {
+    section: {
+      get title() {
+        return t("tabLimitTitle");
+      },
+      render,
+    },
+  },
   listeners: [
     on(
       () => browser.tabs.onCreated,

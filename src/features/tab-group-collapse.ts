@@ -3,6 +3,7 @@ import { reportError } from "../core/errors";
 import { type Feature, on } from "../core/feature";
 import { getSetting, setting } from "../core/settings";
 import { batchedStorage } from "../shared/batched-storage";
+import { t } from "../shared/i18n";
 import { collapseGroup, requireTabGroups } from "../shared/tab-groups";
 
 const idleMinutes = setting(
@@ -58,12 +59,26 @@ async function collapseIdle() {
 
 export const tabGroupCollapse: Feature = {
   id: "tab-group-collapse",
-  name: "Collapse inactive tab groups",
-  description:
-    "Collapses tab groups that were not used for the idle time. The group with the active tab stays open.",
+  get name() {
+    return t("tabGroupCollapseName");
+  },
+  get description() {
+    return t("tabGroupCollapseDescription");
+  },
   category: "tabgroups",
   permissions: ["tabGroups"],
-  settings: [{ setting: idleMinutes, control: { type: "number", label: "Idle minutes", min: 1 } }],
+  settings: [
+    {
+      setting: idleMinutes,
+      control: {
+        type: "number",
+        get label() {
+          return t("tabGroupCollapseIdle");
+        },
+        min: 1,
+      },
+    },
+  ],
   listeners: [onGroupUpdated, onAlarm(alarm.featureId, alarm.name, collapseIdle)],
   // Checked every minute, since alarms run at most about once a minute.
   start: () => {

@@ -36,6 +36,10 @@ beforeEach(() => {
   onRemoved = new FakeEvent();
   Object.assign(fake.browser.tabs, {
     onRemoved,
+    onActivated: new FakeEvent(),
+    onMoved: new FakeEvent(),
+    onAttached: new FakeEvent(),
+    onDetached: new FakeEvent(),
     query: vi.fn(async ({ windowId }: { windowId?: number } = {}) =>
       structuredClone(rows.filter((r) => windowId === undefined || r.windowId === windowId)),
     ),

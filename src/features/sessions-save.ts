@@ -1,5 +1,6 @@
 import type { Feature } from "../core/feature";
 import { send } from "../core/messaging";
+import { t } from "../shared/i18n";
 import {
   buildSession,
   parseSession,
@@ -63,7 +64,7 @@ async function readList(): Promise<Entry[]> {
 
 async function save(): Promise<SaveReply> {
   const session = buildSession(await readWindows(), Date.now());
-  if (session.windows.length === 0) throw new Error("No normal window with tabs to save");
+  if (session.windows.length === 0) throw new Error(t("saveNothing"));
   const id = crypto.randomUUID();
   await browser.storage.local.set({
     [sessionKey(id)]: session,
@@ -114,9 +115,12 @@ export const autoSave = (copies: number) => serial(() => saveAutomatic(copies));
 
 export const sessionsSave: Feature = {
   id: "sessions-save",
-  name: "Save windows as a session",
-  description:
-    "Saves all normal windows with their tabs, order, pinned tabs, groups and containers on this computer. Private windows are never saved.",
+  get name() {
+    return t("sessionsSaveName");
+  },
+  get description() {
+    return t("sessionsSaveDescription");
+  },
   category: "sessions",
   // "cookies" lets the container of each tab be saved.
   permissions: ["tabs", "cookies", "tabGroups"],
@@ -130,10 +134,12 @@ export const sessionsSave: Feature = {
     actions: [
       {
         id: "save",
-        label: "Save all windows as a session",
+        get label() {
+          return t("sessionsSaveAction");
+        },
         run: async () => {
           const { windows, tabs } = await send("sessions-save/save", null);
-          return `Saved. Windows: ${windows}, tabs: ${tabs}.`;
+          return t("savedSession", windows, tabs);
         },
       },
     ],

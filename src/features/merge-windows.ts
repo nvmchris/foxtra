@@ -1,6 +1,7 @@
 import type { Feature } from "../core/feature";
 import { send } from "../core/messaging";
 import type { Availability, PopupAction } from "../popup/actions";
+import { t } from "../shared/i18n";
 import { groupOf, type KeptGroup, restoreGroups } from "../shared/regroup";
 
 // Undo records, one per moved tab, newest batch last. storage.session: tab ids mean nothing after a browser restart.
@@ -108,7 +109,7 @@ export async function mergeWindows(targetId: number): Promise<MergeReport> {
 
 export async function undoMerge(): Promise<MergeReport> {
   const moves = await readMoves();
-  if (!moves.length) throw new Error("Nothing to undo");
+  if (!moves.length) throw new Error(t("nothingToUndo"));
   const top = Math.max(...moves.map((m) => m.batch));
   const todo = moves
     .filter((m) => m.batch === top)
@@ -155,44 +156,50 @@ export async function undoMerge(): Promise<MergeReport> {
   return report;
 }
 
-const fromNormalWindow = "Open this from a normal window: private windows are never merged.";
+const fromNormalWindow = () => t("mergeNotPrivate");
 
 /** The popup's own window, checked to be a normal one. Private popups get no merge. */
 async function popupWindow(): Promise<Availability & { windowId?: number }> {
   const win = await browser.windows.getCurrent();
   if (win.type !== "normal" || win.incognito || win.id === undefined) {
-    return { ok: false, reason: fromNormalWindow };
+    return { ok: false, reason: fromNormalWindow() };
   }
   return { ok: true, windowId: win.id };
 }
 
 const report = ({ moved, failed }: MergeReport) =>
-  failed ? `Moved ${moved} tabs, ${failed} could not be moved.` : `Moved ${moved} tabs.`;
+  failed ? t("mergedPartly", moved, failed) : t("mergedAll", moved);
 
 const mergeAction: PopupAction = {
   id: "merge",
-  label: "Merge all windows",
+  get label() {
+    return t("mergeAll");
+  },
   async available() {
     const current = await popupWindow();
     if (!current.ok) return current;
     const others = (await normalWindows()).filter((w) => w.id !== current.windowId);
-    return others.length ? { ok: true } : { ok: false, reason: "Only one normal window is open." };
+    return others.length ? { ok: true } : { ok: false, reason: t("mergeOnlyOne") };
   },
   async run() {
     const current = await popupWindow();
     if (!current.ok || current.windowId === undefined)
-      throw new Error(current.ok ? "No window" : current.reason);
+      throw new Error(current.ok ? t("mergeNoWindow") : current.reason);
     return report(await send("merge-windows/merge", { windowId: current.windowId }));
   },
 };
 
 const undoAction: PopupAction = {
   id: "undo",
-  label: "Undo merge",
+  get label() {
+    return t("mergeUndo");
+  },
   async available() {
     const current = await popupWindow();
     if (!current.ok) return current;
-    return (await readMoves()).length ? { ok: true } : { ok: false, reason: "Nothing to undo." };
+    return (await readMoves()).length
+      ? { ok: true }
+      : { ok: false, reason: t("nothingToUndoSentence") };
   },
   async run() {
     const current = await popupWindow();
@@ -203,8 +210,12 @@ const undoAction: PopupAction = {
 
 export const mergeWindowsFeature: Feature = {
   id: "merge-windows",
-  name: "Merge windows",
-  description: "Moves the tabs of all other normal windows into one window, with undo.",
+  get name() {
+    return t("mergeWindowsName");
+  },
+  get description() {
+    return t("mergeWindowsDescription");
+  },
   category: "tabs",
   permissions: ["tabGroups"],
   popup: { actions: [mergeAction, undoAction] },

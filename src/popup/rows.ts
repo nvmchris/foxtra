@@ -1,3 +1,5 @@
+import { t } from "../shared/i18n";
+
 export interface RowButton {
   label: string;
   /** Needs a second click, for what cannot be taken back or reaches further. */
@@ -26,6 +28,7 @@ export async function renderRows(el: HTMLElement, load: () => Promise<Row[]>, em
         const item = document.createElement("li");
         const label = document.createElement("p");
         label.textContent = name;
+        label.dir = "auto";
         const row = document.createElement("div");
         row.append(...buttons.map((b) => button(name, b)));
         item.append(label, row);
@@ -40,7 +43,7 @@ export async function renderRows(el: HTMLElement, load: () => Promise<Row[]>, em
     element.type = "button";
     const write = (text: string) => {
       element.textContent = text;
-      element.setAttribute("aria-label", `${text}: ${name}`);
+      element.setAttribute("aria-label", t("labelledAction", text, name));
     };
     write(label);
     let asked = false;
@@ -49,7 +52,7 @@ export async function renderRows(el: HTMLElement, load: () => Promise<Row[]>, em
       if (event.detail > 1) return;
       if (confirm && !asked) {
         asked = true;
-        write(`Confirm: ${label.toLowerCase()}`);
+        write(t("confirmAction", label.toLowerCase()));
         return;
       }
       const at = element.getAttribute("aria-label");
@@ -62,7 +65,7 @@ export async function renderRows(el: HTMLElement, load: () => Promise<Row[]>, em
         const all = [...list.querySelectorAll("button")];
         (all.find((b) => b.getAttribute("aria-label") === at) ?? all[0])?.focus();
       } catch (error) {
-        status.textContent = error instanceof Error ? error.message : `${label} failed.`;
+        status.textContent = error instanceof Error ? error.message : t("actionFailed", label);
       }
     });
     return element;

@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import type { Feature } from "../src/core/feature";
+import messages from "../static/_locales/en/messages.json";
 
 /** A browser event that tests can fire by hand. */
 export class FakeEvent<A extends unknown[] = unknown[]> {
@@ -17,6 +18,69 @@ export class FakeEvent<A extends unknown[] = unknown[]> {
 }
 
 type Items = Record<string, unknown>;
+
+/**
+ * Names the code under test used but the stubbed `browser` lacks. `setup.ts` fails the test on
+ * them, as the code may well swallow the thrown error.
+ */
+export const unknownCalls: string[] = [];
+
+/** Fails on every name the fake does not have. */
+function strict<T extends object>(
+  target: T,
+  path: string,
+  cache = new WeakMap<object, object>(),
+): T {
+  const known = cache.get(target);
+  if (known) return known as T;
+  const proxy = new Proxy(target, {
+    get(object, key) {
+      if (typeof key === "symbol") return Reflect.get(object, key);
+      if (!(key in object)) {
+        unknownCalls.push(`${path}.${key}`);
+        throw new Error(`Unknown API: ${path}.${key}`);
+      }
+      const value = Reflect.get(object, key);
+      const namespace = value !== null && typeof value === "object";
+      return namespace && !(value instanceof Map || value instanceof Set || Array.isArray(value))
+        ? strict(value, `${path}.${key}`, cache)
+        : value;
+    },
+  });
+  cache.set(target, proxy);
+  return proxy;
+}
+
+type Message = { message: string; placeholders?: Record<string, { content: string }> };
+
+/** `browser.i18n` over the real English file. Fails on unknown keys and wrong value counts. */
+export function fakeI18n() {
+  return {
+    getUILanguage: () => "en",
+    getMessage(key: string, substitutions: string | string[] = []) {
+      if (key === "@@bidi_dir") return "ltr";
+      const entry = (messages as Record<string, Message>)[key];
+      const values = [substitutions].flat();
+      const placeholders = entry?.placeholders ?? {};
+      if (!entry || values.length !== Object.keys(placeholders).length) {
+        const problem = `i18n.getMessage(${key}, ${values.length} values)`;
+        unknownCalls.push(problem);
+        throw new Error(`Bad message request: ${problem}`);
+      }
+      return entry.message.replace(/\$(\$|[A-Za-z0-9_@]+\$)/g, (_, name: string) => {
+        if (name === "$") return "$";
+        const content = placeholders[name.slice(0, -1).toLowerCase()].content;
+        return values[Number(content.slice(1)) - 1];
+      });
+    },
+  };
+}
+
+/** Sets the global `browser` to `api`, failing on every name it does not have. */
+export function stubBrowser(api: object) {
+  (api as { i18n?: object }).i18n ??= fakeI18n();
+  vi.stubGlobal("browser", strict(api, "browser"));
+}
 
 /** In-memory `storage` area that reports changes like Firefox does. */
 function fakeArea(area: string, onChanged: FakeEvent<[Items, string]>) {
@@ -167,7 +231,7 @@ function fakeAlarms() {
 }
 
 /**
- * Sets the global `browser`. `restart()` drops all listeners but keeps stored data,
+ * Sets the global `browser`, strict like `stubBrowser`. `restart()` drops all listeners but keeps stored data,
  * like a suspended and woken background page.
  */
 export function fakeBrowser() {
@@ -244,7 +308,7 @@ export function fakeBrowser() {
     alarms.onAlarm.listeners.clear();
     browser.menus.onClicked.listeners.clear();
   };
-  vi.stubGlobal("browser", browser);
+  stubBrowser(browser);
   return { browser, restart };
 }
 

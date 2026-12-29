@@ -1,3 +1,4 @@
+import { t } from "../shared/i18n";
 import type { Feature } from "./feature";
 import { migrations } from "./migrations";
 import { readValues, replaceSettings, type Snapshot, writeSettings } from "./snapshot";
@@ -28,9 +29,9 @@ async function saved(features: Feature[], { active, list }: Profiles, version: n
 
 /** Why `name` cannot be used, or undefined if it can. */
 function nameProblem(list: Profile[], name: string, own?: string) {
-  if (!name) return "Enter a name.";
+  if (!name) return t("profileNameMissing");
   if (list.some((p) => p.id !== own && p.name.toLowerCase() === name.toLowerCase())) {
-    return `There is already a profile called ${name}.`;
+    return t("profileNameTaken", name);
   }
 }
 

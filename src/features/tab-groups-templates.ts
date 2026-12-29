@@ -3,6 +3,7 @@ import { send } from "../core/messaging";
 import { getSetting, setting } from "../core/settings";
 import { renderRows } from "../popup/rows";
 import { groupColor } from "../shared/group-plan";
+import { t } from "../shared/i18n";
 import { openAsGroup } from "../shared/open-group";
 import { requireTabGroups } from "../shared/tab-groups";
 
@@ -40,15 +41,20 @@ async function rows() {
   const windowId = (await browser.windows.getCurrent()).id as number;
   return (await getSetting(templatesSetting)).map((line) => ({
     name: parseTemplate(line).name,
-    buttons: [{ label: "Open", run: () => send("tab-groups-templates/open", { line, windowId }) }],
+    buttons: [
+      { label: t("open"), run: () => send("tab-groups-templates/open", { line, windowId }) },
+    ],
   }));
 }
 
 export const tabGroupsTemplates: Feature = {
   id: ID,
-  name: "Tab group templates",
-  description:
-    "Opens a fixed set of addresses as a tab group, from the toolbar popup. Templates are edited on the options page.",
+  get name() {
+    return t("tabGroupsTemplatesName");
+  },
+  get description() {
+    return t("tabGroupsTemplatesDescription");
+  },
   category: "tabgroups",
   permissions: ["tabGroups"],
   settings: [
@@ -56,7 +62,9 @@ export const tabGroupsTemplates: Feature = {
       setting: templatesSetting,
       control: {
         type: "list",
-        label: "Templates, one per line: Name | https://a.example https://b.example",
+        get label() {
+          return t("tabGroupsTemplatesLabel");
+        },
         pattern: LINE,
       },
     },
@@ -65,7 +73,7 @@ export const tabGroupsTemplates: Feature = {
     "tab-groups-templates/open": async ({ line, windowId }, sender) => {
       if (sender.tab) throw new Error("Only extension pages can open a template");
       if (!(await getSetting(templatesSetting)).includes(line)) {
-        throw new Error("This template has changed");
+        throw new Error(t("templateChanged"));
       }
       const { name, tabs } = parseTemplate(line);
       return openAsGroup(windowId, name, groupColor(name), tabs);
@@ -73,8 +81,10 @@ export const tabGroupsTemplates: Feature = {
   },
   popup: {
     section: {
-      title: "Group templates",
-      render: (el) => renderRows(el, rows, "No templates yet. Add them on the options page."),
+      get title() {
+        return t("tabGroupsTemplatesTitle");
+      },
+      render: (el) => renderRows(el, rows, t("noTemplates")),
     },
   },
   start: requireTabGroups,

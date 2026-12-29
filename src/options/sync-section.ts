@@ -1,19 +1,16 @@
 import { SYNC_ERROR, SYNC_ON } from "../core/sync";
+import { t } from "../shared/i18n";
 import { element, followStorage, pageSection } from "./ui";
 
 /** Options section: opt in to Firefox Sync, and see why it does not work. */
 export function syncSection(main: HTMLElement) {
-  const { section, status, run } = pageSection(
-    main,
-    "Firefox Sync",
-    "Syncs which features are on, their settings and site rules (which name websites) through your Firefox account. Switching this on replaces settings here with the synced ones, after a backup. Later changes go both ways; if two devices changed the same setting, the one already synced wins. Saved sessions are not synced.",
-  );
+  const { section, status, run } = pageSection(main, t("syncTitle"), t("syncIntro"));
   const label = element("label");
   const toggle = element("input");
   toggle.type = "checkbox";
   toggle.setAttribute("role", "switch");
   toggle.disabled = true; // Until the stored state is read.
-  label.append(toggle, element("span", "Sync settings"));
+  label.append(toggle, element("span", t("syncToggle")));
   toggle.addEventListener("change", () => {
     void run("change sync", async () => {
       await browser.storage.local.set({ [SYNC_ON]: toggle.checked });

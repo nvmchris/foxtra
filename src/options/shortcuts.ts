@@ -1,4 +1,5 @@
 import { reportError } from "../core/errors";
+import { type MessageKey, t } from "../shared/i18n";
 import {
   type CommandShortcut,
   findConflicts,
@@ -45,13 +46,13 @@ const OS_KEYS = new Map<string, keyof SuggestedKeys>([
   ["linux", "linux"],
 ]);
 
-const ERROR_TEXT: Record<ShortcutError, string> = {
-  invalid_format: "That is not a valid shortcut.",
-  invalid_key: "That key cannot be used in a shortcut.",
-  invalid_modifier: "Use Ctrl, Alt, Command or MacCtrl as the modifier.",
-  invalid_combination: "Use at most two modifiers.",
-  duplicate_modifier: "Use each modifier only once.",
-  modifier_required: "Add Ctrl, Alt or Command, or use a function key (F1 to F19).",
+const ERROR_TEXT: Record<ShortcutError, MessageKey> = {
+  invalid_format: "shortcutInvalidFormat",
+  invalid_key: "shortcutInvalidKey",
+  invalid_modifier: "shortcutInvalidModifier",
+  invalid_combination: "shortcutTooManyModifiers",
+  duplicate_modifier: "shortcutDuplicateModifier",
+  modifier_required: "shortcutModifierRequired",
 };
 
 /** The manifest's suggested key for this OS (`os` from runtime.getPlatformInfo), else `default`. */
@@ -68,10 +69,10 @@ export function captureKey(e: KeyEventLike, platform: "mac" | "other"): Capture 
   if (MODIFIER_KEYS.has(e.key)) return { kind: "ignore" };
   const shortcut = formatShortcut(e, platform);
   if (shortcut === null) {
-    return { kind: "error", message: "That key cannot be used in a shortcut here." };
+    return { kind: "error", message: t("shortcutKeyNotHere") };
   }
   const check = validateShortcut(shortcut);
-  if (!check.ok) return { kind: "error", message: ERROR_TEXT[check.reason] };
+  if (!check.ok) return { kind: "error", message: t(ERROR_TEXT[check.reason]) };
   return { kind: "shortcut", shortcut };
 }
 
@@ -85,7 +86,7 @@ export async function applyShortcut(
   shortcut: string,
 ): Promise<ApplyResult> {
   const check = validateShortcut(shortcut);
-  if (!check.ok) return { ok: false, message: ERROR_TEXT[check.reason] };
+  if (!check.ok) return { ok: false, message: t(ERROR_TEXT[check.reason]) };
   const current: CommandShortcut[] = commands.map((c) => ({
     name: c.name,
     shortcut: c.shortcut ?? "",
@@ -95,13 +96,13 @@ export async function applyShortcut(
     const labels = commands
       .filter((c) => clashes.includes(c.name))
       .map((c) => c.description || c.name);
-    return { ok: false, message: `Already used by ${labels.join(", ")}. Choose another shortcut.` };
+    return { ok: false, message: t("shortcutUsed", labels.join(", ")) };
   }
   try {
     await api.update({ name, shortcut });
     return { ok: true };
   } catch (error) {
-    return { ok: false, message: `Firefox did not accept this shortcut: ${errorText(error)}` };
+    return { ok: false, message: t("shortcutRefused", errorText(error)) };
   }
 }
 
@@ -111,7 +112,7 @@ export async function restoreShortcut(api: ShortcutApi, name: string): Promise<A
     await api.reset(name);
     return { ok: true };
   } catch (error) {
-    return { ok: false, message: `Could not restore the default: ${errorText(error)}` };
+    return { ok: false, message: t("shortcutRestoreFailed", errorText(error)) };
   }
 }
 
@@ -150,16 +151,18 @@ function renderRow(
   const input = el("input", undefined, {
     id,
     type: "text",
+    // Key names read left to right.
+    dir: "ltr",
     readonly: "",
     autocomplete: "off",
     "aria-describedby": `${id}-hint ${id}-status`,
     "data-key": `${cmd.name}:input`,
   });
-  const preview = el("p", "No new shortcut chosen.");
+  const preview = el("p", t("shortcutNoneChosen"));
   const status = el("p", "", { id: `${id}-status`, role: "status" });
-  const save = el("button", "Save", { type: "button", "data-key": `${cmd.name}:save` });
-  const clear = el("button", "Clear", { type: "button", "data-key": `${cmd.name}:clear` });
-  const restore = el("button", "Restore default", {
+  const save = el("button", t("save"), { type: "button", "data-key": `${cmd.name}:save` });
+  const clear = el("button", t("clear"), { type: "button", "data-key": `${cmd.name}:clear` });
+  const restore = el("button", t("restoreDefault"), {
     type: "button",
     "data-key": `${cmd.name}:restore`,
   });
@@ -180,8 +183,8 @@ function renderRow(
     event.preventDefault();
     if (result.kind === "ignore") return;
     if (result.kind === "cancel") {
-      choose(undefined, "No new shortcut chosen.");
-      status.textContent = "Cancelled. The shortcut was not changed.";
+      choose(undefined, t("shortcutNoneChosen"));
+      status.textContent = t("shortcutCancelled");
       input.blur();
       return;
     }
@@ -189,38 +192,34 @@ function renderRow(
       status.textContent = result.message;
       return;
     }
-    choose(result.shortcut, `New shortcut: ${result.shortcut}. Press Save to apply it.`);
+    choose(result.shortcut, t("shortcutNew", result.shortcut));
     status.textContent = "";
   });
 
   clear.addEventListener("click", () => {
-    choose("", "New shortcut: none. Press Save to remove it.");
+    choose("", t("shortcutNewNone"));
     status.textContent = "";
   });
 
   save.addEventListener("click", async () => {
     if (pending === undefined) return;
     const result = await applyShortcut(api, all, cmd.name, pending);
-    if (result.ok) await reload(`Saved the shortcut for ${label}.`, `${cmd.name}:input`);
+    if (result.ok) await reload(t("shortcutSaved", label), `${cmd.name}:input`);
     else status.textContent = result.message;
   });
 
   restore.addEventListener("click", async () => {
     const result = await restoreShortcut(api, cmd.name);
-    if (result.ok) await reload(`Restored the default shortcut for ${label}.`);
+    if (result.ok) await reload(t("shortcutRestored", label));
     else status.textContent = result.message;
   });
 
   const title = el("p", label);
   title.className = "name";
-  const current = el("p", `Current: ${cmd.shortcut || "none"}`);
-  const defaults = el("p", `Default: ${fallback || "none"}`);
-  const hint = el(
-    "p",
-    "Press the new key combination. Tab moves on, Escape cancels. Use Ctrl, Alt or Command, or an F key.",
-    { id: `${id}-hint` },
-  );
-  const field = el("label", "New shortcut", { for: id });
+  const current = el("p", t("shortcutCurrent", cmd.shortcut || t("none")));
+  const defaults = el("p", t("shortcutDefault", fallback || t("none")));
+  const hint = el("p", t("shortcutHint"), { id: `${id}-hint` });
+  const field = el("label", t("shortcutNewLabel"), { for: id });
   const actions = el("div", undefined, { class: "shortcut-actions" });
   actions.append(save, clear, restore);
   item.append(title, current, defaults, field, input, hint, preview, status, actions);
@@ -245,16 +244,13 @@ export async function initShortcutEditor(root: HTMLElement, api: ShortcutApi = f
   const render = async (notice: string, focus?: string) => {
     const focusTarget = focus ?? focusedKey();
     const commands = await api.getAll();
-    const heading = el("h2", "Keyboard shortcuts");
-    const warning = el(
-      "p",
-      "Firefox does not report clashes with other add-ons or browser shortcuts, and some combinations are reserved by Firefox and never fire. Foxtra only checks clashes between its own commands.",
-    );
+    const heading = el("h2", t("shortcutsTitle"));
+    const warning = el("p", t("shortcutsWarning"));
     warning.className = "warning";
     const live = el("p", notice, { role: "status" });
     const children: HTMLElement[] = [heading, warning, live];
     if (commands.length === 0) {
-      children.push(el("p", "Foxtra has no keyboard shortcuts yet."));
+      children.push(el("p", t("shortcutsNone")));
     } else {
       const list = el("ul");
       list.append(
@@ -288,7 +284,7 @@ export const shortcutsSection: Section = (main) => {
   const root = document.createElement("section");
   main.append(root);
   initShortcutEditor(root).catch((error) => {
-    root.textContent = "Could not read the keyboard shortcuts.";
+    root.textContent = t("shortcutsReadFailed");
     void reportError("core", "options page: shortcuts", error);
   });
 };

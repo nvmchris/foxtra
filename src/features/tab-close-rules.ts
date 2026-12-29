@@ -4,6 +4,7 @@ import { getSetting, setting } from "../core/settings";
 import { actionButton } from "../popup/button";
 import { closableTabs, closedTabs, closeTabs, reopenTabs } from "../shared/close-tabs";
 import { domainOf } from "../shared/group-plan";
+import { t } from "../shared/i18n";
 
 const ID = "tab-close-rules";
 const CLOSED = `${ID}.closed`;
@@ -25,16 +26,16 @@ export function matchRules(tabs: browser.tabs.Tab[], maxAgeDays: number, now: nu
   const active = tabs.find((tab) => tab.active);
   const domain = domainOf(active?.url);
   const before = now - maxAgeDays * 86_400_000;
-  const rules: [string, (tab: browser.tabs.Tab) => boolean][] = [
-    ["to the left", (tab) => !!active && tab.index < active.index],
-    ["to the right", (tab) => !!active && tab.index > active.index],
-    ["of the same domain", (tab) => !!domain && domainOf(tab.url) === domain],
+  const rules: [(count: number) => string, (tab: browser.tabs.Tab) => boolean][] = [
+    [(count) => t("closeRuleLeft", count), (tab) => !!active && tab.index < active.index],
+    [(count) => t("closeRuleRight", count), (tab) => !!active && tab.index > active.index],
+    [(count) => t("closeRuleDomain", count), (tab) => !!domain && domainOf(tab.url) === domain],
     [
-      `not used for ${maxAgeDays} days`,
+      (count) => t("closeRuleUnused", count, maxAgeDays),
       (tab) => tab.lastAccessed !== undefined && tab.lastAccessed < before,
     ],
   ];
-  return rules.map(([name, matches]) => ({ name, tabs: tabs.filter(matches) }));
+  return rules.map(([label, matches]) => ({ label, tabs: tabs.filter(matches) }));
 }
 
 const onlyPages = (sender: browser.runtime.MessageSender) => {
@@ -55,20 +56,20 @@ const messages: MessageHandlers = {
 async function render(el: HTMLElement) {
   const tabs = await browser.tabs.query({ currentWindow: true });
   const reopen = () =>
-    actionButton("Reopen tabs closed by rule", async () => {
-      return `Reopened tabs: ${await send("tab-close-rules/reopen", null)}.`;
+    actionButton(t("reopenClosedByRule"), async () => {
+      return t("reopenedTabs", await send("tab-close-rules/reopen", null));
     });
   const hadClosed = (await closedTabs(CLOSED)).length > 0;
   let offered = hadClosed;
   for (const rule of matchRules(tabs, await getSetting(days), Date.now())) {
     const ids = (await closableTabs(rule.tabs)).map((tab) => tab.id as number);
-    const row = actionButton(`Close ${ids.length} tabs ${rule.name}`, async () => {
+    const row = actionButton(rule.label(ids.length), async () => {
       const closed = await send("tab-close-rules/close", { ids });
       if (closed && !offered) {
         offered = true;
         el.append(reopen());
       }
-      return `Closed tabs: ${closed}.`;
+      return t("closedTabs", closed);
     });
     const button = row.querySelector("button");
     if (button) button.disabled = !ids.length;
@@ -79,14 +80,35 @@ async function render(el: HTMLElement) {
 
 export const tabCloseRules: Feature = {
   id: ID,
-  name: "Close tabs by rule",
-  description:
-    "Buttons in the toolbar popup close the tabs left or right of the current one, of its domain, or not used for a while. Pinned, active, playing and locked tabs stay, and unsaved-form tabs while Protect unsaved forms is on. Closed tabs can be reopened.",
+  get name() {
+    return t("tabCloseRulesName");
+  },
+  get description() {
+    return t("tabCloseRulesDescription");
+  },
   category: "tabs",
   permissions: ["tabs", "cookies"],
-  settings: [{ setting: days, control: { type: "number", label: "Days without use", min: 1 } }],
+  settings: [
+    {
+      setting: days,
+      control: {
+        type: "number",
+        get label() {
+          return t("forgottenTabsDays");
+        },
+        min: 1,
+      },
+    },
+  ],
   messages,
-  popup: { section: { title: "Close tabs", render } },
+  popup: {
+    section: {
+      get title() {
+        return t("tabCloseRulesTitle");
+      },
+      render,
+    },
+  },
   start: () => {},
   stop: () => {},
 };

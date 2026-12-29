@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { stubBrowser } from "./fake-browser";
 
 type Listener = (event: unknown) => void;
 type El = {
@@ -50,7 +51,7 @@ beforeEach(() => {
     },
     querySelectorAll: () => fields,
   });
-  vi.stubGlobal("browser", {
+  stubBrowser({
     runtime: {
       sendMessage: async (message: { data: { dirty: boolean } }) => {
         if (failures-- > 0) throw new Error("not ready");

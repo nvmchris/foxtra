@@ -2,6 +2,7 @@ import { onAlarm, scheduleAlarm } from "../core/alarms";
 import type { Feature } from "../core/feature";
 import { getSetting, setting } from "../core/settings";
 import { isAllowed, siteRulesSetting } from "../core/site-rules";
+import { t } from "../shared/i18n";
 import { protectionState, splitByProtection } from "../shared/tab-protection";
 
 const ID = "tab-unload-inactive";
@@ -67,16 +68,26 @@ export async function unloadInactive(now = Date.now()) {
 
 export const tabUnloadInactive: Feature = {
   id: ID,
-  name: "Unload inactive tabs",
-  description:
-    'Discards tabs you have not used for a while to save memory. Locked and pinned tabs and tabs playing sound are kept. With "Protect unsaved forms" on, tabs where it detects unsaved input are kept too, but it misses some, for example in rich editors and embedded frames. Without it, unsaved input is lost. A discarded tab reloads when you open it.',
+  get name() {
+    return t("tabUnloadInactiveName");
+  },
+  get description() {
+    return t("tabUnloadInactiveDescription");
+  },
   category: "tabs",
   permissions: ["tabs"],
   siteRules: true,
   settings: [
     {
       setting: idleMinutes,
-      control: { type: "number", label: "Minutes without use", min: 1, max: 1440 },
+      control: {
+        type: "number",
+        get label() {
+          return t("tabUnloadInactiveMinutes");
+        },
+        min: 1,
+        max: 1440,
+      },
     },
   ],
   listeners: [onAlarm(ID, CHECK, () => unloadInactive())],

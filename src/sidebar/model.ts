@@ -1,4 +1,5 @@
 // Pure state for the tab sidebar: no DOM and no browser.* calls. Tests live in test/sidebar-model.test.ts.
+import { t } from "../shared/i18n";
 import { buildTree, type ParentMap, removeTab, reparent, visibleRows } from "../shared/tab-tree";
 import { searchItems } from "../shared/text-search";
 
@@ -105,7 +106,7 @@ export class TabListModel {
         {
           id: headerId(group),
           groupId: group,
-          title: info.title || "Unnamed group",
+          title: info.title || t("unnamedGroup"),
           color: info.color,
           url: "",
           pinned: false,

@@ -2,6 +2,7 @@ import type { Feature } from "../core/feature";
 import { send } from "../core/messaging";
 import { renderRows } from "../popup/rows";
 import { findSameNameGroups, planMerge, type UndoGroup } from "../shared/group-plan";
+import { t } from "../shared/i18n";
 import { requireTabGroups } from "../shared/tab-groups";
 
 const ID = "tab-groups-merge";
@@ -32,9 +33,9 @@ async function mergeable() {
 
 async function merge(targetId: number, confirmed: boolean) {
   const found = (await mergeable()).find((m) => m.plan.targetId === targetId);
-  if (!found) throw new Error("These groups have changed");
+  if (!found) throw new Error(t("groupsChanged"));
   const { plan } = found;
-  if (plan.crossWindow && !confirmed) throw new Error("Confirm to move tabs between windows");
+  if (plan.crossWindow && !confirmed) throw new Error(t("mergeConfirmNeeded"));
   // Stored before anything moves, so that a merge that stops halfway can still be undone.
   await browser.storage.session.set({ [UNDO]: [...(await readStack()), plan.undo] });
   // Moved into the window first: Firefox destroys tabs that `group` pulls out of a window
@@ -51,13 +52,13 @@ async function merge(targetId: number, confirmed: boolean) {
   const here = new Set((await browser.tabs.query({ windowId })).map((t) => t.id));
   const tabIds = plan.tabIds.filter((id) => here.has(id));
   await browser.tabs.group({ tabIds, groupId: targetId });
-  return `Merged. Tabs moved: ${tabIds.length}.`;
+  return t("groupsMerged", tabIds.length);
 }
 
 async function undo() {
   const stack = await readStack();
   const last = stack.at(-1);
-  if (!last) throw new Error("Nothing to undo");
+  if (!last) throw new Error(t("nothingToUndo"));
   const open = await browser.tabs.query({});
   const movable = new Set(open.filter((t) => !t.pinned).map((t) => t.id));
   const groups = last
@@ -96,7 +97,7 @@ async function undo() {
     }
   }
   await browser.storage.session.set({ [UNDO]: stack.slice(0, -1) });
-  return `Undone. Tabs moved back: ${ids.length}.`;
+  return t("groupsUndone", ids.length);
 }
 
 // One change at a time, so that a double click cannot merge or undo twice at once.
@@ -109,10 +110,10 @@ function serial<T>(task: () => Promise<T>): Promise<T> {
 
 async function rows() {
   const merges = (await mergeable()).map(({ title, count, plan }) => ({
-    name: `${title} (${count} groups${plan.crossWindow ? ", across windows" : ""})`,
+    name: t(plan.crossWindow ? "mergeRowAcross" : "mergeRow", title, count),
     buttons: [
       {
-        label: "Merge",
+        label: t("merge"),
         confirm: plan.crossWindow,
         run: () =>
           send("tab-groups-merge/merge", { targetId: plan.targetId, confirmed: plan.crossWindow }),
@@ -121,17 +122,20 @@ async function rows() {
   }));
   if ((await readStack()).length === 0) return merges;
   const last = {
-    name: "Last merge",
-    buttons: [{ label: "Undo", run: () => send("tab-groups-merge/undo", null) }],
+    name: t("lastMerge"),
+    buttons: [{ label: t("undo"), run: () => send("tab-groups-merge/undo", null) }],
   };
   return [...merges, last];
 }
 
 export const tabGroupsMerge: Feature = {
   id: ID,
-  name: "Merge tab groups with the same name",
-  description:
-    "Merges groups that share a name, from the toolbar popup, also across windows after a confirmation. A merge can be undone until Firefox restarts. Private windows are left out.",
+  get name() {
+    return t("tabGroupsMergeName");
+  },
+  get description() {
+    return t("tabGroupsMergeDescription");
+  },
   category: "tabgroups",
   permissions: ["tabs", "tabGroups"],
   messages: {
@@ -146,8 +150,10 @@ export const tabGroupsMerge: Feature = {
   },
   popup: {
     section: {
-      title: "Merge groups",
-      render: (el) => renderRows(el, rows, "No groups share a name."),
+      get title() {
+        return t("tabGroupsMergeTitle");
+      },
+      render: (el) => renderRows(el, rows, t("noSameNameGroups")),
     },
   },
   start: requireTabGroups,

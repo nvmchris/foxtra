@@ -1,3 +1,4 @@
+import { t } from "../shared/i18n";
 import { keyOf, ordered, type PopupLayout, type Row } from "./layout";
 import type { Entry } from "./render";
 
@@ -38,21 +39,27 @@ export function renderArrange(
       const item = doc.createElement("li");
       const label = doc.createElement("p");
       label.textContent = row.label;
-      const up = button(doc, "Move up", `Move up: ${row.label}`, index === 0, () => move(row, -1));
+      const up = button(
+        doc,
+        t("moveUp"),
+        t("labelledAction", t("moveUp"), row.label),
+        index === 0,
+        () => move(row, -1),
+      );
       const down = button(
         doc,
-        "Move down",
-        `Move down: ${row.label}`,
+        t("moveDown"),
+        t("labelledAction", t("moveDown"), row.label),
         index === current.length - 1,
         () => move(row, 1),
       );
       const hide = doc.createElement("input");
       hide.type = "checkbox";
       hide.checked = row.hidden;
-      hide.setAttribute("aria-label", `Hide: ${row.label}`);
+      hide.setAttribute("aria-label", t("labelledAction", t("hide"), row.label));
       hide.addEventListener("change", () => setHidden(row, hide.checked));
       const hideLabel = doc.createElement("label");
-      hideLabel.append(hide, " Hide");
+      hideLabel.append(hide, t("hideLabel"));
       item.append(label, up, down, hideLabel);
       controls.set(row.key, { up, down, hide });
       items.push(item);
@@ -66,7 +73,7 @@ export function renderArrange(
     draw(focus);
     live.textContent = message;
     save(next).catch(() => {
-      live.textContent = "The change could not be saved.";
+      live.textContent = t("changeNotSaved");
     });
   };
 
@@ -75,8 +82,7 @@ export function renderArrange(
     const to = from + delta;
     const control: Control = delta < 0 ? "up" : "down";
     if (to < 0 || to >= current.length) {
-      live.textContent =
-        delta < 0 ? `${row.label} is already first.` : `${row.label} is already last.`;
+      live.textContent = t(delta < 0 ? "alreadyFirst" : "alreadyLast", row.label);
       return;
     }
     const next = [...current];
@@ -84,18 +90,22 @@ export function renderArrange(
     change(
       next,
       { key: row.key, control },
-      `${row.label} moved to position ${to + 1} of ${current.length}.`,
+      t("movedToPosition", row.label, to + 1, current.length),
     );
   };
 
   const setHidden = (row: Row, hidden: boolean) => {
     const next = current.map((item) => (item.key === row.key ? { ...item, hidden } : item));
-    change(next, { key: row.key, control: "hide" }, `${row.label} ${hidden ? "hidden" : "shown"}.`);
+    change(
+      next,
+      { key: row.key, control: "hide" },
+      t(hidden ? "actionHidden" : "actionShown", row.label),
+    );
   };
 
   if (current.length === 0) {
     const empty = doc.createElement("p");
-    empty.textContent = "No actions to arrange.";
+    empty.textContent = t("noActions");
     root.replaceChildren(empty);
     return;
   }

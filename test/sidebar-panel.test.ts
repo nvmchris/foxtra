@@ -28,6 +28,7 @@ beforeEach(() => {
   elements.clear();
   vi.stubGlobal("document", {
     getElementById: element,
+    querySelectorAll: () => [], // Static texts.
     documentElement: {
       setAttribute: (name: string) => attributes.add(name),
       removeAttribute: (name: string) => attributes.delete(name),

@@ -4,6 +4,7 @@ import type { Feature } from "../core/feature";
 import { describeNeeds, enableFeatures, needsOfAll } from "../core/permissions";
 import { getSetting, setSetting, setting } from "../core/settings";
 import { readStatus } from "../core/state";
+import { t } from "../shared/i18n";
 
 export const welcomeDone = setting<boolean>(
   "popup.welcomeDone",
@@ -14,7 +15,9 @@ export const welcomeDone = setting<boolean>(
 // Ids that are not registered are skipped. Nothing that closes, unloads or mutes on its own.
 export const presets = [
   {
-    name: "Organize tabs",
+    get name() {
+      return t("presetOrganize");
+    },
     ids: [
       "tab-groups-by-domain",
       "tab-sort",
@@ -28,7 +31,9 @@ export const presets = [
     ],
   },
   {
-    name: "Find tabs",
+    get name() {
+      return t("presetFind");
+    },
     ids: [
       "tab-sidebar",
       "tab-search",
@@ -40,7 +45,9 @@ export const presets = [
     ],
   },
   {
-    name: "Tab habits",
+    get name() {
+      return t("presetHabits");
+    },
     ids: ["tab-duplicate-warning", "tabs-last-used", "tabs-new-position", "tabs-focus-after-close"],
   },
 ];
@@ -58,9 +65,9 @@ export async function applyPreset(members: Feature[], on: Feature[]): Promise<st
     if (on.includes(feature) || [...on, ...chosen].some((o) => inConflict(feature, o))) continue;
     chosen.push(feature);
   }
-  if (!chosen.length) return "There is nothing more to switch on.";
+  if (!chosen.length) return t("presetNothing");
   const result = await enableFeatures(chosen, on);
-  return result.ok ? `Switched on: ${chosen.map((f) => f.name).join(", ")}.` : result.reason;
+  return result.ok ? t("presetSwitchedOn", chosen.map((f) => f.name).join(", ")) : result.reason;
 }
 
 function renderPresets(
@@ -78,11 +85,12 @@ function renderPresets(
       const detail = doc.createElement("p");
       detail.className = "status";
       const needs = describeNeeds(needsOfAll(preset.features));
-      detail.textContent = `${preset.features.map((f) => f.name).join(", ")}.${needs ? ` Needs ${needs}.` : ""}`;
+      const names = preset.features.map((f) => f.name).join(", ");
+      detail.textContent = needs ? t("presetDetailNeeds", names, needs) : t("presetDetail", names);
       const button = doc.createElement("button");
       button.type = "button";
-      button.textContent = "Switch on";
-      button.setAttribute("aria-label", `Switch on: ${preset.name}`);
+      button.textContent = t("switchOn");
+      button.setAttribute("aria-label", t("labelledAction", t("switchOn"), preset.name));
       // No await before `applyPreset`: Firefox only shows the prompt inside the click.
       button.addEventListener("click", () => done(applyPreset(preset.features, on)));
       item.append(name, detail, button);
@@ -105,7 +113,7 @@ export async function initPresets(features: Feature[], doc: Document, changed: (
     toggle.setAttribute("aria-expanded", String(open));
   };
   const failed = (error: unknown) => {
-    message.textContent = "Could not switch the features on.";
+    message.textContent = t("presetFailed");
     return reportError("popup", "apply a preset", error);
   };
   const render = async () => {

@@ -2,6 +2,7 @@ import { reportError } from "../core/errors";
 import { type Feature, on } from "../core/feature";
 import { ownedGroupsKey } from "../shared/auto-group";
 import { groupColor, mayRename } from "../shared/group-plan";
+import { t } from "../shared/i18n";
 import { requireTabGroups } from "../shared/tab-groups";
 
 const ID = "tab-group-names";
@@ -43,9 +44,12 @@ function run() {
 
 export const tabGroupNames: Feature = {
   id: ID,
-  name: "Name and color tab groups",
-  description:
-    "Gives the groups made by domain or rule a name and a color. Names you set yourself are not changed.",
+  get name() {
+    return t("tabGroupNamesName");
+  },
+  get description() {
+    return t("tabGroupNamesDescription");
+  },
   category: "tabgroups",
   permissions: ["tabGroups"],
   listeners: [

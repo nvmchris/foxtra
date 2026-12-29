@@ -1,5 +1,6 @@
 import type { Feature } from "../core/feature";
 import { setting } from "../core/settings";
+import { t } from "../shared/i18n";
 
 export const DEFAULT_ROW_HEIGHT = 24;
 /** WCAG 2.2 target size (2.5.8): a row must stay at least 24 by 24 CSS px to click. */
@@ -22,13 +23,23 @@ export const rowHeight = setting<number>(
 // The sidebar page (src/sidebar/panel.ts) applies the mode while it is open.
 export const sidebarCompact: Feature = {
   id: "sidebar-compact",
-  name: "Compact sidebar rows",
-  description: "Makes the rows of the tab sidebar shorter.",
+  get name() {
+    return t("sidebarCompactName");
+  },
+  get description() {
+    return t("sidebarCompactDescription");
+  },
   category: "sidebar",
   settings: [
     {
       setting: rowHeight,
-      control: { type: "number", label: "Row height in pixels (24 to 48)", min: MIN_ROW_HEIGHT },
+      control: {
+        type: "number",
+        get label() {
+          return t("sidebarCompactRowHeight");
+        },
+        min: MIN_ROW_HEIGHT,
+      },
     },
   ],
   start() {},

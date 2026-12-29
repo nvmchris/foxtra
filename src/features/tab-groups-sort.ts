@@ -1,5 +1,6 @@
 import type { Feature } from "../core/feature";
 import { send } from "../core/messaging";
+import { type MessageKey, t } from "../shared/i18n";
 import { type GroupSortKey, sortGroups } from "../shared/sort-tabs";
 import { listGroups, requireTabGroups } from "../shared/tab-groups";
 
@@ -22,12 +23,14 @@ async function sort(windowId: number, by: GroupSortKey) {
   );
   // A group moves as a whole, so its tabs keep their order. Each one goes to the end in turn.
   for (const id of order) await browser.tabGroups.move(id, { index: -1 });
-  return `Sorted groups: ${order.length}.`;
+  return t("groupsSorted", order.length);
 }
 
-const action = (by: GroupSortKey, text: string) => ({
+const action = (by: GroupSortKey, key: MessageKey) => ({
   id: `sort-${by}`,
-  label: `Sort tab groups by ${text}`,
+  get label() {
+    return t(key);
+  },
   run: async () =>
     send("tab-groups-sort/sort", {
       windowId: (await browser.windows.getCurrent()).id as number,
@@ -37,9 +40,12 @@ const action = (by: GroupSortKey, text: string) => ({
 
 export const tabGroupsSort: Feature = {
   id: "tab-groups-sort",
-  name: "Sort tab groups",
-  description:
-    "Sorts the tab groups of the window by name, last use or size, from the toolbar popup. The groups move behind the ungrouped tabs.",
+  get name() {
+    return t("tabGroupsSortName");
+  },
+  get description() {
+    return t("tabGroupsSortDescription");
+  },
   category: "tabgroups",
   permissions: ["tabs", "tabGroups"],
   messages: {
@@ -49,7 +55,11 @@ export const tabGroupsSort: Feature = {
     },
   },
   popup: {
-    actions: [action("name", "name"), action("lastUse", "last use"), action("size", "size")],
+    actions: [
+      action("name", "sortGroupsByName"),
+      action("lastUse", "sortGroupsByUse"),
+      action("size", "sortGroupsBySize"),
+    ],
   },
   start: requireTabGroups,
   stop: () => {},

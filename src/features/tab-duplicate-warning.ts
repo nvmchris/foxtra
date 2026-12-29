@@ -3,6 +3,7 @@ import { getSetting } from "../core/settings";
 import { isAllowed, siteRulesSetting } from "../core/site-rules";
 import { batchedStorage } from "../shared/batched-storage";
 import { findExistingDuplicate } from "../shared/duplicate-tabs";
+import { t } from "../shared/i18n";
 
 const ID = "tab-duplicate-warning";
 // Ids of new tabs that have not shown a web page yet. In storage.session: it survives suspension.
@@ -30,16 +31,19 @@ async function check(tab: browser.tabs.Tab) {
   if (!other) return;
   await browser.notifications.create(`${ID}:${other.id}`, {
     type: "basic",
-    title: "This page is already open",
-    message: "Click to switch to the tab that has it.",
+    title: t("duplicateNoticeTitle"),
+    message: t("duplicateNoticeMessage"),
   });
 }
 
 export const tabDuplicateWarning: Feature = {
   id: ID,
-  name: "Warn about duplicate tabs",
-  description:
-    "Shows a notification when a new tab opens a page that is already open. Click it to switch to that tab. No tab is closed. Private windows are left out.",
+  get name() {
+    return t("tabDuplicateWarningName");
+  },
+  get description() {
+    return t("tabDuplicateWarningDescription");
+  },
   category: "tabs",
   permissions: ["tabs", "cookies", "notifications"],
   siteRules: true,

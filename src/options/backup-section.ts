@@ -7,6 +7,7 @@ import {
   replaceSettings,
   upgradeValues,
 } from "../core/snapshot";
+import { type MessageKey, t } from "../shared/i18n";
 import {
   askPermissions,
   button,
@@ -17,22 +18,18 @@ import {
   switchedOn,
 } from "./ui";
 
-const REASONS: Record<Backup["reason"], string> = {
-  import: "before an import",
-  migration: "before an update converted them",
-  profile: "before a profile switch",
-  reset: "before a reset",
-  restore: "before restoring a backup",
-  sync: "before the first sync",
+const REASONS: Record<Backup["reason"], MessageKey> = {
+  import: "backupBeforeImport",
+  migration: "backupBeforeMigration",
+  profile: "backupBeforeProfile",
+  reset: "backupBeforeReset",
+  restore: "backupBeforeRestore",
+  sync: "backupBeforeSync",
 };
 
 /** Options section: the kept copies of the settings, each with a restore button. */
 export function backupSection(main: HTMLElement, all = features) {
-  const { section, status, run } = pageSection(
-    main,
-    "Backups",
-    `The last ${MAX_BACKUPS} copies of your settings, made before they were replaced. Restoring one also backs up the current settings. Saved sessions are not part of a backup.`,
-  );
+  const { section, status, run } = pageSection(main, t("backups"), t("backupsIntro", MAX_BACKUPS));
   const list = element("ul");
   section.append(list, status);
   followStorage(async () => {
@@ -41,21 +38,25 @@ export function backupSection(main: HTMLElement, all = features) {
       (await readBackups()).map(async (backup) => {
         // Worked out beforehand: the permission prompt has to come straight from the click.
         const on = switchedOn(all, now, await upgradeValues(all, backup).catch(() => ({})));
-        const label = `${new Date(backup.time).toLocaleString()}, ${REASONS[backup.reason] ?? ""}`;
+        const label = t(
+          "backupLabel",
+          new Date(backup.time).toLocaleString(),
+          REASONS[backup.reason] ? t(REASONS[backup.reason]) : "",
+        );
         const item = element("li", label);
-        const restore = button("Restore", () => {
+        const restore = button(t("restore"), () => {
           const asked = askPermissions(on);
           void run("restore the backup", async () => {
             await asked;
             await replaceSettings(all, backup, { reason: "restore" });
-            return "Backup restored.";
+            return t("backupRestored");
           });
         });
-        restore.setAttribute("aria-label", `Restore the backup from ${label}`);
+        restore.setAttribute("aria-label", t("restoreBackupFrom", label));
         item.append(restore);
         return item;
       }),
     );
-    replaceItems(list, items.length ? items : [element("li", "No backups yet.")]);
+    replaceItems(list, items.length ? items : [element("li", t("backupsNone"))]);
   });
 }

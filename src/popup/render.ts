@@ -1,6 +1,7 @@
 import type { Feature } from "../core/feature";
 import { describeNeeds, type EnableResult, enableFeature } from "../core/permissions";
 import type { FeatureStatus } from "../core/state";
+import { t } from "../shared/i18n";
 import { type Availability, availabilityOf, type PopupAction, type PopupSection } from "./actions";
 import { keyOf, ordered, type PopupLayout } from "./layout";
 
@@ -31,8 +32,8 @@ export function enabledEntries(
     const { id, name } = feature;
     if (!status.active) {
       const reason = safeMode
-        ? "Not running: safe mode is on."
-        : (status.conflict ?? `Not running: needs ${describeNeeds(status.missing)}.`);
+        ? t("notRunningSafeMode")
+        : (status.conflict ?? t("notRunningNeeds", describeNeeds(status.missing)));
       const { permissions, origins } = status.missing;
       const grantable = !safeMode && !status.conflict && permissions.length + origins.length > 0;
       // The background starts the feature once granted, also if the prompt closed the popup.
@@ -92,7 +93,7 @@ export function renderEntries(root: HTMLElement, entries: Entry[], doc: Document
         item.append(heading, body);
         const failed = (error: unknown) => {
           fail(entry.id, "show a section", error);
-          body.textContent = "This section could not be shown.";
+          body.textContent = t("sectionFailed");
         };
         try {
           heading.textContent = section.title;
@@ -119,16 +120,16 @@ function renderGrant(
   note.setAttribute("aria-live", "polite");
   const button = doc.createElement("button");
   button.type = "button";
-  button.textContent = "Allow access";
-  button.setAttribute("aria-label", `Allow access for ${name}`);
+  button.textContent = t("allowAccess");
+  button.setAttribute("aria-label", t("allowAccessFor", name));
   button.addEventListener("click", () => {
     // No await before this call: Firefox only shows the prompt inside the click.
     grant().then(
       (result) => {
-        note.textContent = result.ok ? "Allowed." : result.reason;
+        note.textContent = result.ok ? t("allowed") : result.reason;
       },
       (error) => {
-        note.textContent = "Could not ask for access.";
+        note.textContent = t("askAccessFailed");
         fail(featureId, "ask for access", error);
       },
     );
@@ -160,7 +161,7 @@ function renderAction(
   };
   if ("then" in availability) {
     button.disabled = true;
-    note.textContent = "Checking...";
+    note.textContent = t("checking");
     availability.then(settle);
   } else {
     settle(availability);
@@ -171,12 +172,12 @@ function renderAction(
     if (busy || button.disabled) return;
     busy = true;
     button.setAttribute("aria-disabled", "true");
-    note.textContent = "Running...";
+    note.textContent = t("running");
     try {
       const result = await action.run();
-      note.textContent = typeof result === "string" && result ? result : "Done.";
+      note.textContent = typeof result === "string" && result ? result : t("done");
     } catch (error) {
-      note.textContent = `${action.label} failed.`;
+      note.textContent = t("actionFailed", action.label);
       fail(featureId, "run an action", error);
     } finally {
       busy = false;

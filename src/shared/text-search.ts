@@ -49,7 +49,10 @@ function wordCost(word: string, fields: string[], budget: number): number {
   fields.forEach((field, index) => {
     let tier = substringTier(field, word);
     if (tier === Infinity && budget > 0) {
-      if (field.split(SEPARATOR).some((part) => editDistance(word, part) <= budget)) tier = 2;
+      // The length check is what keeps a page's huge title from freezing the search.
+      const near = (part: string) =>
+        Math.abs(part.length - word.length) <= budget && editDistance(word, part) <= budget;
+      if (field.split(SEPARATOR).some(near)) tier = 2;
     }
     best = Math.min(best, index * 3 + tier);
   });
