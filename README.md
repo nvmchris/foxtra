@@ -4,8 +4,12 @@ A modular browser extension that improves everyday Firefox use: tabs, sessions,
 privacy, reading, media, downloads and more. Every feature can be switched on or
 off, and nothing leaves your browser.
 
-> **Status:** early. Only the skeleton exists. See [PLAN.md](PLAN.md) and the
+> **Status:** early. Many features work, but there is no release yet. See [PLAN.md](PLAN.md) and the
 > [issues](https://github.com/nvmchris/foxtra/issues).
+
+## User guide
+
+[What every feature does](docs/user-guide.md), with screenshots.
 
 ## Install and run
 
@@ -26,6 +30,7 @@ npm test
 npm run build && npm run size   # size of every built script
 npm run build && npm run lint:ext
 npm run test:e2e   # builds, then drives the extension in a headless Firefox
+npm run screenshots   # makes the pictures of the user guide again
 ```
 
 `FIREFOX_BIN=/path/to/firefox` picks another Firefox for `test:e2e`. CI runs it on the
