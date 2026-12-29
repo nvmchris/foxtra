@@ -119,3 +119,11 @@ input[type="search"] {
   border-radius: 4px;
   padding: 4px 8px;
 }
+
+/* Forced colors replace --muted, which is all that marks an aria-disabled button. */
+@media (forced-colors: active) {
+  button[aria-disabled="true"] {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}

@@ -232,3 +232,39 @@ body {
   background: Canvas;
   pointer-events: none;
 }
+
+/* Forced colors drop box shadows and author backgrounds, so those states are drawn another way. */
+@media (forced-colors: active) {
+  /* A mark, not an outline, so the selection still shows on the focused row. */
+  .tab[aria-selected="true"]::before {
+    content: "✓ " / "";
+  }
+
+  .tab[data-drop="before"],
+  .tab[data-drop="after"] {
+    position: relative;
+  }
+
+  .tab[data-drop="before"]::after,
+  .tab[data-drop="after"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    background: CanvasText;
+  }
+
+  .tab[data-drop="before"]::after {
+    top: 0;
+  }
+
+  .tab[data-drop="after"]::after {
+    bottom: 0;
+  }
+
+  /* The group color is the information, so it is kept. The border shows a color close to Canvas. */
+  .tab[data-group]::before {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}
