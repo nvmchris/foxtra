@@ -235,6 +235,18 @@ scenario("tabs opened and closed at once leave the stored state right", async ()
   const kept = await typeInto("/form?kept");
   const closed = await typeInto("/form?closed");
   const url = `${base}/plain`;
+  // Whether a notification is really shown depends on the desktop (a CI runner has none),
+  // so this records what the background asks Firefox to show.
+  await firefox.evaluate(control, async () => {
+    const background = await browser.runtime.getBackgroundPage();
+    const { notifications } = background.browser;
+    const create = notifications.create;
+    background.e2eNotices = [];
+    notifications.create = (id, options) => {
+      background.e2eNotices.push(id);
+      return create(id, options);
+    };
+  });
   const burst = await firefox.evaluate(
     control,
     async (address) => {
@@ -247,11 +259,10 @@ scenario("tabs opened and closed at once leave the stored state right", async ()
   );
   // Some of the same address, so the duplicate warning has something to say.
   await waitFor("a duplicate notice", () =>
-    firefox.evaluate(control, async () =>
-      Object.keys(await browser.notifications.getAll()).some((id) =>
-        id.startsWith("tab-duplicate-warning:"),
-      ),
-    ),
+    firefox.evaluate(control, async () => {
+      const background = await browser.runtime.getBackgroundPage();
+      return background.e2eNotices.some((id) => id.startsWith("tab-duplicate-warning:"));
+    }),
   );
   // Close them together with a second burst that has not even loaded yet.
   const gone = await firefox.evaluate(
