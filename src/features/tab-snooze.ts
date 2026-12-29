@@ -5,6 +5,7 @@ import { type MessageHandlers, send } from "../core/messaging";
 import { actionButton } from "../popup/button";
 import { openTab, type SavedTab, savedTab } from "../shared/close-tabs";
 import { t } from "../shared/i18n";
+import { formatDateTime } from "../shared/locale";
 import { protectionState } from "../shared/tab-protection";
 
 const ID = "tab-snooze";
@@ -134,7 +135,7 @@ async function render(el: HTMLElement) {
       "snoozedItem",
       item.title || item.url,
       item.url,
-      new Date(item.wakeAt).toLocaleString(),
+      formatDateTime(item.wakeAt),
     );
     el.append(
       text,

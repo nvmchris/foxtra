@@ -63,7 +63,7 @@ describe("permission status", () => {
 
   test("a removal warns which running features would stop", () => {
     expect(stopWarning(["Tab groups", "Sessions"])).toBe(
-      "Removing this stops Tab groups, Sessions.",
+      "Removing this stops Tab groups and Sessions.",
     );
     expect(stopWarning([])).toBe("");
   });

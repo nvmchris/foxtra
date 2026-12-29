@@ -1,5 +1,6 @@
 import { reportError } from "../core/errors";
 import { type MessageKey, t } from "../shared/i18n";
+import { formatList } from "../shared/locale";
 import {
   type CommandShortcut,
   findConflicts,
@@ -96,7 +97,7 @@ export async function applyShortcut(
     const labels = commands
       .filter((c) => clashes.includes(c.name))
       .map((c) => c.description || c.name);
-    return { ok: false, message: t("shortcutUsed", labels.join(", ")) };
+    return { ok: false, message: t("shortcutUsed", formatList(labels)) };
   }
   try {
     await api.update({ name, shortcut });

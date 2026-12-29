@@ -4,7 +4,7 @@ import { getSetting, setting } from "../core/settings";
 import { actionButton } from "../popup/button";
 import { closableTabs, closedTabs, closeTabs, reopenTabs } from "../shared/close-tabs";
 import { domainOf } from "../shared/group-plan";
-import { t } from "../shared/i18n";
+import { plural, t } from "../shared/i18n";
 
 const ID = "tab-close-rules";
 const CLOSED = `${ID}.closed`;
@@ -27,11 +27,21 @@ export function matchRules(tabs: browser.tabs.Tab[], maxAgeDays: number, now: nu
   const domain = domainOf(active?.url);
   const before = now - maxAgeDays * 86_400_000;
   const rules: [(count: number) => string, (tab: browser.tabs.Tab) => boolean][] = [
-    [(count) => t("closeRuleLeft", count), (tab) => !!active && tab.index < active.index],
-    [(count) => t("closeRuleRight", count), (tab) => !!active && tab.index > active.index],
-    [(count) => t("closeRuleDomain", count), (tab) => !!domain && domainOf(tab.url) === domain],
     [
-      (count) => t("closeRuleUnused", count, maxAgeDays),
+      (count) => plural("closeRuleLeft", count, count),
+      (tab) => !!active && tab.index < active.index,
+    ],
+    [
+      (count) => plural("closeRuleRight", count, count),
+      (tab) => !!active && tab.index > active.index,
+    ],
+    [
+      (count) => plural("closeRuleDomain", count, count),
+      (tab) => !!domain && domainOf(tab.url) === domain,
+    ],
+    [
+      (count) =>
+        plural("closeRuleUnused", count, count, plural("unusedDays", maxAgeDays, maxAgeDays)),
       (tab) => tab.lastAccessed !== undefined && tab.lastAccessed < before,
     ],
   ];

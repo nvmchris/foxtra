@@ -2,6 +2,7 @@ import { reportError } from "../core/errors";
 import type { Feature } from "../core/feature";
 import type { PopupAction } from "../popup/actions";
 import { type MessageKey, t } from "../shared/i18n";
+import { formatList } from "../shared/locale";
 import {
   type ProtectionReason,
   protectionState,
@@ -54,7 +55,7 @@ function summary(unloaded: number, keptReasons: ProtectionReason[][]): string {
     const label = t(LABEL[reasons[0]]);
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
-  const detail = [...counts].map(([label, n]) => t("reasonCount", n, label)).join(", ");
+  const detail = formatList([...counts].map(([label, n]) => t("reasonCount", n, label)));
   return detail
     ? t("unloadedKept", unloaded, keptReasons.length, detail)
     : t("unloadedCount", unloaded);

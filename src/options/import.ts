@@ -2,6 +2,7 @@ import type { Feature } from "../core/feature";
 import { type Data, migrations, same, upgrade } from "../core/migrations";
 import { settingKeys } from "../core/snapshot";
 import { t } from "../shared/i18n";
+import { formatList } from "../shared/locale";
 
 /** The message is meant for the user. */
 export class ImportError extends Error {}
@@ -84,7 +85,7 @@ export function summarize(features: Feature[], now: Data, { values, ignored }: P
       return [t(value ? "importSwitchesOn" : "importSwitchesOff", names.get(key) ?? "")];
     });
   if (ignored.length) {
-    lines.push(t("importIgnored", ignored.join(", ")));
+    lines.push(t("importIgnored", formatList(ignored)));
   }
   return lines;
 }

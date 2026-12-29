@@ -41,6 +41,6 @@ test("converts an older file, leaves unknown keys out and says what changes", as
   });
   expect(summarize(all, { "a.size": 4 }, parsed)).toEqual([
     "Switches on A",
-    "Ignores entries this version does not know: core.backups, enabled:gone",
+    "Ignores entries this version does not know: core.backups and enabled:gone",
   ]);
 });

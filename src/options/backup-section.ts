@@ -8,6 +8,7 @@ import {
   upgradeValues,
 } from "../core/snapshot";
 import { type MessageKey, t } from "../shared/i18n";
+import { formatDateTime } from "../shared/locale";
 import {
   askPermissions,
   button,
@@ -40,7 +41,7 @@ export function backupSection(main: HTMLElement, all = features) {
         const on = switchedOn(all, now, await upgradeValues(all, backup).catch(() => ({})));
         const label = t(
           "backupLabel",
-          new Date(backup.time).toLocaleString(),
+          formatDateTime(backup.time),
           REASONS[backup.reason] ? t(REASONS[backup.reason]) : "",
         );
         const item = element("li", label);

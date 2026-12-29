@@ -1,3 +1,5 @@
+import { formatNumber, pluralForm } from "./locale";
+
 /**
  * Every visible text comes from `static/_locales`. The English file defines the keys.
  * Call `t` while rendering, never at import time: the registry must touch no browser API.
@@ -9,14 +11,19 @@ export type PluralKey = {
   [K in MessageKey]: K extends `${infer Base}_one` ? Base : never;
 }[MessageKey];
 
-/** `values` fill the message's placeholders, in the order of their `$1`, `$2`, ... */
+/**
+ * `values` fill the message's placeholders, in the order of their `$1`, `$2`, ...
+ * Numbers are formatted for the user's locale.
+ */
 export const t = (key: MessageKey, ...values: (string | number)[]) =>
-  browser.i18n.getMessage(key, values.map(String));
+  browser.i18n.getMessage(
+    key,
+    values.map((value) => (typeof value === "number" ? formatNumber(value) : value)),
+  );
 
 /** `count` only picks the form; pass it in `values` too if the text shows it. */
 export const plural = (key: PluralKey, count: number, ...values: (string | number)[]) =>
-  // shortcut: English forms only, use Intl.PluralRules when other languages come (#306).
-  t(`${key}_${count === 1 ? "one" : "other"}`, ...values);
+  t(`${key}_${pluralForm(count)}`, ...values);
 
 /** Fills a static page: `data-i18n` sets the text, `data-i18n-aria-label` the label. */
 export function localizePage(doc: Document = document) {

@@ -2,6 +2,7 @@ import { reportError } from "../core/errors";
 import type { Feature } from "../core/feature";
 import type { PopupSection } from "../popup/actions";
 import { t } from "../shared/i18n";
+import { formatDateTime } from "../shared/locale";
 
 export interface ClosedTab {
   sessionId: string;
@@ -59,7 +60,7 @@ function item(doc: Document, closed: ClosedTab, note: HTMLElement) {
   title.textContent = closed.title;
   const time = doc.createElement("time");
   time.dateTime = new Date(closed.time).toISOString();
-  time.textContent = new Date(closed.time).toLocaleString();
+  time.textContent = formatDateTime(closed.time);
   const button = doc.createElement("button");
   button.type = "button";
   button.textContent = t("reopen");

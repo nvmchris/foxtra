@@ -1,7 +1,7 @@
 import type { Feature } from "../core/feature";
 import { send } from "../core/messaging";
 import type { Availability, PopupAction } from "../popup/actions";
-import { t } from "../shared/i18n";
+import { plural, t } from "../shared/i18n";
 import { groupOf, type KeptGroup, restoreGroups } from "../shared/regroup";
 
 // Undo records, one per moved tab, newest batch last. storage.session: tab ids mean nothing after a browser restart.
@@ -168,7 +168,7 @@ async function popupWindow(): Promise<Availability & { windowId?: number }> {
 }
 
 const report = ({ moved, failed }: MergeReport) =>
-  failed ? t("mergedPartly", moved, failed) : t("mergedAll", moved);
+  failed ? plural("mergedPartly", moved, moved, failed) : plural("mergedAll", moved, moved);
 
 const mergeAction: PopupAction = {
   id: "merge",

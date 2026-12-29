@@ -1,13 +1,14 @@
 import type { Feature } from "../core/feature";
 import { type Needs, needsOf } from "../core/permissions";
 import { t } from "../shared/i18n";
+import { formatList } from "../shared/locale";
 import { explainHost, explainPermission } from "./permission-text";
 
 export const statusFor = (granted: boolean) => t(granted ? "granted" : "notGranted");
 
 /** Warning text for a removal: names the features that would stop, or nothing. */
 export const stopWarning = (names: string[]) =>
-  names.length ? t("removingStops", names.join(", ")) : "";
+  names.length ? t("removingStops", formatList(names)) : "";
 
 interface Item {
   key: string;
