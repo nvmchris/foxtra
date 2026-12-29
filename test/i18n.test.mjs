@@ -133,6 +133,7 @@ test("the checks catch what they look for", () => {
   expect(unused(["a", "b", "c_one"], 't("a"); plural("c", 1)')).toEqual(["b"]);
   expect(placeholderProblems("k", { message: "$A$ $$" })).toEqual(["a not defined"]);
   expect(visibleIn('el.textContent = "Saved."; const x = { label: "Open" };')).toHaveLength(2);
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: source text to scan.
   expect(visibleIn("el.textContent = `${a}: ${b}`; el.title = t(key);")).toEqual([]);
   expect(textIn('<p title="Hi">Hello</p><p data-i18n="x"></p>')).toEqual(["Hello", "Hi"]);
 });
