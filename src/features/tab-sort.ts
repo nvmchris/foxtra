@@ -208,11 +208,13 @@ export const tabSort: Feature = {
     ],
   },
   messages: {
-    "tab-sort/sort": ({ windowId, by }) => {
+    "tab-sort/sort": ({ windowId, by }, sender) => {
+      if (sender.tab) throw new Error("Only extension pages can sort tabs");
       if (!Number.isInteger(windowId) || !KEYS.includes(by)) throw new Error("Bad sort request.");
       return serial(() => sortWindow(windowId, by));
     },
-    "tab-sort/undo": ({ windowId }) => {
+    "tab-sort/undo": ({ windowId }, sender) => {
+      if (sender.tab) throw new Error("Only extension pages can sort tabs");
       if (!Number.isInteger(windowId)) throw new Error("Bad undo request.");
       return serial(() => undoSort(windowId));
     },
