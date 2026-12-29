@@ -2708,5 +2708,297 @@
   },
   "pauseAll": {
     "message": "Pause all features"
+  },
+  "keptLocked": {
+    "message": "locked"
+  },
+  "keptUnsaved": {
+    "message": "with unsaved form input"
+  },
+  "keptPinned": {
+    "message": "pinned"
+  },
+  "keptAudible": {
+    "message": "playing sound"
+  },
+  "tabsClosed_one": {
+    "message": "Closed $COUNT$ tab.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabsClosed_other": {
+    "message": "Closed $COUNT$ tabs.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabsKept_one": {
+    "message": "Kept $COUNT$ tab: $REASONS$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "reasons": {
+        "content": "$2"
+      }
+    }
+  },
+  "tabsKept_other": {
+    "message": "Kept $COUNT$ tabs: $REASONS$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "reasons": {
+        "content": "$2"
+      }
+    }
+  },
+  "menuClose_one": {
+    "message": "Close tab",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuClose_other": {
+    "message": "Close $COUNT$ tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuPin_one": {
+    "message": "Pin tab",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuPin_other": {
+    "message": "Pin $COUNT$ tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuUnpin_one": {
+    "message": "Unpin tab",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuUnpin_other": {
+    "message": "Unpin $COUNT$ tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuDuplicate_one": {
+    "message": "Duplicate tab",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuDuplicate_other": {
+    "message": "Duplicate $COUNT$ tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuNewWindow_one": {
+    "message": "Move to new window",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuNewWindow_other": {
+    "message": "Move $COUNT$ tabs to new window",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuReload_one": {
+    "message": "Reload tab",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuReload_other": {
+    "message": "Reload $COUNT$ tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuMute_one": {
+    "message": "Mute tab",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuMute_other": {
+    "message": "Mute $COUNT$ tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuUnmute_one": {
+    "message": "Unmute tab",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuUnmute_other": {
+    "message": "Unmute $COUNT$ tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabActionsMenu": {
+    "message": "Tab actions"
+  },
+  "untitledRow": {
+    "message": "Untitled"
+  },
+  "tabGroupLabel": {
+    "message": "Tab group $NAME$, $COLOR$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "color": {
+        "content": "$2"
+      }
+    }
+  },
+  "selectedCount": {
+    "message": "$COUNT$ selected",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "pin": {
+    "message": "Pin"
+  },
+  "unpin": {
+    "message": "Unpin"
+  },
+  "shownTabs_one": {
+    "message": "$COUNT$ matching tab",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "shownTabs_other": {
+    "message": "$COUNT$ matching tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "shownTabsHidden_one": {
+    "message": "$COUNT$ matching tab, active tab hidden",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "shownTabsHidden_other": {
+    "message": "$COUNT$ matching tabs, active tab hidden",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sidebarOff": {
+    "message": "Tab sidebar is off. Turn it on to see your tabs here."
+  },
+  "sidebarTurnOn": {
+    "message": "Turn on tab sidebar"
+  },
+  "sidebarNeedsAccess": {
+    "message": "Tab sidebar needs access to your tabs."
+  },
+  "sidebarGrant": {
+    "message": "Grant tab access"
+  },
+  "sidebarSafeMode": {
+    "message": "Foxtra is in safe mode, so no feature runs."
+  },
+  "sidebarCloseFailed": {
+    "message": "Could not close. No tabs were closed."
+  },
+  "movedTabName": {
+    "message": "tab"
+  },
+  "movedTabCount": {
+    "message": "$COUNT$ tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "movedToTop": {
+    "message": "Moved $WHAT$ to the top level.",
+    "placeholders": {
+      "what": {
+        "content": "$1"
+      }
+    }
+  },
+  "movedUnder": {
+    "message": "Moved $WHAT$ under $PARENT$.",
+    "placeholders": {
+      "what": {
+        "content": "$1"
+      },
+      "parent": {
+        "content": "$2"
+      }
+    }
+  },
+  "clearFilterToMove": {
+    "message": "Clear the filter to move tabs."
   }
 }

@@ -1,4 +1,5 @@
 // Closing tabs from the sidebar goes through the shared guard. Tests live in test/sidebar-close.test.ts.
+import { type MessageKey, plural, t } from "../shared/i18n";
 import {
   type ProtectionReason,
   protectionState,
@@ -8,11 +9,11 @@ import {
 // The guard also reports "active" and "restricted". They do not apply here: the user picked these tabs.
 const KEPT: ProtectionReason[] = ["locked", "unsaved-form"];
 const ASKED: ProtectionReason[] = ["pinned", "audible"];
-const WORDS: Partial<Record<ProtectionReason, string>> = {
-  locked: "locked",
-  "unsaved-form": "with unsaved form input",
-  pinned: "pinned",
-  audible: "playing sound",
+const WORDS: Partial<Record<ProtectionReason, MessageKey>> = {
+  locked: "keptLocked",
+  "unsaved-form": "keptUnsaved",
+  pinned: "keptPinned",
+  audible: "keptAudible",
 };
 
 export interface CloseResult {
@@ -21,8 +22,6 @@ export interface CloseResult {
   /** Pinned or playing tabs that close only if the user agrees. */
   waiting: number[];
 }
-
-const tabsText = (n: number) => `${n} ${n === 1 ? "tab" : "tabs"}`;
 
 /**
  * Closes these tabs, except locked ones and ones with unsaved form input. Pinned and playing tabs
@@ -46,13 +45,13 @@ export async function closeTabs(ids: readonly number[], agreed = false): Promise
     }
     if (hard.length) kept++;
     else waiting.push(tab.id as number);
-    for (const reason of hard.length ? hard : soft) why.add(WORDS[reason] as string);
+    for (const reason of hard.length ? hard : soft) why.add(t(WORDS[reason] as MessageKey));
   }
   if (close.length) await browser.tabs.remove(close);
   const skipped = kept + waiting.length;
   const message = [
-    close.length ? `Closed ${tabsText(close.length)}.` : "",
-    skipped ? `Kept ${tabsText(skipped)}: ${[...why].join(", ")}.` : "",
+    close.length ? plural("tabsClosed", close.length, close.length) : "",
+    skipped ? plural("tabsKept", skipped, skipped, [...why].join(", ")) : "",
   ]
     .filter(Boolean)
     .join(" ");

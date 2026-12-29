@@ -9,6 +9,7 @@ import { sidebarContextMenu } from "../features/sidebar-context-menu";
 import { sidebarPreviews } from "../features/sidebar-previews";
 import { sidebarTabGroups } from "../features/sidebar-tab-groups";
 import { tabSidebar } from "../features/tab-sidebar";
+import { localizePage, plural, t } from "../shared/i18n";
 import { groupTabs } from "../shared/tab-groups";
 import { parentsFromOpeners } from "../shared/tab-tree";
 import { closeTabs } from "./close";
@@ -55,6 +56,7 @@ const clearSelection = $<HTMLButtonElement>("clear-selection");
 const notice = $<HTMLParagraphElement>("notice");
 const closeAnyway = $<HTMLButtonElement>("close-anyway");
 
+localizePage();
 const windowId = (await browser.windows.getCurrent()).id ?? -1;
 const model = new TabListModel();
 const selection = new Selection();
@@ -146,7 +148,7 @@ const queue = (job: () => unknown) => {
 const paint = (row: ViewRow, item: HTMLDivElement) => {
   const button = item.firstElementChild as HTMLElement;
   const toggle = button.nextElementSibling as HTMLElement;
-  const label = row.title || row.url || "Untitled";
+  const label = row.title || row.url || t("untitledRow");
   if (button.textContent !== label) button.textContent = label;
   // The row cuts a long title off, so the tooltip has all of it.
   if (button.title !== label) button.title = label;
@@ -160,7 +162,7 @@ const paint = (row: ViewRow, item: HTMLDivElement) => {
     button.dataset.group = "";
     button.draggable = false;
     button.style.setProperty("--group", row.color);
-    button.setAttribute("aria-label", `Tab group ${label}, ${row.color}`);
+    button.setAttribute("aria-label", t("tabGroupLabel", label, row.color));
     button.removeAttribute("aria-selected");
   }
   const sign = row.expandable ? (row.expanded ? "▾" : "▸") : "";
@@ -179,8 +181,8 @@ function bar() {
   bulk.hidden = hide;
   if (hide) return;
   const ids = selection.list();
-  selectedCount.textContent = `${ids.length} selected`;
-  pinSelected.textContent = ids.every((id) => model.get(id)?.pinned) ? "Unpin" : "Pin";
+  selectedCount.textContent = t("selectedCount", ids.length);
+  pinSelected.textContent = ids.every((id) => model.get(id)?.pinned) ? t("unpin") : t("pin");
 }
 
 /** The visible tabs from top to bottom: what selections, ranges and actions walk over. */
@@ -313,9 +315,8 @@ function show(ids: Set<number>) {
 
 function announce(view = model.view()) {
   const shown = view.filter((row) => !row.hidden && row.id >= 0).length;
-  const text = `${shown} matching ${shown === 1 ? "tab" : "tabs"}`;
   const activeHidden = view.some((row) => row.active && row.hidden);
-  sayCount(activeHidden ? `${text}, active tab hidden` : text);
+  sayCount(plural(activeHidden ? "shownTabsHidden" : "shownTabs", shown, shown));
 }
 
 function readFilter(): TabFilter {
@@ -547,13 +548,13 @@ async function refresh() {
   if (!status) return;
   if (status.active) return start();
   if (!status.enabled) {
-    say("Tab sidebar is off. Turn it on to see your tabs here.", "Turn on tab sidebar", turnOn);
+    say(t("sidebarOff"), t("sidebarTurnOn"), turnOn);
   } else if (status.missing.permissions.length) {
-    say("Tab sidebar needs access to your tabs.", "Grant tab access", turnOn);
+    say(t("sidebarNeedsAccess"), t("sidebarGrant"), turnOn);
   } else if (status.conflict) {
     say(status.conflict);
   } else {
-    say("Foxtra is in safe mode, so no feature runs.");
+    say(t("sidebarSafeMode"));
   }
 }
 
@@ -577,7 +578,7 @@ function close(ids: number[], agreed = false) {
   closeTabs(ids, agreed).then(
     (result) => tell(result.message, result.waiting),
     (error) => {
-      tell("Could not close. No tabs were closed.", []);
+      tell(t("sidebarCloseFailed"), []);
       reportError("tab-sidebar", "close tabs", error);
     },
   );
@@ -624,10 +625,14 @@ function moveTabs(ids: number[], targetId: number, where: Where): boolean {
   if (where === "inside" && model.view().find((row) => row.id === targetId)?.expanded === false)
     for (const row of model.toggle(targetId)) changed.add(row);
   show(changed);
-  const name = (id: number) => model.get(id)?.title || "tab";
-  const what = plan.roots.length === 1 ? name(plan.roots[0]) : `${plan.roots.length} tabs`;
-  const under = plan.parentId === undefined ? "to the top level" : `under ${name(plan.parentId)}`;
-  tell(`Moved ${what} ${under}.`, []);
+  const name = (id: number) => model.get(id)?.title || t("movedTabName");
+  const what =
+    plan.roots.length === 1 ? name(plan.roots[0]) : t("movedTabCount", plan.roots.length);
+  const moved =
+    plan.parentId === undefined
+      ? t("movedToTop", what)
+      : t("movedUnder", what, name(plan.parentId));
+  tell(moved, []);
   (async () => {
     for (const { id, index } of plan.moves) await browser.tabs.move(id, { index });
     if (!groups.size) return;
@@ -655,7 +660,7 @@ const movingWith = (id: number) => (selection.has(id) ? selection.ordered(visibl
 // A filtered list hides the siblings a move would be relative to.
 const cannotMove = () => {
   if (!isFiltering(filter)) return false;
-  tell("Clear the filter to move tabs.", []);
+  tell(t("clearFilterToMove"), []);
   return true;
 };
 
