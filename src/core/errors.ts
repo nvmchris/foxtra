@@ -1,3 +1,5 @@
+import { batchedStorage } from "../shared/batched-storage";
+
 const KEY = "core.errors";
 const LIMIT = 50;
 
@@ -10,7 +12,9 @@ export interface ErrorEntry {
   action: string;
 }
 
-let queue = Promise.resolve();
+const parse = (stored: unknown): ErrorEntry[] => (Array.isArray(stored) ? stored : []);
+// Many failures at once, e.g. one per tab, share a write.
+const log = batchedStorage("local", KEY, parse, (entries) => entries.slice(-LIMIT));
 
 /**
  * Logs to the console and keeps a short entry in storage.local. `action` must be a
@@ -25,24 +29,17 @@ export function reportError(feature: string, action: string, error: unknown): Pr
     name: /^[A-Za-z]{1,40}$/.test(name) ? name : "Error",
     action: action.replace(/\w+:\/\/\S+/g, "<url>").slice(0, 80),
   };
-  queue = queue
-    .then(async () => {
-      const entries = await readErrors();
-      await browser.storage.local.set({ [KEY]: [...entries, entry].slice(-LIMIT) });
+  return log
+    .update((entries) => {
+      entries.push(entry);
     })
     .catch((failure) => console.error("Could not save the error log", failure));
-  return queue;
 }
 
 /** Oldest first. */
 export async function readErrors(): Promise<ErrorEntry[]> {
-  const { [KEY]: entries } = await browser.storage.local.get(KEY);
-  return Array.isArray(entries) ? entries : [];
+  return parse((await browser.storage.local.get(KEY))[KEY]);
 }
 
 /** Queued behind pending writes, which would otherwise bring the entries back. */
-export function clearErrors() {
-  const done = queue.then(() => browser.storage.local.remove(KEY));
-  queue = done.catch(() => {});
-  return done;
-}
+export const clearErrors = () => log.remove();

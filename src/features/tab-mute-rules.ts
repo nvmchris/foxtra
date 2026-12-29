@@ -2,6 +2,7 @@ import { reportError } from "../core/errors";
 import { type Feature, on } from "../core/feature";
 import { getSetting, onSetting, setting } from "../core/settings";
 import { normalizeDomain } from "../core/site-rules";
+import { batchedStorage } from "../shared/batched-storage";
 
 const ID = "tab-mute-rules";
 const mutedSites = setting<string[]>(
@@ -25,17 +26,13 @@ interface State {
 const read = async (): Promise<State | undefined> =>
   (await browser.storage.session.get(STATE))[STATE] as State | undefined;
 
-// One change at a time: events overlap.
-let queue: Promise<unknown> = Promise.resolve();
-function change(task: (state: State) => unknown) {
-  const run = queue.then(async () => {
-    const state = (await read()) ?? { muted: [], unmutedOn: {} };
-    await task(state);
-    await browser.storage.session.set({ [STATE]: state });
-  });
-  queue = run.catch(() => {});
-  return run;
-}
+// One change at a time, since events overlap; a burst of them shares a write.
+const store = batchedStorage<State>(
+  "session",
+  STATE,
+  (stored) => (stored as State | undefined) ?? { muted: [], unmutedOn: {} },
+);
+const change = (task: (state: State) => unknown) => store.update(task);
 
 /** Mutes a tab of a listed site, and unmutes one of ours that left such a site. */
 const apply = (tabId: number) =>
@@ -106,7 +103,7 @@ export const tabMuteRules: Feature = {
     applyAll().catch((error) => reportError(ID, "mute tabs", error));
   },
   stop: async () => {
-    await queue;
+    await store.settled();
     for (const tabId of (await read())?.muted ?? []) {
       const tab = await browser.tabs.get(tabId).catch(() => undefined);
       // Only what is still muted by us: the user's own muting stays.
@@ -114,6 +111,6 @@ export const tabMuteRules: Feature = {
         await browser.tabs.update(tabId, { muted: false }).catch(() => {});
       }
     }
-    await browser.storage.session.remove(STATE);
+    await store.remove();
   },
 };

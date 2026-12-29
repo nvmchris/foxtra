@@ -87,6 +87,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tab groups show in the sidebar with their native name, color and collapse state (off by default; asks for the tab groups permission)
 - Tab previews in the sidebar on hover or keyboard focus, kept in memory only (off by default; asks for access to all sites)
 
+### Changed
+
+- Bursts of events, such as closing many tabs at once, write to storage far less often
+
 ### Fixed
 
 - Merging tab groups leaves a tab where it is if Firefox did not move it to the window of the group

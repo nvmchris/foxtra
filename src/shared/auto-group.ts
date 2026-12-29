@@ -1,5 +1,6 @@
 import { reportError } from "../core/errors";
 import { on } from "../core/feature";
+import { batchedStorage } from "./batched-storage";
 import { planDomainGroups } from "./group-plan";
 import { groupTabs } from "./tab-groups";
 
@@ -10,7 +11,8 @@ export type KeyOf = (url: string | undefined) => string | undefined;
 export const ownedGroupsKey = (id: string) => `${id}.groups`;
 type Keys = Record<number, string>;
 
-const read = async (key: string) => ((await browser.storage.session.get(key))[key] ?? {}) as Keys;
+const parse = (stored: unknown) => (stored ?? {}) as Keys;
+const read = async (key: string) => parse((await browser.storage.session.get(key))[key]);
 
 /**
  * Keeps ungrouped tabs with the same key in one group per window. Only groups made here are
@@ -23,25 +25,21 @@ export function autoGroup(id: string, config: () => Promise<{ min: number; keyOf
   const GROUPS = ownedGroupsKey(id);
   const LEFT = `${id}.left`;
 
-  // One write at a time, so that none gets lost.
-  let writes: Promise<void> = Promise.resolve();
+  const groupsStore = batchedStorage("session", GROUPS, parse);
+  const leftStore = batchedStorage("session", LEFT, parse);
 
   function remember(
-    key: string,
+    store: typeof groupsStore,
     entry: number,
     next: (old?: string) => string | undefined | Promise<string | undefined>,
   ) {
-    writes = writes
-      .then(async () => {
-        const map = await read(key);
+    return store
+      .update(async (map) => {
         const value = await next(map[entry]);
-        if (value === map[entry]) return;
         if (value === undefined) delete map[entry];
         else map[entry] = value;
-        await browser.storage.session.set({ [key]: map });
       })
       .catch((error) => reportError(id, "store group state", error));
-    return writes;
   }
 
   // One sweep at a time: two events must not both create a group for the same key.
@@ -69,7 +67,7 @@ export function autoGroup(id: string, config: () => Promise<{ min: number; keyOf
     const { min, keyOf } = await config();
     const tabs = await browser.tabs.query(windowId === undefined ? {} : { windowId });
     // After the query: the events that arrived before its answer are then stored.
-    await writes;
+    await Promise.all([groupsStore.settled(), leftStore.settled()]);
     const left = await read(LEFT);
     const owned = new Map(Object.entries(await read(GROUPS)).map(([g, k]) => [Number(g), k]));
     // Only tabs the user took out are held back; one without a key still shows what a group is.
@@ -85,7 +83,7 @@ export function autoGroup(id: string, config: () => Promise<{ min: number; keyOf
           plan.tabIds,
           groupId === undefined ? { windowId } : { groupId },
         );
-        if (groupId === undefined) await remember(GROUPS, made, () => plan.domain);
+        if (groupId === undefined) await remember(groupsStore, made, () => plan.domain);
       } catch (error) {
         await reportError(id, "group tabs", error);
       }
@@ -109,12 +107,12 @@ export function autoGroup(id: string, config: () => Promise<{ min: number; keyOf
           if (change.groupId !== undefined) {
             // These features never ungroup, so leaving a group was the user's doing.
             const out = change.groupId < 0 && !tab.pinned;
-            return remember(LEFT, tabId, async () =>
+            return remember(leftStore, tabId, async () =>
               out ? (await config()).keyOf(tab.url) : undefined,
             );
           }
           if (change.url !== undefined) {
-            remember(LEFT, tabId, async (old) =>
+            remember(leftStore, tabId, async (old) =>
               old !== undefined && old === (await config()).keyOf(tab.url) ? old : undefined,
             );
           }
@@ -133,8 +131,7 @@ export function autoGroup(id: string, config: () => Promise<{ min: number; keyOf
       generation++;
       waiting.clear();
       await queue;
-      await writes;
-      await browser.storage.session.remove([GROUPS, LEFT]);
+      await Promise.all([groupsStore.remove(), leftStore.remove()]);
     },
   };
 }

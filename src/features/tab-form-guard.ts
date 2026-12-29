@@ -1,6 +1,7 @@
 import { registerScripts } from "../core/content-scripts";
 import { type Feature, on } from "../core/feature";
 import type { MessageHandlers } from "../core/messaging";
+import { batchedStorage } from "../shared/batched-storage";
 
 const ID = "tab-form-guard";
 const KEY = "tab-form-guard:dirty";
@@ -11,26 +12,16 @@ declare module "../core/messaging" {
   }
 }
 
-// storage.session survives suspension of the event page. Writes go one after another.
-let queue: Promise<unknown> = Promise.resolve();
-const serial = (task: () => Promise<void>) => {
-  const result = queue.then(task);
-  queue = result.catch(() => {}); // The caller gets the error; the next write still runs.
-  return result;
-};
+const parse = (stored: unknown) => new Set(Array.isArray(stored) ? (stored as number[]) : []);
+// storage.session survives suspension of the event page.
+const store = batchedStorage("session", KEY, parse, (ids) => [...ids]);
 
 /** Tabs that have unsaved form input now. Empty while the feature is off. */
 export async function formDirtyTabIds(): Promise<Set<number>> {
-  const stored = (await browser.storage.session.get(KEY))[KEY];
-  return new Set(Array.isArray(stored) ? (stored as number[]) : []);
+  return parse((await browser.storage.session.get(KEY))[KEY]);
 }
 
-const update = (change: (ids: Set<number>) => void) =>
-  serial(async () => {
-    const ids = await formDirtyTabIds();
-    change(ids);
-    await browser.storage.session.set({ [KEY]: [...ids] });
-  });
+const update = (change: (ids: Set<number>) => void) => store.update(change);
 
 // Registered scripts only reach pages loaded later. Once per browser session: the key exists afterwards.
 async function coverOpenTabs() {
@@ -52,7 +43,10 @@ const messages: MessageHandlers = {
   "tab-form-guard/dirty": (data, sender) => {
     const tabId = sender.tab?.id;
     if (tabId === undefined || typeof data?.dirty !== "boolean") return;
-    return update((ids) => (data.dirty ? ids.add(tabId) : ids.delete(tabId)));
+    return update((ids) => {
+      if (data.dirty) ids.add(tabId);
+      else ids.delete(tabId);
+    });
   },
 };
 
@@ -71,12 +65,17 @@ export const tabFormGuard: Feature = {
       () => browser.tabs.onUpdated,
       (tabId: number, changeInfo: { status?: string; url?: string }) => {
         if (changeInfo.status === "loading" && changeInfo.url)
-          return update((ids) => ids.delete(tabId));
+          return update((ids) => {
+            ids.delete(tabId);
+          });
       },
     ),
     on(
       () => browser.tabs.onRemoved,
-      (tabId: number) => update((ids) => ids.delete(tabId)),
+      (tabId: number) =>
+        update((ids) => {
+          ids.delete(tabId);
+        }),
     ),
   ],
   messages,
@@ -92,5 +91,5 @@ export const tabFormGuard: Feature = {
     ]);
     await coverOpenTabs();
   },
-  stop: () => serial(() => browser.storage.session.remove(KEY)),
+  stop: () => store.remove(),
 };

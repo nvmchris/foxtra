@@ -60,6 +60,18 @@ const report = (tabId: number, dirty: boolean) => {
   return send("tab-form-guard/dirty", { dirty });
 };
 
+test("closing many tabs at once writes the list once", async () => {
+  const runtime = boot([tabFormGuard]);
+  await setEnabled("tab-form-guard", true);
+  await runtime.settled();
+  const ids = [1, 2, 3, 4, 5, 6];
+  await Promise.all(ids.map((id) => report(id, true)));
+  const set = vi.spyOn(fake.browser.storage.session, "set");
+  for (const id of ids.slice(0, 5)) events.onRemoved.emit(id);
+  await vi.waitFor(async () => expect(await formDirtyTabIds()).toEqual(new Set([6])));
+  expect(set).toHaveBeenCalledTimes(1);
+});
+
 test("keeps the tabs with unsaved input, forgets them on navigation and close", async () => {
   const runtime = boot([tabFormGuard]);
   await setEnabled("tab-form-guard", true);
