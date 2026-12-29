@@ -101,9 +101,11 @@ function save(tabId: number, parentId?: number) {
   if (!key) return;
   const parent = parentId === undefined ? undefined : keys.get(parentId);
   const link: Link = parent === undefined ? { key } : { key, parent };
-  browser.sessions
-    .setTabValue(tabId, LINK, link)
-    .catch((error) => reportError("tab-sidebar", "save the tab tree", error));
+  browser.sessions.setTabValue(tabId, LINK, link).catch(async (error) => {
+    // A tab that was closed in the meantime has nothing left to store.
+    const open = await browser.tabs.get(tabId).catch(() => undefined);
+    if (open) await reportError("tab-sidebar", "save the tab tree", error);
+  });
 }
 
 /** Gives a new tab its key and stores its link to the tab that opened it. */
