@@ -86,7 +86,9 @@ section > label,
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 0.25rem 0.5rem;
+  box-sizing: border-box;
   width: 12rem;
+  max-width: 100%;
 }
 .warning {
   color: var(--muted);
@@ -98,7 +100,13 @@ input[role="switch"] {
   accent-color: var(--focus);
   width: 2.5rem;
   height: 1.25rem;
+  flex: none;
   margin: 0;
+}
+/* Form controls do not inherit the font by themselves. */
+input,
+select {
+  font: inherit;
 }
 button {
   font: inherit;
@@ -175,10 +183,13 @@ button {
 }
 .toast {
   position: fixed;
-  left: 50%;
+  /* Centred without left: 50%, which would leave the text only half the window. */
+  inset-inline: 0;
   bottom: 1rem;
-  transform: translateX(-50%);
+  margin-inline: auto;
+  width: fit-content;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   max-width: calc(100% - 2rem);

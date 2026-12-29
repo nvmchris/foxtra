@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Popup, sidebar and settings pages work at 200 percent text size: text grows with the font size and wraps instead of being cut off, and a cut off tab title is shown in full as a tooltip
+
 - Save sessions automatically at an interval you choose, keeping a set number of copies; unchanged sessions are not saved again (off by default)
 - Return to the last used tab with a keyboard shortcut, optionally across windows (off by default; no shortcut is set by default)
 - Project setup and plan

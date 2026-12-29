@@ -148,6 +148,8 @@ const paint = (row: ViewRow, item: HTMLDivElement) => {
   const toggle = button.nextElementSibling as HTMLElement;
   const label = row.title || row.url || "Untitled";
   if (button.textContent !== label) button.textContent = label;
+  // The row cuts a long title off, so the tooltip has all of it.
+  if (button.title !== label) button.title = label;
   if (row.active) button.setAttribute("aria-current", "true");
   else button.removeAttribute("aria-current");
   button.setAttribute("aria-selected", String(selection.has(row.id)));
