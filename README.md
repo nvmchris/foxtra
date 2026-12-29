@@ -31,6 +31,10 @@ npm run build && npm run lint:ext
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Privacy
+
+See [PRIVACY.md](PRIVACY.md).
+
 ## License
 
 [MIT](LICENSE). Owner: nvmchris. Not affiliated with or endorsed by Mozilla.
