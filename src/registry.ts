@@ -10,6 +10,7 @@ export { sessionsAutoSave } from "./features/sessions-auto-save";
 export { sessionsRestore } from "./features/sessions-restore";
 export { sessionsSave } from "./features/sessions-save";
 export { sidebarCompact } from "./features/sidebar-compact";
+export { sidebarContainers } from "./features/sidebar-containers";
 export { sidebarContextMenu } from "./features/sidebar-context-menu";
 export { sidebarPreviews } from "./features/sidebar-previews";
 export { sidebarTabGroups } from "./features/sidebar-tab-groups";

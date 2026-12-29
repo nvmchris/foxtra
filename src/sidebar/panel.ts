@@ -5,6 +5,7 @@ import { enableFeature } from "../core/permissions";
 import { getSetting } from "../core/settings";
 import { isStateKey, readStatus } from "../core/state";
 import { clampRowHeight, rowHeight, sidebarCompact } from "../features/sidebar-compact";
+import { sidebarContainers } from "../features/sidebar-containers";
 import { sidebarContextMenu } from "../features/sidebar-context-menu";
 import { sidebarPreviews } from "../features/sidebar-previews";
 import { sidebarTabGroups } from "../features/sidebar-tab-groups";
@@ -13,6 +14,7 @@ import { groupTabs } from "../shared/tab-groups";
 import { parentsFromOpeners } from "../shared/tab-tree";
 import { closeTabs } from "./close";
 import { applyCompact } from "./compact";
+import { type Containers, watchContainers } from "./containers";
 import { watchGroups } from "./groups";
 import {
   announcer,
@@ -26,6 +28,7 @@ import {
   type TabFilter,
   type TabInfo,
   TabListModel,
+  type TabRow,
   type ViewRow,
 } from "./model";
 import { keyTarget, planMove, type Where } from "./move";
@@ -72,6 +75,8 @@ let filter: TabFilter = { text: "", audible: false, pinned: false };
 let groups: Groups = new Map();
 let stopGroups: (() => void) | undefined;
 let stopPreviews: (() => void) | undefined;
+let containers: Containers = new Map();
+let stopContainers: (() => void) | undefined;
 const searchLater = coalesce(refilter, 200);
 const sayCount = announcer((text) => {
   count.textContent = text;
@@ -134,6 +139,7 @@ const toInfo = (tab: browser.tabs.Tab): TabInfo => ({
   title: tab.title ?? "",
   url: tab.url ?? "",
   groupId: tab.groupId,
+  cookieStoreId: tab.cookieStoreId,
 });
 
 /** Tab data changes run one after another, so an event never overtakes the first load. */
@@ -167,7 +173,41 @@ const paint = (row: ViewRow, item: HTMLDivElement) => {
   // A hidden row cannot hold the focus, so it goes to the filter field.
   if (row.hidden && isFiltering(filter) && item.contains(document.activeElement)) query.focus();
   item.hidden = row.hidden;
+  paintContainer(row, item);
 };
+
+/** The name is text, so it shows without the color; the description makes it read out. */
+function paintContainer(row: TabRow, item: HTMLDivElement) {
+  const button = item.firstElementChild as HTMLButtonElement;
+  const label = item.lastElementChild as HTMLSpanElement;
+  const container = containers.get(row.cookieStoreId ?? "");
+  label.hidden = !container;
+  if (!container) {
+    button.removeAttribute("aria-describedby");
+    return;
+  }
+  button.setAttribute("aria-describedby", label.id);
+  if (label.textContent !== container.name) label.textContent = container.name;
+  label.style.setProperty("--container", container.color);
+}
+
+function setContainers(next: Containers) {
+  containers = next;
+  for (const [id, item] of rows) {
+    const row = model.get(id);
+    if (row) paintContainer(row, item);
+  }
+}
+
+/** Runs while the feature is on and the tab list is shown. */
+function syncContainers(wanted: boolean) {
+  if (wanted && !stopContainers) stopContainers = watchContainers(setContainers);
+  if (!wanted && stopContainers) {
+    stopContainers();
+    stopContainers = undefined;
+    setContainers(new Map());
+  }
+}
 
 /** Shows the action bar while anything is selected, and keeps its labels in step. */
 function bar() {
@@ -361,7 +401,11 @@ function createRow(id: number): HTMLDivElement {
   const toggle = document.createElement("span");
   toggle.className = "toggle";
   toggle.setAttribute("aria-hidden", "true");
-  item.append(button, toggle);
+  const label = document.createElement("span");
+  label.className = "container";
+  label.id = `container-${id}`;
+  label.hidden = true;
+  item.append(button, toggle, label);
   rows.set(id, item);
   return item;
 }

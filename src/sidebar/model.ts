@@ -10,6 +10,7 @@ export interface TabRow {
   title: string;
   url: string;
   groupId?: number;
+  cookieStoreId?: string;
 }
 
 export type TabInfo = TabRow & { index: number };
@@ -355,7 +356,7 @@ export function announcer(write: (text: string) => void, ms: number) {
   };
 }
 
-const toRow = ({ id, pinned, active, audible, title, url, groupId }: TabRow): TabRow => ({
+const toRow = ({
   id,
   pinned,
   active,
@@ -363,6 +364,16 @@ const toRow = ({ id, pinned, active, audible, title, url, groupId }: TabRow): Ta
   title,
   url,
   groupId,
+  cookieStoreId,
+}: TabRow): TabRow => ({
+  id,
+  pinned,
+  active,
+  audible,
+  title,
+  url,
+  groupId,
+  cookieStoreId,
 });
 
 /** Applies one browser event for the window the panel shows; other windows are ignored. */

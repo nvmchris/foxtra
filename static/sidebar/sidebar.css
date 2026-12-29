@@ -71,6 +71,32 @@ body {
   display: block;
   user-select: none;
   min-height: 32px;
+  flex: 1;
+  min-width: 0;
+}
+
+.container {
+  flex: none;
+  max-width: 40%;
+  margin-inline-start: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.container[hidden] {
+  display: none;
+}
+
+.container::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 4px;
+  border-radius: 50%;
+  background: var(--container);
+  vertical-align: middle;
 }
 
 .tab:hover {
