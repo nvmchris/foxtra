@@ -4,7 +4,7 @@ A modular browser extension that improves everyday Firefox use: tabs, sessions,
 privacy, reading, media, downloads and more. Every feature can be switched on or
 off, and nothing leaves your browser.
 
-> **Status:** early. Only the skeleton exists. See [PLAN.md](PLAN.md) and the
+> **Status:** early. Many features work, but there is no release yet. See [PLAN.md](PLAN.md) and the
 > [issues](https://github.com/nvmchris/foxtra/issues).
 
 ## User guide
