@@ -58,6 +58,7 @@ export function fakeI18n() {
   return {
     getUILanguage: () => "en",
     getMessage(key: string, substitutions: string | string[] = []) {
+      if (key === "@@bidi_dir") return "ltr";
       const entry = (messages as Record<string, Message>)[key];
       const values = [substitutions].flat();
       const placeholders = entry?.placeholders ?? {};

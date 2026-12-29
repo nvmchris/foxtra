@@ -9,6 +9,7 @@ import { sidebarContextMenu } from "../features/sidebar-context-menu";
 import { sidebarPreviews } from "../features/sidebar-previews";
 import { sidebarTabGroups } from "../features/sidebar-tab-groups";
 import { tabSidebar } from "../features/tab-sidebar";
+import { isRtl, logicalKey } from "../shared/direction";
 import { localizePage, plural, t } from "../shared/i18n";
 import { groupTabs } from "../shared/tab-groups";
 import { parentsFromOpeners } from "../shared/tab-tree";
@@ -154,6 +155,8 @@ const paint = (row: ViewRow, item: HTMLDivElement) => {
   if (button.textContent !== label) button.textContent = label;
   // The row cuts a long title off, so the tooltip has all of it.
   if (button.title !== label) button.title = label;
+  // A title has its own direction. A group header keeps the layout's, so its dot stays at the start.
+  if (!row.color) button.dir = "auto";
   if (row.active) button.setAttribute("aria-current", "true");
   else button.removeAttribute("aria-current");
   button.setAttribute("aria-selected", String(selection.has(row.id)));
@@ -167,7 +170,8 @@ const paint = (row: ViewRow, item: HTMLDivElement) => {
     button.setAttribute("aria-label", t("tabGroupLabel", label, row.color));
     button.removeAttribute("aria-selected");
   }
-  const sign = row.expandable ? (row.expanded ? "▾" : "▸") : "";
+  // The closed arrow points to where the children will appear.
+  const sign = row.expandable ? (row.expanded ? "▾" : isRtl() ? "◂" : "▸") : "";
   if (toggle.textContent !== sign) toggle.textContent = sign;
   item.style.setProperty("--depth", String(row.depth));
   // A hidden row cannot hold the focus, so it goes to the filter field.
@@ -729,27 +733,28 @@ list.addEventListener("keydown", (event) => {
   const row = view[at];
   if (!row) return;
   event.preventDefault();
-  if (event.altKey && event.key.startsWith("Arrow")) {
+  const key = logicalKey(event.key);
+  if (event.altKey && key.startsWith("Arrow")) {
     if (row.id < 0) return;
     if (cannotMove()) return;
     const moving = movingWith(row.id);
-    const to = keyTarget(model.view(), moving, row.id, event.key);
+    const to = keyTarget(model.view(), moving, row.id, key);
     if (to) moveTabs(moving, ...to);
     return;
   }
-  if (event.key === "Enter") {
+  if (key === "Enter") {
     const { shiftKey, ctrlKey, metaKey } = event;
     button.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey, ctrlKey, metaKey }));
-  } else if (event.key === " ") {
+  } else if (key === " ") {
     if (row.id < 0) toggleGroup(row.id);
     else show(selection.toggle(row.id));
-  } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-    const next = view[event.key === "ArrowDown" ? at + 1 : at - 1];
+  } else if (key === "ArrowDown" || key === "ArrowUp") {
+    const next = view[key === "ArrowDown" ? at + 1 : at - 1];
     if (!next) return;
     if (event.shiftKey && next.id >= 0)
       show(selection.range(visibleIds(), next.id, selection.anchorOr(row.id)));
     focusRow(next.id);
-  } else if (event.key === "ArrowRight") {
+  } else if (key === "ArrowRight") {
     if (!row.expandable) return;
     if (row.expanded) focusRow(view[at + 1]?.id);
     else flip(row.id);

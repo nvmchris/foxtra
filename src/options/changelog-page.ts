@@ -14,17 +14,24 @@ const text = (tag: string, content: string) => {
   return el;
 };
 
+/** CHANGELOG.md is not translated: English, also in a right-to-left layout. */
+const english = <T extends HTMLElement>(el: T) => {
+  el.lang = "en";
+  el.dir = "ltr";
+  return el;
+};
+
 async function show() {
   const version = browser.runtime.getManifest().version;
   const releases = unseenReleases(parseChangelog(__CHANGELOG__), await getSetting(lastSeen));
   if (releases.length === 0) main.append(text("p", t("changelogNothing")));
   for (const release of releases) {
-    main.append(text("h2", release.title));
+    main.append(english(text("h2", release.title)));
     for (const group of release.groups) {
-      if (group.heading) main.append(text("h3", group.heading));
+      if (group.heading) main.append(english(text("h3", group.heading)));
       const list = document.createElement("ul");
       list.append(...group.items.map((item) => text("li", item)));
-      main.append(list);
+      main.append(english(list));
     }
   }
   await markSeen(version);

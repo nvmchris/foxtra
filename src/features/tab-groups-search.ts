@@ -22,6 +22,7 @@ async function render(el: HTMLElement) {
   label.textContent = t("groupSearchLabel");
   const input = document.createElement("input");
   input.type = "search";
+  input.dir = "auto";
   label.append(input);
   const status = document.createElement("p");
   status.className = "status";

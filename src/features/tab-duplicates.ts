@@ -55,6 +55,7 @@ async function render(el: HTMLElement) {
   for (const group of groups) {
     const url = document.createElement("p");
     url.textContent = group[0].url ?? "";
+    url.dir = "ltr";
     el.append(url);
     for (const [i, tab] of group.entries()) {
       el.append(

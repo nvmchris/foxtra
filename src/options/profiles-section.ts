@@ -25,6 +25,7 @@ export function profilesSection(main: HTMLElement, all = features) {
   const label = element("label", t("profileNewName"));
   const input = element("input");
   input.type = "text";
+  input.dir = "auto";
   label.append(input);
   const create = button(t("profileCreate"), () => {
     void run("create the profile", async () => {

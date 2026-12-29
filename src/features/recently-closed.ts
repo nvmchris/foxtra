@@ -57,9 +57,12 @@ function item(doc: Document, closed: ClosedTab, note: HTMLElement) {
   const row = doc.createElement("li");
   const title = doc.createElement("span");
   title.textContent = closed.title;
+  title.dir = "auto";
   const time = doc.createElement("time");
   time.dateTime = new Date(closed.time).toISOString();
   time.textContent = new Date(closed.time).toLocaleString();
+  // A date keeps its own order in a right-to-left layout.
+  time.dir = "auto";
   const button = doc.createElement("button");
   button.type = "button";
   button.textContent = t("reopen");

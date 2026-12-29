@@ -1,6 +1,7 @@
 // The sidebar's menu for one tab row: a plain DOM menu, not menus.overrideContext (untested in a sidebar).
 // Tests live in test/sidebar-tab-menu.test.ts.
 import { reportError } from "../core/errors";
+import { isRtl } from "../shared/direction";
 import { type PluralKey, plural, t } from "../shared/i18n";
 
 export const tabActions = ["close", "pin", "duplicate", "new-window", "reload", "mute"] as const;
@@ -115,8 +116,10 @@ async function openMenu(row: HTMLElement, host: MenuHost) {
   });
 
   document.body.append(menu);
-  const { left, bottom } = row.getBoundingClientRect();
-  menu.style.left = `${Math.max(0, Math.min(left + 8, innerWidth - menu.offsetWidth))}px`;
+  const { left, right, bottom } = row.getBoundingClientRect();
+  // Just inside the row's starting edge.
+  const x = isRtl() ? right - 8 - menu.offsetWidth : left + 8;
+  menu.style.left = `${Math.max(0, Math.min(x, innerWidth - menu.offsetWidth))}px`;
   menu.style.top = `${Math.max(0, Math.min(bottom, innerHeight - menu.offsetHeight))}px`;
   open = { menu, row };
   (menu.querySelector("button") as HTMLButtonElement).focus();

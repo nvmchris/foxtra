@@ -40,6 +40,10 @@ h2 {
   font-size: 1.125rem;
   margin: 2rem 0 0.5rem;
 }
+/* Titles, names and addresses read in their own direction, but line up with the layout. */
+:is([dir="auto"], [dir="ltr"]):not(html, textarea) {
+  text-align: match-parent;
+}
 ul {
   list-style: none;
   margin: 0;
