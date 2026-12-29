@@ -1,4 +1,5 @@
 import { isAllowed, normalizeDomain, type SiteRules } from "../core/site-rules";
+import { t } from "../shared/i18n";
 
 export type SiteInfo = { kind: "site"; domain: string } | { kind: "restricted"; reason: string };
 
@@ -22,22 +23,22 @@ export function siteOf(url: string | undefined): SiteInfo {
   if (!url) {
     return {
       kind: "restricted",
-      reason: "Firefox does not show extensions the address of this page.",
+      reason: t("addressHidden"),
     };
   }
   let protocol: string;
   try {
     protocol = new URL(url).protocol;
   } catch {
-    return { kind: "restricted", reason: "This page has no web address." };
+    return { kind: "restricted", reason: t("noWebAddress") };
   }
   if (protocol !== "http:" && protocol !== "https:") {
-    return { kind: "restricted", reason: "Browser pages cannot be changed by extensions." };
+    return { kind: "restricted", reason: t("browserPage") };
   }
   const domain = normalizeDomain(url);
-  if (!domain) return { kind: "restricted", reason: "This page has no web address." };
+  if (!domain) return { kind: "restricted", reason: t("noWebAddress") };
   if (RESTRICTED_HOSTS.has(domain)) {
-    return { kind: "restricted", reason: "Firefox does not let extensions run on this site." };
+    return { kind: "restricted", reason: t("siteBlocked") };
   }
   return { kind: "site", domain };
 }

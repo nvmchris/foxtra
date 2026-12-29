@@ -1,3 +1,5 @@
+import { t } from "../shared/i18n";
+
 /** A button for a popup section. The text `run` resolves to is announced below it. */
 export function actionButton(label: string, run: () => Promise<string>) {
   const row = document.createElement("div");
@@ -15,7 +17,7 @@ export function actionButton(label: string, run: () => Promise<string>) {
       note.textContent = await run();
     } catch (error) {
       console.error(error);
-      note.textContent = `${label} failed.`;
+      note.textContent = t("actionFailed", label);
     } finally {
       busy = false;
     }

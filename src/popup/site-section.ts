@@ -2,6 +2,7 @@ import { reportError } from "../core/errors";
 import type { Feature } from "../core/feature";
 import { getSetting, isLocked, setSetting } from "../core/settings";
 import { isAllowed, siteRulesSetting } from "../core/site-rules";
+import { t } from "../shared/i18n";
 import { siteOf, withRule } from "./site";
 
 export async function showSite(on: Feature[], doc: Document) {
@@ -13,12 +14,11 @@ export async function showSite(on: Feature[], doc: Document) {
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
     const info = siteOf(tab?.url);
     if (info.kind === "restricted") {
-      siteInfo.textContent = `${info.reason} Site settings are not available here.`;
+      siteInfo.textContent = t("siteUnavailable", info.reason);
       return;
     }
     const ruled = on.filter((feature) => feature.siteRules);
-    siteInfo.textContent = `Site: ${info.domain}`;
-    if (!ruled.length) siteInfo.textContent += ". No feature that is on has site settings.";
+    siteInfo.textContent = t(ruled.length ? "siteName" : "siteNameNoSettings", info.domain);
     for (const feature of ruled) {
       const rule = siteRulesSetting(feature.id);
       const item = doc.createElement("li");
@@ -34,19 +34,19 @@ export async function showSite(on: Feature[], doc: Document) {
             setSetting(rule, withRule(await getSetting(rule), info.domain, allowed)),
           );
         } catch (error) {
-          siteInfo.textContent = "Could not save this site setting.";
+          siteInfo.textContent = t("siteSaveFailed");
           await reportError("popup", "save a site setting", error);
           box.checked = isAllowed(info.domain, await getSetting(rule));
         }
       });
       box.disabled = await isLocked(rule);
-      const by = box.disabled ? " (set by your organization)" : "";
-      label.append(box, ` ${feature.name}${by}`);
+      const name = box.disabled ? t("nameSetByOrganization", feature.name) : feature.name;
+      label.append(box, ` ${name}`);
       item.append(label);
       toggles.append(item);
     }
   } catch (error) {
-    siteInfo.textContent = "Could not read this tab.";
+    siteInfo.textContent = t("tabReadFailed");
     await reportError("popup", "read the current site", error);
   }
 }

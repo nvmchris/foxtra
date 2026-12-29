@@ -2469,5 +2469,244 @@
   },
   "shortcutsReadFailed": {
     "message": "Could not read the keyboard shortcuts."
+  },
+  "actionFailed": {
+    "message": "$ACTION$ failed.",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      }
+    }
+  },
+  "extensionName": {
+    "message": "Foxtra"
+  },
+  "confirmAction": {
+    "message": "Confirm: $ACTION$",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      }
+    }
+  },
+  "actionUnavailable": {
+    "message": "This action cannot be checked right now."
+  },
+  "noFeaturesOn": {
+    "message": "No features are on."
+  },
+  "settingsReadFailed": {
+    "message": "Could not read the settings."
+  },
+  "optionsUnavailable": {
+    "message": "The options page is not available."
+  },
+  "arrangeDone": {
+    "message": "Done arranging"
+  },
+  "arrangeActions": {
+    "message": "Arrange actions"
+  },
+  "presetOrganize": {
+    "message": "Organize tabs"
+  },
+  "presetFind": {
+    "message": "Find tabs"
+  },
+  "presetHabits": {
+    "message": "Tab habits"
+  },
+  "presetNothing": {
+    "message": "There is nothing more to switch on."
+  },
+  "presetSwitchedOn": {
+    "message": "Switched on: $NAMES$.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetDetail": {
+    "message": "$FEATURES$.",
+    "placeholders": {
+      "features": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetDetailNeeds": {
+    "message": "$FEATURES$. Needs $NEEDS$.",
+    "placeholders": {
+      "features": {
+        "content": "$1"
+      },
+      "needs": {
+        "content": "$2"
+      }
+    }
+  },
+  "switchOn": {
+    "message": "Switch on"
+  },
+  "presetFailed": {
+    "message": "Could not switch the features on."
+  },
+  "notRunningSafeMode": {
+    "message": "Not running: safe mode is on."
+  },
+  "notRunningNeeds": {
+    "message": "Not running: needs $NEEDS$.",
+    "placeholders": {
+      "needs": {
+        "content": "$1"
+      }
+    }
+  },
+  "sectionFailed": {
+    "message": "This section could not be shown."
+  },
+  "allowAccess": {
+    "message": "Allow access"
+  },
+  "allowAccessFor": {
+    "message": "Allow access for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "allowed": {
+    "message": "Allowed."
+  },
+  "askAccessFailed": {
+    "message": "Could not ask for access."
+  },
+  "checking": {
+    "message": "Checking..."
+  },
+  "running": {
+    "message": "Running..."
+  },
+  "done": {
+    "message": "Done."
+  },
+  "moveUp": {
+    "message": "Move up"
+  },
+  "moveDown": {
+    "message": "Move down"
+  },
+  "hideLabel": {
+    "message": " Hide"
+  },
+  "hide": {
+    "message": "Hide"
+  },
+  "changeNotSaved": {
+    "message": "The change could not be saved."
+  },
+  "alreadyFirst": {
+    "message": "$ACTION$ is already first.",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      }
+    }
+  },
+  "alreadyLast": {
+    "message": "$ACTION$ is already last.",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      }
+    }
+  },
+  "movedToPosition": {
+    "message": "$ACTION$ moved to position $POSITION$ of $TOTAL$.",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      },
+      "position": {
+        "content": "$2"
+      },
+      "total": {
+        "content": "$3"
+      }
+    }
+  },
+  "actionHidden": {
+    "message": "$ACTION$ hidden.",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      }
+    }
+  },
+  "actionShown": {
+    "message": "$ACTION$ shown.",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      }
+    }
+  },
+  "noActions": {
+    "message": "No actions to arrange."
+  },
+  "addressHidden": {
+    "message": "Firefox does not show extensions the address of this page."
+  },
+  "noWebAddress": {
+    "message": "This page has no web address."
+  },
+  "browserPage": {
+    "message": "Browser pages cannot be changed by extensions."
+  },
+  "siteBlocked": {
+    "message": "Firefox does not let extensions run on this site."
+  },
+  "siteUnavailable": {
+    "message": "$REASON$ Site settings are not available here.",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteName": {
+    "message": "Site: $DOMAIN$",
+    "placeholders": {
+      "domain": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteNameNoSettings": {
+    "message": "Site: $DOMAIN$. No feature that is on has site settings.",
+    "placeholders": {
+      "domain": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteSaveFailed": {
+    "message": "Could not save this site setting."
+  },
+  "nameSetByOrganization": {
+    "message": "$NAME$ (set by your organization)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabReadFailed": {
+    "message": "Could not read this tab."
+  },
+  "pauseAll": {
+    "message": "Pause all features"
   }
 }

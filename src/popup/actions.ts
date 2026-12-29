@@ -1,3 +1,5 @@
+import { t } from "../shared/i18n";
+
 /**
  * A button a feature adds to the toolbar popup.
  *
@@ -25,10 +27,10 @@ export async function availabilityOf(action: PopupAction): Promise<Availability>
   if (!action.available) return { ok: true };
   try {
     const result = await action.available();
-    return result.ok ? { ok: true } : { ok: false, reason: result.reason || generic };
+    return result.ok
+      ? { ok: true }
+      : { ok: false, reason: result.reason || t("actionUnavailable") };
   } catch {
-    return { ok: false, reason: generic };
+    return { ok: false, reason: t("actionUnavailable") };
   }
 }
-
-const generic = "This action cannot be checked right now.";
