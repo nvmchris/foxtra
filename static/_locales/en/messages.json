@@ -56,17 +56,6 @@
   "categoryNotes": {
     "message": "Notes"
   },
-  "listAnd": {
-    "message": "$FIRST$ and $SECOND$",
-    "placeholders": {
-      "first": {
-        "content": "$1"
-      },
-      "second": {
-        "content": "$2"
-      }
-    }
-  },
   "conflictMessage": {
     "message": "$FEATURE$ cannot be on together with $OTHERS$. Switch $OTHERS$ off first.",
     "placeholders": {
@@ -635,7 +624,18 @@
   "mergeNotPrivate": {
     "message": "Open this from a normal window: private windows are never merged."
   },
-  "mergedPartly": {
+  "mergedPartly_one": {
+    "message": "Moved $MOVED$ tab, $FAILED$ could not be moved.",
+    "placeholders": {
+      "moved": {
+        "content": "$1"
+      },
+      "failed": {
+        "content": "$2"
+      }
+    }
+  },
+  "mergedPartly_other": {
     "message": "Moved $MOVED$ tabs, $FAILED$ could not be moved.",
     "placeholders": {
       "moved": {
@@ -646,7 +646,15 @@
       }
     }
   },
-  "mergedAll": {
+  "mergedAll_one": {
+    "message": "Moved $MOVED$ tab.",
+    "placeholders": {
+      "moved": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergedAll_other": {
     "message": "Moved $MOVED$ tabs.",
     "placeholders": {
       "moved": {
@@ -1430,7 +1438,15 @@
   "unloadOthers": {
     "message": "Unload all other tabs"
   },
-  "closeRuleLeft": {
+  "closeRuleLeft_one": {
+    "message": "Close $COUNT$ tab to the left",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRuleLeft_other": {
     "message": "Close $COUNT$ tabs to the left",
     "placeholders": {
       "count": {
@@ -1438,7 +1454,15 @@
       }
     }
   },
-  "closeRuleRight": {
+  "closeRuleRight_one": {
+    "message": "Close $COUNT$ tab to the right",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRuleRight_other": {
     "message": "Close $COUNT$ tabs to the right",
     "placeholders": {
       "count": {
@@ -1446,7 +1470,15 @@
       }
     }
   },
-  "closeRuleDomain": {
+  "closeRuleDomain_one": {
+    "message": "Close $COUNT$ tab of the same domain",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRuleDomain_other": {
     "message": "Close $COUNT$ tabs of the same domain",
     "placeholders": {
       "count": {
@@ -1454,14 +1486,41 @@
       }
     }
   },
-  "closeRuleUnused": {
-    "message": "Close $COUNT$ tabs not used for $DAYS$ days",
+  "closeRuleUnused_one": {
+    "message": "Close $COUNT$ tab not used for $DAYS$",
     "placeholders": {
       "count": {
         "content": "$1"
       },
       "days": {
         "content": "$2"
+      }
+    }
+  },
+  "closeRuleUnused_other": {
+    "message": "Close $COUNT$ tabs not used for $DAYS$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "days": {
+        "content": "$2"
+      }
+    }
+  },
+  "unusedDays_one": {
+    "message": "$COUNT$ day",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "unusedDays_other": {
+    "message": "$COUNT$ days",
+    "placeholders": {
+      "count": {
+        "content": "$1"
       }
     }
   },
@@ -2017,7 +2076,15 @@
       }
     }
   },
-  "sizeBytes": {
+  "sizeBytes_one": {
+    "message": "$SIZE$ byte",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "sizeBytes_other": {
     "message": "$SIZE$ bytes",
     "placeholders": {
       "size": {

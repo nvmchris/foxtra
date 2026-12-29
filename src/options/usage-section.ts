@@ -1,10 +1,16 @@
 import { features } from "../core/features";
-import { t } from "../shared/i18n";
+import { plural, t } from "../shared/i18n";
+import { formatNumber } from "../shared/locale";
 import { button, element, followStorage, pageSection, replaceItems } from "./ui";
 import { storageUsage } from "./usage";
 
 const readable = (bytes: number) =>
-  bytes < 1024 ? t("sizeBytes", bytes) : t("sizeKilobytes", (bytes / 1024).toFixed(1));
+  bytes < 1024
+    ? plural("sizeBytes", bytes, bytes)
+    : t(
+        "sizeKilobytes",
+        formatNumber(bytes / 1024, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+      );
 
 /** Options section: how much each feature stores, and clearing what is only a cache. */
 export function usageSection(main: HTMLElement, all = features) {

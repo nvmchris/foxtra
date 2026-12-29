@@ -1,0 +1,3143 @@
+{
+  "pageLanguage": {
+    "message": "de"
+  },
+  "categoryTabs": {
+    "message": "Tabs"
+  },
+  "categoryTabGroups": {
+    "message": "Tab-Gruppen"
+  },
+  "categoryContainers": {
+    "message": "Tab-Umgebungen"
+  },
+  "categorySessions": {
+    "message": "Sitzungen"
+  },
+  "categorySidebar": {
+    "message": "Seitenleiste"
+  },
+  "categoryPalette": {
+    "message": "Befehlspalette"
+  },
+  "categoryReading": {
+    "message": "Lesen"
+  },
+  "categoryAppearance": {
+    "message": "Darstellung"
+  },
+  "categoryForms": {
+    "message": "Formulare"
+  },
+  "categoryMedia": {
+    "message": "Medien"
+  },
+  "categoryPageTools": {
+    "message": "Seitenwerkzeuge"
+  },
+  "categoryPrivacy": {
+    "message": "Datenschutz"
+  },
+  "categoryBookmarks": {
+    "message": "Lesezeichen"
+  },
+  "categoryDownloads": {
+    "message": "Downloads"
+  },
+  "categoryHistory": {
+    "message": "Chronik"
+  },
+  "categorySearch": {
+    "message": "Suche"
+  },
+  "categoryNewTab": {
+    "message": "Neuer Tab"
+  },
+  "categoryNotes": {
+    "message": "Notizen"
+  },
+  "conflictMessage": {
+    "message": "$FEATURE$ kann nicht zusammen mit $OTHERS$ eingeschaltet sein. Zuerst $OTHERS$ ausschalten.",
+    "placeholders": {
+      "feature": {
+        "content": "$1"
+      },
+      "others": {
+        "content": "$2"
+      }
+    }
+  },
+  "needsPermission": {
+    "message": "Berechtigung „$PERMISSION$“",
+    "placeholders": {
+      "permission": {
+        "content": "$1"
+      }
+    }
+  },
+  "needsAccess": {
+    "message": "Zugriff auf $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "enableRefused_one": {
+    "message": "$NAMES$ bleibt aus. Nicht erlaubt wurde: $NEEDS$.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "needs": {
+        "content": "$2"
+      }
+    }
+  },
+  "enableRefused_other": {
+    "message": "$NAMES$ bleiben aus. Nicht erlaubt wurde: $NEEDS$.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "needs": {
+        "content": "$2"
+      }
+    }
+  },
+  "enableCouldNotAsk_one": {
+    "message": "$NAMES$ bleibt aus. Firefox konnte nicht nachfragen für: $NEEDS$. Fehler: $ERROR$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "needs": {
+        "content": "$2"
+      },
+      "error": {
+        "content": "$3"
+      }
+    }
+  },
+  "enableCouldNotAsk_other": {
+    "message": "$NAMES$ bleiben aus. Firefox konnte nicht nachfragen für: $NEEDS$. Fehler: $ERROR$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "needs": {
+        "content": "$2"
+      },
+      "error": {
+        "content": "$3"
+      }
+    }
+  },
+  "profileNameMissing": {
+    "message": "Bitte einen Namen eingeben."
+  },
+  "profileNameTaken": {
+    "message": "Ein Profil namens $NAME$ gibt es bereits.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncFull": {
+    "message": "Firefox Sync ist voll oder eine Einstellung ist größer als 8 KB. Änderungen werden erst synchronisiert, wenn sie passen."
+  },
+  "syncNewer": {
+    "message": "Die synchronisierten Einstellungen stammen von einem neueren Foxtra. Foxtra auf diesem Gerät aktualisieren."
+  },
+  "syncFailed": {
+    "message": "Firefox Sync ist nicht erreichbar."
+  },
+  "noTabGroupsSupport": {
+    "message": "Dieses Firefox hat keine Tab-Gruppen"
+  },
+  "unnamedGroup": {
+    "message": "Unbenannte Gruppe"
+  },
+  "openGroupNone": {
+    "message": "Keine der Adressen kann geöffnet werden"
+  },
+  "openGroupDone": {
+    "message": "Geöffnet. Tabs: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "openGroupDoneSkipped": {
+    "message": "Geöffnet. Tabs: $COUNT$, übersprungen: $SKIPPED$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
+  },
+  "urlMissing": {
+    "message": "keine Adresse"
+  },
+  "urlInvalid": {
+    "message": "ungültige Adresse"
+  },
+  "urlNotOpenable": {
+    "message": "kann nicht geöffnet werden ($PROTOCOL$)",
+    "placeholders": {
+      "protocol": {
+        "content": "$1"
+      }
+    }
+  },
+  "audibleTabsName": {
+    "message": "Tabs mit Tonwiedergabe"
+  },
+  "audibleTabsDescription": {
+    "message": "Listet im Popup die Tabs mit Tonwiedergabe auf, mit Schaltflächen zum Stummschalten und Anspringen."
+  },
+  "forgottenTabsName": {
+    "message": "Vergessene Tabs"
+  },
+  "forgottenTabsDescription": {
+    "message": "Listet Tabs auf, die seit einer festgelegten Zahl von Tagen nicht benutzt wurden, mit Schaltflächen zum Behalten, Speichern oder Schließen, sowie die gespeicherten Seiten."
+  },
+  "mergeWindowsName": {
+    "message": "Fenster zusammenführen"
+  },
+  "mergeWindowsDescription": {
+    "message": "Verschiebt die Tabs aller anderen normalen Fenster in ein Fenster, mit Rückgängig-Funktion."
+  },
+  "recentlyClosedName": {
+    "message": "Geschlossene Tabs wieder öffnen"
+  },
+  "recentlyClosedDescription": {
+    "message": "Listet im Popup der Symbolleiste kürzlich geschlossene Tabs auf, um sie wieder zu öffnen."
+  },
+  "sessionsAutoSaveName": {
+    "message": "Sitzungen automatisch speichern"
+  },
+  "sessionsAutoSaveDescription": {
+    "message": "Speichert alle normalen Fenster regelmäßig als Sitzung, wenn sich Tabs, Reihenfolge oder Gruppen geändert haben. Die ältesten automatischen Kopien werden ersetzt; selbst gespeicherte Sitzungen bleiben erhalten. Private Fenster werden nie gespeichert."
+  },
+  "sessionsRestoreName": {
+    "message": "Gespeicherte Sitzung wiederherstellen"
+  },
+  "sessionsRestoreDescription": {
+    "message": "Öffnet die Fenster und Tabs einer gespeicherten Sitzung erneut als neue Fenster. Tabs werden erst beim Öffnen geladen."
+  },
+  "sessionsSaveName": {
+    "message": "Fenster als Sitzung speichern"
+  },
+  "sessionsSaveDescription": {
+    "message": "Speichert alle normalen Fenster mit Tabs, Reihenfolge, angehefteten Tabs, Gruppen und Tab-Umgebungen auf diesem Computer. Private Fenster werden nie gespeichert."
+  },
+  "sidebarCompactName": {
+    "message": "Kompakte Zeilen in der Seitenleiste"
+  },
+  "sidebarCompactDescription": {
+    "message": "Macht die Zeilen der Tab-Seitenleiste niedriger."
+  },
+  "sidebarContextMenuName": {
+    "message": "Kontextmenü der Seitenleiste"
+  },
+  "sidebarContextMenuDescription": {
+    "message": "Rechtsklick oder Umschalt+F10 auf einem Tab in der Seitenleiste öffnet seine Aktionen: schließen, anheften, klonen, in neues Fenster verschieben, neu laden, stummschalten."
+  },
+  "sidebarPreviewsName": {
+    "message": "Tab-Vorschau in der Seitenleiste"
+  },
+  "sidebarPreviewsDescription": {
+    "message": "Zeigt ein Bild des Tabs, solange der Mauszeiger oder die Tastatur in der Tab-Seitenleiste darauf steht. Die Bilder werden nur im Arbeitsspeicher gehalten."
+  },
+  "sidebarTabGroupsName": {
+    "message": "Tab-Gruppen in der Seitenleiste"
+  },
+  "sidebarTabGroupsDescription": {
+    "message": "Zeigt Tab-Gruppen mit Name und Farbe in der Tab-Seitenleiste."
+  },
+  "tabCloseRulesName": {
+    "message": "Tabs nach Regel schließen"
+  },
+  "tabCloseRulesDescription": {
+    "message": "Schaltflächen im Popup der Symbolleiste schließen die Tabs links oder rechts vom aktuellen, die seiner Domain oder länger nicht benutzte. Angeheftete, aktive, gesperrte Tabs und Tabs mit Ton bleiben, bei aktivem Formularschutz auch Tabs mit ungespeicherten Formularen. Geschlossene Tabs können wieder geöffnet werden."
+  },
+  "tabDuplicateWarningName": {
+    "message": "Vor doppelten Tabs warnen"
+  },
+  "tabDuplicateWarningDescription": {
+    "message": "Zeigt eine Benachrichtigung, wenn ein neuer Tab eine bereits geöffnete Seite öffnet. Ein Klick wechselt zu diesem Tab. Kein Tab wird geschlossen. Private Fenster bleiben außen vor."
+  },
+  "tabDuplicatesName": {
+    "message": "Doppelte Tabs finden"
+  },
+  "tabDuplicatesDescription": {
+    "message": "Listet im Popup der Symbolleiste Tabs mit derselben Seite auf. Beim Schließen überzähliger Kopien bleiben je eine Kopie und alle angehefteten, aktiven, gesperrten Tabs und Tabs mit Ton. Private Fenster bleiben außen vor."
+  },
+  "tabFormGuardName": {
+    "message": "Ungespeicherte Formulare schützen"
+  },
+  "tabFormGuardDescription": {
+    "message": "Erkennt ungespeicherte Formulareingaben, damit Foxtra solche Tabs offen lassen kann. Manche Texteditoren werden nicht erkannt."
+  },
+  "tabGroupCollapseName": {
+    "message": "Inaktive Tab-Gruppen einklappen"
+  },
+  "tabGroupCollapseDescription": {
+    "message": "Klappt Tab-Gruppen ein, die während der Leerlaufzeit nicht benutzt wurden. Die Gruppe mit dem aktiven Tab bleibt offen."
+  },
+  "tabGroupNamesName": {
+    "message": "Tab-Gruppen benennen und färben"
+  },
+  "tabGroupNamesDescription": {
+    "message": "Gibt den nach Domain oder Regel erstellten Gruppen einen Namen und eine Farbe. Selbst vergebene Namen bleiben unverändert."
+  },
+  "tabGroupsByDomainName": {
+    "message": "Tabs nach Domain gruppieren"
+  },
+  "tabGroupsByDomainDescription": {
+    "message": "Fasst nicht gruppierte Tabs einer Domain in einer Tab-Gruppe zusammen. Eigene Gruppen bleiben unverändert, und die Gruppen bleiben bestehen, wenn die Funktion ausgeschaltet wird."
+  },
+  "tabGroupsByRulesName": {
+    "message": "Tabs nach eigenen Regeln gruppieren"
+  },
+  "tabGroupsByRulesDescription": {
+    "message": "Fasst nicht gruppierte Tabs, die zu einem Domain- oder Adressmuster passen, in einer Tab-Gruppe zusammen. Die erste passende Regel gilt. Eigene Gruppen bleiben unverändert. Nicht gleichzeitig mit der Gruppierung nach Domain nutzbar."
+  },
+  "tabGroupsExportName": {
+    "message": "Tab-Gruppe als Links exportieren"
+  },
+  "tabGroupsExportDescription": {
+    "message": "Kopiert die Links einer Gruppe mit ihrem Namen als Markdown oder HTML."
+  },
+  "tabGroupsMergeName": {
+    "message": "Gleichnamige Tab-Gruppen zusammenführen"
+  },
+  "tabGroupsMergeDescription": {
+    "message": "Führt Gruppen mit gleichem Namen über das Popup der Symbolleiste zusammen, nach Bestätigung auch fensterübergreifend. Das Zusammenführen kann bis zum Neustart von Firefox rückgängig gemacht werden. Private Fenster bleiben außen vor."
+  },
+  "tabGroupsSavedName": {
+    "message": "Tab-Gruppen speichern und wieder öffnen"
+  },
+  "tabGroupsSavedDescription": {
+    "message": "Speichert eine Tab-Gruppe auf diesem Computer und öffnet sie später über das Popup der Symbolleiste wieder. Private Gruppen werden nie gespeichert."
+  },
+  "tabGroupsSearchName": {
+    "message": "In Tab-Gruppen suchen"
+  },
+  "tabGroupsSearchDescription": {
+    "message": "Findet über das Popup der Symbolleiste Tabs in den Gruppen und klappt eine Gruppe auf, um einen zu zeigen."
+  },
+  "tabGroupsSortName": {
+    "message": "Tab-Gruppen sortieren"
+  },
+  "tabGroupsSortDescription": {
+    "message": "Sortiert die Tab-Gruppen des Fensters über das Popup der Symbolleiste nach Name, letzter Nutzung oder Größe. Die Gruppen rücken hinter die nicht gruppierten Tabs."
+  },
+  "tabGroupsTemplatesName": {
+    "message": "Vorlagen für Tab-Gruppen"
+  },
+  "tabGroupsTemplatesDescription": {
+    "message": "Öffnet über das Popup der Symbolleiste eine feste Auswahl von Adressen als Tab-Gruppe. Vorlagen werden auf der Einstellungsseite bearbeitet."
+  },
+  "tabGroupsUnloadName": {
+    "message": "Tab-Gruppe entladen"
+  },
+  "tabGroupsUnloadDescription": {
+    "message": "Entlädt die Tabs einer Gruppe über das Popup der Symbolleiste; ein Tab wird beim Öffnen neu geladen. Der aktive Tab, gesperrte, angeheftete Tabs, Tabs mit Ton, Seiten mit ungespeicherten Formularen (bei aktivem Schutz) und Nicht-Webseiten bleiben geladen."
+  },
+  "tabLimitName": {
+    "message": "Offene Tabs begrenzen"
+  },
+  "tabLimitDescription": {
+    "message": "Meldet, wenn mehr Tabs offen sind als das Limit, und listet im Popup der Symbolleiste die am längsten nicht benutzten auf. Ohne eigene Auswahl wird nichts geschlossen. Private Fenster zählen nicht mit."
+  },
+  "tabLockName": {
+    "message": "Tabs sperren"
+  },
+  "tabLockDescription": {
+    "message": "Ein über das Popup der Symbolleiste gesperrter Tab wird von Foxtra nicht geschlossen. Firefox selbst kann das weiterhin. Die Sperre bleibt nach Wiederherstellen der Sitzung erhalten."
+  },
+  "tabMuteRulesName": {
+    "message": "Websites nach Regel stummschalten"
+  },
+  "tabMuteRulesDescription": {
+    "message": "Schaltet Tabs der aufgeführten Websites samt Subdomains stumm. Ein Tab, dessen Ton wieder eingeschaltet wurde, bleibt für diese Website hörbar. Private Fenster bleiben unberührt."
+  },
+  "tabSearchName": {
+    "message": "Offene Tabs durchsuchen"
+  },
+  "tabSearchDescription": {
+    "message": "Findet einen offenen Tab über Titel oder Adresse und wechselt zu ihm."
+  },
+  "tabSidebarName": {
+    "message": "Tab-Seitenleiste"
+  },
+  "tabSidebarDescription": {
+    "message": "Zeigt die Tabs dieses Fensters in der Seitenleiste, angeheftete zuerst. Tabs lassen sich durch Ziehen oder mit Alt und einer Pfeiltaste verschieben."
+  },
+  "tabSnoozeName": {
+    "message": "Tabs zurückstellen"
+  },
+  "tabSnoozeDescription": {
+    "message": "Schließt einen Tab und öffnet ihn zur gewählten Zeit wieder, auch nach einem Neustart. Zurückgestellte Tabs bleiben erhalten, während die Funktion aus ist, und kehren nach dem Einschalten zurück. Private und gesperrte Tabs können nicht zurückgestellt werden, bei aktivem Formularschutz auch keine Tabs mit ungespeicherten Eingaben."
+  },
+  "tabSortName": {
+    "message": "Tabs sortieren"
+  },
+  "tabSortDescription": {
+    "message": "Sortiert die Tabs des aktuellen Fensters nach Titel, Domain oder letzter Nutzung. Angeheftete Tabs bleiben vorn, Tab-Gruppen bleiben unverändert, und die vorherige Reihenfolge kann wiederhergestellt werden."
+  },
+  "tabStatsName": {
+    "message": "Tab-Statistik"
+  },
+  "tabStatsDescription": {
+    "message": "Zählt im Popup der Symbolleiste offene Tabs nach Domain, Fenster und Alter."
+  },
+  "tabUnloadInactiveName": {
+    "message": "Inaktive Tabs entladen"
+  },
+  "tabUnloadInactiveDescription": {
+    "message": "Entlädt länger nicht benutzte Tabs, um Arbeitsspeicher zu sparen. Gesperrte, angeheftete Tabs und Tabs mit Ton bleiben geladen. Mit „Ungespeicherte Formulare schützen“ bleiben auch Tabs geladen, in denen ungespeicherte Eingaben erkannt werden, aber nicht alle werden erkannt, etwa in Texteditoren und eingebetteten Frames. Ohne den Schutz gehen ungespeicherte Eingaben verloren. Ein entladener Tab wird beim Öffnen neu geladen."
+  },
+  "tabUnloadManualName": {
+    "message": "Tabs manuell entladen"
+  },
+  "tabUnloadManualDescription": {
+    "message": "Entlädt ausgewählte oder alle anderen Tabs über das Popup der Symbolleiste. Der aktive Tab, gesperrte und angeheftete Tabs, Tabs mit Ton und Tabs mit ungespeicherten Formularen bleiben geladen."
+  },
+  "tabsCopyLinksName": {
+    "message": "Tabs als Links kopieren"
+  },
+  "tabsCopyLinksDescription": {
+    "message": "Kopiert ausgewählte Tabs oder die Tabs dieses Fensters über das Popup als Text, Markdown oder HTML."
+  },
+  "tabsFocusAfterCloseName": {
+    "message": "Tab-Fokus nach dem Schließen wählen"
+  },
+  "tabsFocusAfterCloseDescription": {
+    "message": "Wird der aktive Tab geschlossen, wird der Tab links oder rechts davon, der öffnende oder der zuletzt benutzte Tab aktiviert."
+  },
+  "tabsLastUsedName": {
+    "message": "Zum zuletzt benutzten Tab wechseln"
+  },
+  "tabsLastUsedDescription": {
+    "message": "Ein Tastenkürzel wechselt zurück zum zuvor benutzten Tab."
+  },
+  "tabsMoveWindowName": {
+    "message": "Tabs zwischen Fenstern verschieben"
+  },
+  "tabsMoveWindowDescription": {
+    "message": "Verschiebt ausgewählte Tabs über das Popup der Symbolleiste in ein neues oder ein anderes normales Fenster."
+  },
+  "tabsNewPositionName": {
+    "message": "Position neuer Tabs wählen"
+  },
+  "tabsNewPositionDescription": {
+    "message": "Öffnet neue Tabs neben dem aktuellen Tab, am Ende oder am Anfang."
+  },
+  "sidebarCompactRowHeight": {
+    "message": "Zeilenhöhe in Pixeln (24 bis 48)"
+  },
+  "tabGroupsExportTitle": {
+    "message": "Gruppe als Links kopieren"
+  },
+  "tabGroupsExportMarkdown": {
+    "message": "Markdown kopieren"
+  },
+  "tabGroupsExportHtml": {
+    "message": "HTML kopieren"
+  },
+  "tabGroupsUnloadTitle": {
+    "message": "Gruppe entladen"
+  },
+  "unloadAction": {
+    "message": "Entladen"
+  },
+  "savedSessionsTitle": {
+    "message": "Gespeicherte Sitzungen"
+  },
+  "recentlyClosedTitle": {
+    "message": "Kürzlich geschlossene Tabs"
+  },
+  "forgottenTabsDays": {
+    "message": "Tage ohne Nutzung"
+  },
+  "sessionsAutoSaveInterval": {
+    "message": "Minuten zwischen Speicherungen"
+  },
+  "sessionsAutoSaveCopies": {
+    "message": "Aufbewahrte automatische Kopien"
+  },
+  "sessionsSaveAction": {
+    "message": "Alle Fenster als Sitzung speichern"
+  },
+  "tabSnoozeTitle": {
+    "message": "Zurückstellen"
+  },
+  "tabsFocusLabel": {
+    "message": "Fokus nach dem Schließen"
+  },
+  "tabGroupsMergeTitle": {
+    "message": "Gruppen zusammenführen"
+  },
+  "tabDuplicatesIgnoreFragment": {
+    "message": "Teil der Adresse nach # ignorieren"
+  },
+  "tabDuplicatesTitle": {
+    "message": "Doppelte Tabs"
+  },
+  "tabGroupsByDomainMin": {
+    "message": "Mindestzahl an Tabs je Gruppe"
+  },
+  "tabLimitMax": {
+    "message": "Höchstzahl an Tabs"
+  },
+  "tabLimitScope": {
+    "message": "Gezählt pro"
+  },
+  "tabLimitTitle": {
+    "message": "Tab-Limit"
+  },
+  "tabGroupCollapseIdle": {
+    "message": "Minuten Leerlauf"
+  },
+  "tabsLastUsedCrossWindow": {
+    "message": "Auch zwischen Fenstern wechseln"
+  },
+  "tabMuteRulesSites": {
+    "message": "Stummgeschaltete Websites"
+  },
+  "tabGroupsTemplatesLabel": {
+    "message": "Vorlagen, eine pro Zeile: Name | https://a.example https://b.example"
+  },
+  "tabGroupsTemplatesTitle": {
+    "message": "Gruppenvorlagen"
+  },
+  "tabCloseRulesTitle": {
+    "message": "Tabs schließen"
+  },
+  "tabsNewPositionLabel": {
+    "message": "Neue Tabs öffnen"
+  },
+  "tabUnloadInactiveMinutes": {
+    "message": "Minuten ohne Nutzung"
+  },
+  "audibleTitle": {
+    "message": "Tonwiedergabe"
+  },
+  "tabGroupsSearchTitle": {
+    "message": "Gruppen durchsuchen"
+  },
+  "tabGroupsSavedTitle": {
+    "message": "Gespeicherte Gruppen"
+  },
+  "tabGroupsByRulesLabel": {
+    "message": "Regeln, eine pro Zeile (example.com oder example.com/docs/*)"
+  },
+  "moveSelectedTabs": {
+    "message": "Ausgewählte Tabs verschieben"
+  },
+  "mergeAll": {
+    "message": "Alle Fenster zusammenführen"
+  },
+  "mergeUndo": {
+    "message": "Zusammenführen rückgängig"
+  },
+  "tabSortRestore": {
+    "message": "Vorherige Reihenfolge"
+  },
+  "noAudibleTabs": {
+    "message": "Kein Tab gibt Ton wieder."
+  },
+  "untitledTab": {
+    "message": "Unbenannter Tab"
+  },
+  "mute": {
+    "message": "Stummschalten"
+  },
+  "unmute": {
+    "message": "Ton einschalten"
+  },
+  "muted": {
+    "message": "(stummgeschaltet)"
+  },
+  "labelFor": {
+    "message": "$ACTION$: $TAB$",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      },
+      "tab": {
+        "content": "$2"
+      }
+    }
+  },
+  "jumpTo": {
+    "message": "Zu $TAB$ springen",
+    "placeholders": {
+      "tab": {
+        "content": "$1"
+      }
+    }
+  },
+  "jump": {
+    "message": "Anzeigen"
+  },
+  "audibleList": {
+    "message": "Tabs mit Tonwiedergabe"
+  },
+  "tabNotChanged": {
+    "message": "Der Tab konnte nicht geändert werden."
+  },
+  "couldNotReadTabs": {
+    "message": "Die Tabs konnten nicht gelesen werden."
+  },
+  "recentlyClosedNeedsPermission": {
+    "message": "Zum Wiederöffnen sind die Berechtigungen für Sitzungen und Tabs nötig. Funktion aus- und wieder einschalten."
+  },
+  "noClosedTabs": {
+    "message": "Keine geschlossenen Tabs vorhanden."
+  },
+  "couldNotReadClosed": {
+    "message": "Die geschlossenen Tabs konnten nicht gelesen werden."
+  },
+  "reopen": {
+    "message": "Wieder öffnen"
+  },
+  "reopenTab": {
+    "message": "$TAB$ wieder öffnen",
+    "placeholders": {
+      "tab": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabNotReopened": {
+    "message": "Der Tab konnte nicht wieder geöffnet werden."
+  },
+  "mergeNotPrivate": {
+    "message": "Bitte aus einem normalen Fenster öffnen: Private Fenster werden nie zusammengeführt."
+  },
+  "mergedPartly_one": {
+    "message": "$MOVED$ Tab verschoben, $FAILED$ nicht verschiebbar.",
+    "placeholders": {
+      "moved": {
+        "content": "$1"
+      },
+      "failed": {
+        "content": "$2"
+      }
+    }
+  },
+  "mergedPartly_other": {
+    "message": "$MOVED$ Tabs verschoben, $FAILED$ nicht verschiebbar.",
+    "placeholders": {
+      "moved": {
+        "content": "$1"
+      },
+      "failed": {
+        "content": "$2"
+      }
+    }
+  },
+  "mergedAll_one": {
+    "message": "$MOVED$ Tab verschoben.",
+    "placeholders": {
+      "moved": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergedAll_other": {
+    "message": "$MOVED$ Tabs verschoben.",
+    "placeholders": {
+      "moved": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeOnlyOne": {
+    "message": "Nur ein normales Fenster ist offen."
+  },
+  "mergeNoWindow": {
+    "message": "Kein Fenster"
+  },
+  "nothingToUndoSentence": {
+    "message": "Es gibt nichts rückgängig zu machen."
+  },
+  "nothingToUndo": {
+    "message": "Nichts rückgängig zu machen"
+  },
+  "checkingTabs": {
+    "message": "Tabs werden geprüft…"
+  },
+  "labelledAction": {
+    "message": "$ACTION$: $NAME$",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
+  },
+  "keep": {
+    "message": "Behalten"
+  },
+  "keepFailed": {
+    "message": "Die Seite konnte nicht behalten werden."
+  },
+  "keptListFull": {
+    "message": "Die Behalten-Liste ist voll ($LIMIT$). Zuerst eine Seite daraus entfernen.",
+    "placeholders": {
+      "limit": {
+        "content": "$1"
+      }
+    }
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "saveFailed": {
+    "message": "Die Seite konnte nicht gespeichert werden."
+  },
+  "savedListFull": {
+    "message": "Die Liste gespeicherter Seiten ist voll ($LIMIT$). Zuerst eine Seite entfernen.",
+    "placeholders": {
+      "limit": {
+        "content": "$1"
+      }
+    }
+  },
+  "close": {
+    "message": "Schließen"
+  },
+  "closeAsk": {
+    "message": "Schließen?"
+  },
+  "closeAskFor": {
+    "message": "Schließen? $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeAgain": {
+    "message": "Erneut drücken, um $NAME$ zu schließen. Die Seite kann hier wieder geöffnet werden.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "keptProtected": {
+    "message": "Behalten: Der Tab ist gesperrt, hat ungespeicherte Eingaben oder ist keine Webseite."
+  },
+  "closeFailed": {
+    "message": "Der Tab konnte nicht geschlossen werden."
+  },
+  "pageSaved": {
+    "message": "$NAME$ (gespeichert)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "pageNotSaved": {
+    "message": "$NAME$ (nicht gespeichert)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reopenClosedTabs": {
+    "message": "Geschlossene Tabs wieder öffnen"
+  },
+  "reopenedTabs": {
+    "message": "Wieder geöffnete Tabs: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reopenFailed": {
+    "message": "Die Tabs konnten nicht wieder geöffnet werden."
+  },
+  "open": {
+    "message": "Öffnen"
+  },
+  "openFailed": {
+    "message": "Die Seite konnte nicht geöffnet werden."
+  },
+  "remove": {
+    "message": "Entfernen"
+  },
+  "removeFailed": {
+    "message": "Die Seite konnte nicht entfernt werden."
+  },
+  "stopKeeping": {
+    "message": "Nicht mehr behalten"
+  },
+  "keptChangeFailed": {
+    "message": "Die Behalten-Liste konnte nicht geändert werden."
+  },
+  "forgottenDaysLabel": {
+    "message": "Unbenutzt seit mehr als (Tagen) "
+  },
+  "forgottenDaysInvalid": {
+    "message": "Eine ganze Zahl von Tagen von 1 bis 3650 eingeben."
+  },
+  "forgottenDaysFailed": {
+    "message": "Die Anzahl der Tage konnte nicht gespeichert werden."
+  },
+  "noForgottenTabs": {
+    "message": "Keine vergessenen Tabs."
+  },
+  "forgottenNoPermission": {
+    "message": "Foxtra darf die Tabs nicht sehen. In der Add-on-Verwaltung für Foxtra „Auf Browsertabs zugreifen“ erlauben."
+  },
+  "savedPages": {
+    "message": "Gespeicherte Seiten"
+  },
+  "keptPages": {
+    "message": "Behaltene Seiten"
+  },
+  "forgottenCheckFailed": {
+    "message": "Die Tabs konnten nicht geprüft werden."
+  },
+  "snoozeBringBack": {
+    "message": "Zurückholen am "
+  },
+  "snoozeThis": {
+    "message": "Diesen Tab zurückstellen"
+  },
+  "snoozeFuture": {
+    "message": "Bitte einen Zeitpunkt in der Zukunft wählen."
+  },
+  "notSnoozed": {
+    "message": "Nicht zurückgestellt: $REASON$.",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "snoozed": {
+    "message": "Zurückgestellt."
+  },
+  "snoozedItem": {
+    "message": "$TITLE$ ($URL$), zurück am $TIME$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "url": {
+        "content": "$2"
+      },
+      "time": {
+        "content": "$3"
+      }
+    }
+  },
+  "openNow": {
+    "message": "Jetzt öffnen: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "opened": {
+    "message": "Geöffnet."
+  },
+  "snoozePrivate": {
+    "message": "Private Tabs können nicht zurückgestellt werden"
+  },
+  "snoozeNotWeb": {
+    "message": "Nur Webseiten können zurückgestellt werden"
+  },
+  "snoozePast": {
+    "message": "Der Zeitpunkt muss in der Zukunft liegen"
+  },
+  "snoozeLocked": {
+    "message": "Dieser Tab ist gesperrt"
+  },
+  "snoozeUnsaved": {
+    "message": "Dieser Tab hat ungespeicherte Formulareingaben"
+  },
+  "groupCopied": {
+    "message": "$NAME$ kopiert. Tabs: $COUNT$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "noTabGroups": {
+    "message": "Keine Tab-Gruppen."
+  },
+  "groupUnloaded": {
+    "message": "Entladene Tabs: $COUNT$. Unverändert: $KEPT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "kept": {
+        "content": "$2"
+      }
+    }
+  },
+  "restoreContainer": {
+    "message": "Tab-Umgebung $CONTAINER$ nicht nutzbar, in der Standardumgebung geöffnet",
+    "placeholders": {
+      "container": {
+        "content": "$1"
+      }
+    }
+  },
+  "restorePin": {
+    "message": "konnte nicht angeheftet werden: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "restoreGroup": {
+    "message": "Gruppe „$GROUP$“ konnte nicht wiederhergestellt werden: $ERROR$",
+    "placeholders": {
+      "group": {
+        "content": "$1"
+      },
+      "error": {
+        "content": "$2"
+      }
+    }
+  },
+  "restoreBusy": {
+    "message": "Diese Sitzung wird bereits wiederhergestellt"
+  },
+  "restoreUnknown": {
+    "message": "Keine gespeicherte Sitzung hat diese Kennung"
+  },
+  "restoreUnreadable": {
+    "message": "Die gespeicherte Sitzung kann nicht gelesen werden"
+  },
+  "restoreNoWindow": {
+    "message": "Firefox hat kein neues Fenster zurückgegeben"
+  },
+  "restored": {
+    "message": "Wiederhergestellt. Fenster: $WINDOWS$, Tabs: $TABS$.",
+    "placeholders": {
+      "windows": {
+        "content": "$1"
+      },
+      "tabs": {
+        "content": "$2"
+      }
+    }
+  },
+  "lastRestore": {
+    "message": "Letzte Wiederherstellung: $REPORT$",
+    "placeholders": {
+      "report": {
+        "content": "$1"
+      }
+    }
+  },
+  "noSavedSessions": {
+    "message": "Keine gespeicherten Sitzungen."
+  },
+  "restoreSession": {
+    "message": "Sitzung vom $TIME$ wiederherstellen",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "restoreSessionAuto": {
+    "message": "Sitzung vom $TIME$ wiederherstellen (automatisch)",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "saveNothing": {
+    "message": "Kein normales Fenster mit Tabs zum Speichern"
+  },
+  "savedSession": {
+    "message": "Gespeichert. Fenster: $WINDOWS$, Tabs: $TABS$.",
+    "placeholders": {
+      "windows": {
+        "content": "$1"
+      },
+      "tabs": {
+        "content": "$2"
+      }
+    }
+  },
+  "groupsChanged": {
+    "message": "Diese Gruppen haben sich geändert"
+  },
+  "mergeConfirmNeeded": {
+    "message": "Verschieben zwischen Fenstern bestätigen"
+  },
+  "groupsMerged": {
+    "message": "Zusammengeführt. Verschobene Tabs: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "groupsUndone": {
+    "message": "Rückgängig gemacht. Zurückverschobene Tabs: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "mergeRow": {
+    "message": "$TITLE$ ($COUNT$ Gruppen)",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "mergeRowAcross": {
+    "message": "$TITLE$ ($COUNT$ Gruppen, fensterübergreifend)",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "merge": {
+    "message": "Zusammenführen"
+  },
+  "lastMerge": {
+    "message": "Letztes Zusammenführen"
+  },
+  "undo": {
+    "message": "Rückgängig"
+  },
+  "noSameNameGroups": {
+    "message": "Keine gleichnamigen Gruppen."
+  },
+  "noDuplicates": {
+    "message": "Keine doppelten Tabs."
+  },
+  "switchToCopy": {
+    "message": "Zu Kopie $NUMBER$ wechseln: $TAB$",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      },
+      "tab": {
+        "content": "$2"
+      }
+    }
+  },
+  "reopenDuplicates": {
+    "message": "Geschlossene Duplikate wieder öffnen"
+  },
+  "closeExtraCopies": {
+    "message": "Überzählige Kopien schließen ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closedTabs": {
+    "message": "Geschlossene Tabs: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabLimitNoticeTitle": {
+    "message": "$COUNT$ Tabs offen, das Limit ist $LIMIT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
+  "tabLimitNoticeMessage": {
+    "message": "Nichts wurde geschlossen. Die Foxtra-Schaltfläche in der Symbolleiste listet Tabs zum Schließen auf."
+  },
+  "tabLimitStatus": {
+    "message": "Offen: $OPEN$. Limit: $LIMIT$.",
+    "placeholders": {
+      "open": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
+  "tabLimitReopen": {
+    "message": "Für das Limit geschlossene Tabs wieder öffnen"
+  },
+  "closed": {
+    "message": "Geschlossen."
+  },
+  "notClosed": {
+    "message": "Nicht geschlossen."
+  },
+  "templateChanged": {
+    "message": "Diese Vorlage hat sich geändert"
+  },
+  "noTemplates": {
+    "message": "Noch keine Vorlagen. Auf der Einstellungsseite hinzufügen."
+  },
+  "groupGone": {
+    "message": "Diese Gruppe gibt es nicht mehr"
+  },
+  "groupPrivate": {
+    "message": "Private Gruppen werden nie gespeichert"
+  },
+  "groupSaved": {
+    "message": "Gespeichert. Tabs: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "savedGroupGone": {
+    "message": "Diese gespeicherte Gruppe gibt es nicht mehr"
+  },
+  "deleted": {
+    "message": "Gelöscht."
+  },
+  "savedGroupRow": {
+    "message": "Gespeichert: $NAME$ ($COUNT$)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "delete": {
+    "message": "Löschen"
+  },
+  "noTabGroupsYet": {
+    "message": "Noch keine Tab-Gruppen."
+  },
+  "noActiveTab": {
+    "message": "Kein aktiver Tab"
+  },
+  "lockThis": {
+    "message": "Diesen Tab sperren"
+  },
+  "unlockThis": {
+    "message": "Diesen Tab entsperren"
+  },
+  "alreadyLocked": {
+    "message": "Dieser Tab ist gesperrt."
+  },
+  "notLocked": {
+    "message": "Dieser Tab ist nicht gesperrt."
+  },
+  "tabLocked": {
+    "message": "Tab gesperrt."
+  },
+  "tabUnlocked": {
+    "message": "Tab entsperrt."
+  },
+  "duplicateNoticeTitle": {
+    "message": "Diese Seite ist bereits geöffnet"
+  },
+  "duplicateNoticeMessage": {
+    "message": "Klicken, um zum Tab mit dieser Seite zu wechseln."
+  },
+  "tabSearchNeedsPermission": {
+    "message": "Die Suche braucht die Tab-Berechtigung. Funktion aus- und wieder einschalten, um sie zu erteilen."
+  },
+  "tabSearchLabel": {
+    "message": "Offene Tabs nach Titel oder Adresse durchsuchen"
+  },
+  "matchingTabs": {
+    "message": "Passende Tabs"
+  },
+  "switchFailed": {
+    "message": "Wechsel zu diesem Tab nicht möglich."
+  },
+  "tabsFound_one": {
+    "message": "$COUNT$ Tab gefunden",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabsFound_other": {
+    "message": "$COUNT$ Tabs gefunden",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "noTabsMatch": {
+    "message": "Keine passenden Tabs"
+  },
+  "loadingTabs": {
+    "message": "Tabs werden geladen…"
+  },
+  "groupSearchLabel": {
+    "message": "Tabs in Gruppen suchen"
+  },
+  "groupSearchRow": {
+    "message": "$TAB$ ($GROUP$)",
+    "placeholders": {
+      "tab": {
+        "content": "$1"
+      },
+      "group": {
+        "content": "$2"
+      }
+    }
+  },
+  "tabIsGone": {
+    "message": "Diesen Tab gibt es nicht mehr."
+  },
+  "resultCount": {
+    "message": "Ergebnisse: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "groupsSorted": {
+    "message": "Sortierte Gruppen: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sortGroupsByName": {
+    "message": "Tab-Gruppen nach Name sortieren"
+  },
+  "sortGroupsByUse": {
+    "message": "Tab-Gruppen nach letzter Nutzung sortieren"
+  },
+  "sortGroupsBySize": {
+    "message": "Tab-Gruppen nach Größe sortieren"
+  },
+  "noSortToUndo": {
+    "message": "In diesem Fenster gibt es nichts rückgängig zu machen."
+  },
+  "noSortWindow": {
+    "message": "Kein Fenster zum Sortieren."
+  },
+  "nothingToRestore": {
+    "message": "Noch nichts wiederherzustellen: Zuerst dieses Fenster sortieren."
+  },
+  "sortByTitle": {
+    "message": "Nach Titel sortieren"
+  },
+  "sortByDomain": {
+    "message": "Nach Domain sortieren"
+  },
+  "sortByLastUse": {
+    "message": "Nach letzter Nutzung sortieren"
+  },
+  "copyNeedsAccess": {
+    "message": "Zum Kopieren dieser Funktion den Tab-Zugriff erlauben."
+  },
+  "copyNothing": {
+    "message": "Keine Tabs zum Kopieren."
+  },
+  "copyNotRead": {
+    "message": "Die Tabs wurden beim Öffnen des Popups nicht gelesen."
+  },
+  "copySelectedText": {
+    "message": "Ausgewählte Tabs als Text kopieren"
+  },
+  "copySelectedMarkdown": {
+    "message": "Ausgewählte Tabs als Markdown kopieren"
+  },
+  "copySelectedHtml": {
+    "message": "Ausgewählte Tabs als HTML kopieren"
+  },
+  "copyWindowText": {
+    "message": "Tabs dieses Fensters als Text kopieren"
+  },
+  "copyWindowMarkdown": {
+    "message": "Tabs dieses Fensters als Markdown kopieren"
+  },
+  "copyWindowHtml": {
+    "message": "Tabs dieses Fensters als HTML kopieren"
+  },
+  "noIdReturned": {
+    "message": "Der Browser hat keine Kennung zurückgegeben."
+  },
+  "tabDidNotMove": {
+    "message": "Ein Tab wurde nicht verschoben."
+  },
+  "noSelectedTabs": {
+    "message": "Keine Tabs ausgewählt."
+  },
+  "moveFromNormal": {
+    "message": "Tabs können nur aus einem normalen Fenster verschoben werden."
+  },
+  "windowIncompatible": {
+    "message": "Dieses Fenster kann diese Tabs nicht aufnehmen."
+  },
+  "targetWindow": {
+    "message": "Zielfenster "
+  },
+  "undoLastMove": {
+    "message": "Letztes Verschieben rückgängig"
+  },
+  "newWindow": {
+    "message": "Neues Fenster"
+  },
+  "windowNumber": {
+    "message": "Fenster $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      }
+    }
+  },
+  "windowsNotListed": {
+    "message": "Die Fenster konnten nicht aufgelistet werden."
+  },
+  "moving": {
+    "message": "Wird verschoben…"
+  },
+  "movedTabs_one": {
+    "message": "$COUNT$ Tab verschoben.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "movedTabs_other": {
+    "message": "$COUNT$ Tabs verschoben.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveFailed": {
+    "message": "Nicht alle Tabs konnten verschoben werden. „Rückgängig“ stellt sie wieder her."
+  },
+  "undoing": {
+    "message": "Wird rückgängig gemacht…"
+  },
+  "tabsRestored": {
+    "message": "Tabs wiederhergestellt."
+  },
+  "reasonActive": {
+    "message": "aktiv"
+  },
+  "reasonRestricted": {
+    "message": "keine Webseite"
+  },
+  "reasonLocked": {
+    "message": "gesperrt"
+  },
+  "reasonUnsavedForm": {
+    "message": "ungespeichertes Formular"
+  },
+  "reasonUnloaded": {
+    "message": "bereits entladen"
+  },
+  "reasonPinned": {
+    "message": "angeheftet"
+  },
+  "reasonAudible": {
+    "message": "mit Tonwiedergabe"
+  },
+  "unloadNoneSelected": {
+    "message": "Keine Tabs ausgewählt."
+  },
+  "unloadNoOthers": {
+    "message": "Keine anderen Tabs zum Entladen."
+  },
+  "unloadFailed": {
+    "message": "Entladen fehlgeschlagen. Siehe Fehlerprotokoll."
+  },
+  "reasonCount": {
+    "message": "$COUNT$ $REASON$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "unloadedKept": {
+    "message": "Entladen: $COUNT$, behalten: $KEPT$ ($DETAIL$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "kept": {
+        "content": "$2"
+      },
+      "detail": {
+        "content": "$3"
+      }
+    }
+  },
+  "unloadedCount": {
+    "message": "Entladen: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "unloadSelected": {
+    "message": "Ausgewählte Tabs entladen"
+  },
+  "unloadOthers": {
+    "message": "Alle anderen Tabs entladen"
+  },
+  "closeRuleLeft_one": {
+    "message": "$COUNT$ Tab links schließen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRuleLeft_other": {
+    "message": "$COUNT$ Tabs links schließen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRuleRight_one": {
+    "message": "$COUNT$ Tab rechts schließen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRuleRight_other": {
+    "message": "$COUNT$ Tabs rechts schließen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRuleDomain_one": {
+    "message": "$COUNT$ Tab derselben Domain schließen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRuleDomain_other": {
+    "message": "$COUNT$ Tabs derselben Domain schließen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRuleUnused_one": {
+    "message": "$COUNT$ Tab schließen, seit $DAYS$ unbenutzt",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "days": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRuleUnused_other": {
+    "message": "$COUNT$ Tabs schließen, seit $DAYS$ unbenutzt",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "days": {
+        "content": "$2"
+      }
+    }
+  },
+  "unusedDays_one": {
+    "message": "$COUNT$ Tag",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "unusedDays_other": {
+    "message": "$COUNT$ Tagen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reopenClosedByRule": {
+    "message": "Nach Regel geschlossene Tabs wieder öffnen"
+  },
+  "restrictedDomain": {
+    "message": "(geschützt)"
+  },
+  "ageUnderHour": {
+    "message": "Unter 1 Stunde"
+  },
+  "ageUnderDay": {
+    "message": "1 bis 24 Stunden"
+  },
+  "ageUnderWeek": {
+    "message": "1 bis 7 Tage"
+  },
+  "ageOverWeek": {
+    "message": "Über 7 Tage"
+  },
+  "ageUnknown": {
+    "message": "Unbekannt"
+  },
+  "countRow": {
+    "message": "$LABEL$: $COUNT$",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "countingTabs": {
+    "message": "Tabs werden gezählt…"
+  },
+  "openTabs": {
+    "message": "Offene Tabs: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "byDomain": {
+    "message": "Nach Domain"
+  },
+  "byWindow": {
+    "message": "Nach Fenster"
+  },
+  "byAge": {
+    "message": "Nach Alter"
+  },
+  "countFailed": {
+    "message": "Die Tabs konnten nicht gezählt werden."
+  },
+  "safeMode": {
+    "message": "Abgesicherter Modus"
+  },
+  "safeModeStop": {
+    "message": "Alle Funktionen anhalten"
+  },
+  "safeModeHint": {
+    "message": "Abgesicherten Modus ausschalten, um die ausgewählten Funktionen zurückzubekommen."
+  },
+  "safeModeFailed": {
+    "message": "Der abgesicherte Modus konnte nicht gelesen oder geändert werden. Seite neu laden und erneut versuchen."
+  },
+  "diagnostics": {
+    "message": "Diagnose"
+  },
+  "diagnosticsIntro": {
+    "message": "Version, eingeschaltete Funktionen und letzte Fehler. Nichts wird irgendwohin gesendet. Den Text vor dem Kopieren prüfen."
+  },
+  "diagnosticsReport": {
+    "message": "Bericht"
+  },
+  "diagnosticsCopy": {
+    "message": "Bericht kopieren"
+  },
+  "diagnosticsCopied": {
+    "message": "Kopiert."
+  },
+  "diagnosticsCopyFailed": {
+    "message": "Kopieren nicht möglich. Den Text im Feld markieren und selbst kopieren."
+  },
+  "diagnosticsNoErrors": {
+    "message": "Keine aktuellen Fehler."
+  },
+  "diagnosticsReadFailed": {
+    "message": "Der Bericht konnte nicht gelesen werden. Seite neu laden und erneut versuchen."
+  },
+  "syncTitle": {
+    "message": "Firefox Sync"
+  },
+  "syncIntro": {
+    "message": "Synchronisiert über das Firefox-Konto, welche Funktionen eingeschaltet sind, ihre Einstellungen und die Website-Regeln (die Websites nennen). Beim Einschalten werden die Einstellungen hier durch die synchronisierten ersetzt, nach einer Sicherung. Spätere Änderungen gelten in beide Richtungen; haben zwei Geräte dieselbe Einstellung geändert, gewinnt die bereits synchronisierte. Gespeicherte Sitzungen werden nicht synchronisiert."
+  },
+  "syncToggle": {
+    "message": "Einstellungen synchronisieren"
+  },
+  "setByOrganization": {
+    "message": "Von der Organisation festgelegt."
+  },
+  "on": {
+    "message": "Ein"
+  },
+  "off": {
+    "message": "Aus"
+  },
+  "siteRules": {
+    "message": "Website-Regeln"
+  },
+  "siteRulesIntro": {
+    "message": "Eine Regel gilt für eine Domain und alle Subdomains. Die genaueste Regel gewinnt."
+  },
+  "siteRulesNone": {
+    "message": "Noch keine Funktion verwendet Website-Regeln."
+  },
+  "domain": {
+    "message": "Domain"
+  },
+  "ruleAllow": {
+    "message": "Erlauben"
+  },
+  "ruleBlock": {
+    "message": "Blockieren"
+  },
+  "ruleLabel": {
+    "message": "Regel"
+  },
+  "addRule": {
+    "message": "Regel hinzufügen"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "edit": {
+    "message": "Bearbeiten"
+  },
+  "saveRule": {
+    "message": "Regel speichern"
+  },
+  "ruleRemoveFailed": {
+    "message": "Diese Regel konnte nicht entfernt werden."
+  },
+  "ruleSaved": {
+    "message": "Regel gespeichert."
+  },
+  "ruleSaveFailed": {
+    "message": "Diese Regel konnte nicht gespeichert werden."
+  },
+  "ruleAllowed": {
+    "message": "Erlaubt"
+  },
+  "ruleBlocked": {
+    "message": "Blockiert"
+  },
+  "domainMissing": {
+    "message": "Eine Domain eingeben, zum Beispiel example.com."
+  },
+  "domainOnly": {
+    "message": "Nur die Domain eingeben, ohne Protokoll, Pfad oder Port."
+  },
+  "domainInvalid": {
+    "message": "Das ist keine gültige Domain."
+  },
+  "domainTaken": {
+    "message": "Für diese Domain gibt es schon eine Regel."
+  },
+  "editRuleFor": {
+    "message": "Regel für $NAME$ bearbeiten",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "removeRuleFor": {
+    "message": "Regel für $NAME$ entfernen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "profiles": {
+    "message": "Profile"
+  },
+  "profilesIntro": {
+    "message": "Ein Profil merkt sich die eingeschalteten Funktionen, ihre Einstellungen und Website-Regeln. Änderungen gehören zum verwendeten Profil."
+  },
+  "profileNewName": {
+    "message": "Name des neuen Profils "
+  },
+  "profileCreate": {
+    "message": "Aus aktuellen Einstellungen erstellen"
+  },
+  "profileCreated": {
+    "message": "Profil erstellt und in Verwendung."
+  },
+  "profileRenamePrompt": {
+    "message": "Neuer Name für das Profil"
+  },
+  "profileDeleted": {
+    "message": "Profil gelöscht."
+  },
+  "profilesNone": {
+    "message": "Noch keine Profile."
+  },
+  "profileInUse": {
+    "message": "$NAME$ (in Verwendung)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileSwitchTo": {
+    "message": "Wechseln"
+  },
+  "profileSwitchToName": {
+    "message": "Zu Profil $NAME$ wechseln",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileRename": {
+    "message": "Umbenennen"
+  },
+  "profileRenameName": {
+    "message": "Profil $NAME$ umbenennen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileDeleteName": {
+    "message": "Profil $NAME$ löschen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileNowUsing": {
+    "message": "Jetzt aktiv: $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileDeleteConfirm": {
+    "message": "Profil $NAME$ löschen? Die gespeicherten Einstellungen gehen verloren.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupBeforeImport": {
+    "message": "vor einem Import"
+  },
+  "backupBeforeMigration": {
+    "message": "vor der Umwandlung durch ein Update"
+  },
+  "backupBeforeProfile": {
+    "message": "vor einem Profilwechsel"
+  },
+  "backupBeforeReset": {
+    "message": "vor einem Zurücksetzen"
+  },
+  "backupBeforeRestore": {
+    "message": "vor dem Wiederherstellen einer Sicherung"
+  },
+  "backupBeforeSync": {
+    "message": "vor der ersten Synchronisierung"
+  },
+  "backups": {
+    "message": "Sicherungen"
+  },
+  "backupsIntro": {
+    "message": "Die letzten $COUNT$ Kopien der Einstellungen, angelegt bevor sie ersetzt wurden. Beim Wiederherstellen werden auch die aktuellen Einstellungen gesichert. Gespeicherte Sitzungen gehören nicht dazu.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupLabel": {
+    "message": "$TIME$, $REASON$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "restore": {
+    "message": "Wiederherstellen"
+  },
+  "backupRestored": {
+    "message": "Sicherung wiederhergestellt."
+  },
+  "restoreBackupFrom": {
+    "message": "Sicherung von $BACKUP$ wiederherstellen",
+    "placeholders": {
+      "backup": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupsNone": {
+    "message": "Noch keine Sicherungen."
+  },
+  "restoreBackupFailed": {
+    "message": "Die Sicherung konnte nicht wiederhergestellt werden. Nichts wurde geändert. Seite neu laden und erneut versuchen."
+  },
+  "importFailed": {
+    "message": "Die Einstellungen konnten nicht importiert werden. Nichts wurde geändert. Seite neu laden und erneut versuchen."
+  },
+  "readFileFailed": {
+    "message": "Die Datei konnte nicht gelesen werden. Nichts wurde geändert. Seite neu laden und erneut versuchen."
+  },
+  "clearCacheFailed": {
+    "message": "Die zwischengespeicherten Daten konnten nicht gelöscht werden. Nichts wurde geändert. Seite neu laden und erneut versuchen."
+  },
+  "createProfileFailed": {
+    "message": "Das Profil konnte nicht erstellt werden. Nichts wurde geändert. Seite neu laden und erneut versuchen."
+  },
+  "switchProfileFailed": {
+    "message": "Das Profil konnte nicht gewechselt werden. Nichts wurde geändert. Seite neu laden und erneut versuchen."
+  },
+  "renameProfileFailed": {
+    "message": "Das Profil konnte nicht umbenannt werden. Nichts wurde geändert. Seite neu laden und erneut versuchen."
+  },
+  "deleteProfileFailed": {
+    "message": "Das Profil konnte nicht gelöscht werden. Nichts wurde geändert. Seite neu laden und erneut versuchen."
+  },
+  "changeSyncFailed": {
+    "message": "Die Synchronisierung konnte nicht geändert werden. Nichts wurde geändert. Seite neu laden und erneut versuchen."
+  },
+  "resetFailed": {
+    "message": "Die Einstellungen konnten nicht zurückgesetzt werden. Nichts wurde geändert. Seite neu laden und erneut versuchen."
+  },
+  "importTitle": {
+    "message": "Einstellungen importieren"
+  },
+  "importIntro": {
+    "message": "Eine mit „Einstellungen exportieren“ erstellte Datei wählen. Vor der Bestätigung ändert sich nichts, Einstellungen, die nicht in der Datei stehen, bleiben, und die aktuellen werden vorher gesichert."
+  },
+  "importFileLabel": {
+    "message": "Einstellungsdatei "
+  },
+  "importApply": {
+    "message": "Änderungen übernehmen"
+  },
+  "importDone": {
+    "message": "Einstellungen importiert."
+  },
+  "nothingChanged": {
+    "message": "Nichts wurde geändert."
+  },
+  "importTooLarge": {
+    "message": "Die Datei ist zu groß für eine Einstellungsdatei."
+  },
+  "importNoDifference": {
+    "message": "Die Datei entspricht den Einstellungen. Es gibt nichts zu importieren."
+  },
+  "importCheck": {
+    "message": "Die Änderungen unten prüfen, dann übernehmen oder abbrechen."
+  },
+  "importRefused": {
+    "message": "$ERROR$ Nichts wurde geändert.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "importNotJson": {
+    "message": "Das ist keine JSON-Datei."
+  },
+  "importNotFoxtra": {
+    "message": "Das ist keine Foxtra-Einstellungsdatei."
+  },
+  "importNewer": {
+    "message": "Diese Datei stammt von einer neueren Foxtra-Version. Zuerst Foxtra aktualisieren."
+  },
+  "importNotConverted": {
+    "message": "Die Datei konnte nicht in das aktuelle Format umgewandelt werden."
+  },
+  "importBadValue": {
+    "message": "Die Datei enthält einen ungültigen Wert für „$KEY$“.",
+    "placeholders": {
+      "key": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteRulesOf": {
+    "message": "$FEATURE$: Website-Regeln",
+    "placeholders": {
+      "feature": {
+        "content": "$1"
+      }
+    }
+  },
+  "importChanges": {
+    "message": "Ändert $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "importSwitchesOn": {
+    "message": "Schaltet $NAME$ ein",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "importSwitchesOff": {
+    "message": "Schaltet $NAME$ aus",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "importIgnored": {
+    "message": "Ignoriert Einträge, die diese Version nicht kennt: $ENTRIES$",
+    "placeholders": {
+      "entries": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportIntro": {
+    "message": "Die Datei enthält die eingeschalteten Funktionen, ihre Einstellungen und Website-Regeln. Sonst nichts, also keine gespeicherten Tabs, Sitzungen, Notizen oder Protokolle."
+  },
+  "exportTitle": {
+    "message": "Einstellungen exportieren"
+  },
+  "exportPrivate": {
+    "message": "Diese Einstellungen sind eventuell privat. Sie werden mit exportiert, wenn sie nicht abgewählt werden:"
+  },
+  "exportNothingPrivate": {
+    "message": "Keine Einstellungen wirken privat."
+  },
+  "exportNotConverted": {
+    "message": "Die Einstellungen sind noch nicht in das neue Format umgewandelt und können daher nicht exportiert werden. Firefox neu starten und erneut versuchen."
+  },
+  "exportListChanged": {
+    "message": "Die Liste hat sich geändert. Bitte prüfen und erneut exportieren."
+  },
+  "exportStarted": {
+    "message": "Export gestartet."
+  },
+  "exportFailed": {
+    "message": "Die Einstellungen konnten nicht exportiert werden. Seite neu laden und erneut versuchen."
+  },
+  "exportButton": {
+    "message": "Einstellungen in Datei exportieren"
+  },
+  "resetSwitchedOff": {
+    "message": "$NAME$ wird ausgeschaltet",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "resetChoice": {
+    "message": "$NAME$: eigene Auswahl",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "resetCount": {
+    "message": "$NAME$: insgesamt $COUNT$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "reset": {
+    "message": "Zurücksetzen"
+  },
+  "resetIntro": {
+    "message": "Zurück zu den Standardwerten: Funktionen aus, Einstellungen und Website-Regeln gelöscht. Gespeicherte Sitzungen und andere Daten bleiben erhalten."
+  },
+  "resetWhat": {
+    "message": "Was zurücksetzen "
+  },
+  "resetEverything": {
+    "message": "Alles"
+  },
+  "resetNothing": {
+    "message": "$WHAT$: bereits auf Standard.",
+    "placeholders": {
+      "what": {
+        "content": "$1"
+      }
+    }
+  },
+  "resetAlsoProfile": {
+    "message": " Das ändert auch das verwendete Profil, $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "resetAlsoSync": {
+    "message": " Auch die anderen synchronisierten Geräte werden zurückgesetzt."
+  },
+  "resetQuestion": {
+    "message": "$WHAT$ zurücksetzen? Verloren geht:\n\n$LOST$\n\nDie aktuellen Einstellungen werden vorher gesichert.$ALSO$",
+    "placeholders": {
+      "what": {
+        "content": "$1"
+      },
+      "lost": {
+        "content": "$2"
+      },
+      "also": {
+        "content": "$3"
+      }
+    }
+  },
+  "resetDone": {
+    "message": "$WHAT$: auf Standard zurückgesetzt.",
+    "placeholders": {
+      "what": {
+        "content": "$1"
+      }
+    }
+  },
+  "sizeBytes_one": {
+    "message": "$SIZE$ Byte",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "sizeBytes_other": {
+    "message": "$SIZE$ Bytes",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "sizeKilobytes": {
+    "message": "$SIZE$ KB",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageTitle": {
+    "message": "Speichernutzung"
+  },
+  "usageIntro": {
+    "message": "Ungefähre Größe der auf diesem Computer gespeicherten Daten. Beim Löschen zwischengespeicherter Daten bleiben Einstellungen und gespeicherte Daten erhalten."
+  },
+  "usageRow": {
+    "message": "$NAME$: $SIZE$ ",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "clearCache": {
+    "message": "Zwischenspeicher leeren"
+  },
+  "cacheCleared": {
+    "message": "Zwischenspeicher von $NAME$ geleert.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "clearCacheOf": {
+    "message": "Zwischenspeicher von $NAME$ leeren",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageSelf": {
+    "message": "Foxtra selbst (Sicherungen, Profile, Protokolle)"
+  },
+  "badgeLabel": {
+    "message": "Zähler am Symbol anzeigen"
+  },
+  "savedName": {
+    "message": "$NAME$ gespeichert.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "saveSettingFailed": {
+    "message": "Diese Einstellung konnte nicht gespeichert werden."
+  },
+  "undoDone": {
+    "message": "Änderung rückgängig gemacht."
+  },
+  "undoSkipped": {
+    "message": "Einstellung wurde anderswo geändert, nicht rückgängig gemacht."
+  },
+  "undoFailed": {
+    "message": "Die Änderung konnte nicht rückgängig gemacht werden."
+  },
+  "changelogLink": {
+    "message": "Neues in Foxtra"
+  },
+  "changelogNew": {
+    "message": " Neu in diesem Update"
+  },
+  "changelogNothing": {
+    "message": "Nichts Neues vorhanden."
+  },
+  "changelogFailed": {
+    "message": "Die Änderungen konnten nicht angezeigt werden."
+  },
+  "switchOnFailed": {
+    "message": "$FEATURE$ konnte nicht eingeschaltet werden.",
+    "placeholders": {
+      "feature": {
+        "content": "$1"
+      }
+    }
+  },
+  "switchOffFailed": {
+    "message": "$FEATURE$ konnte nicht ausgeschaltet werden.",
+    "placeholders": {
+      "feature": {
+        "content": "$1"
+      }
+    }
+  },
+  "permissionNotRemoved": {
+    "message": "Firefox hat eine Berechtigung von $FEATURE$ nicht entfernt.",
+    "placeholders": {
+      "feature": {
+        "content": "$1"
+      }
+    }
+  },
+  "permissionRemoveFailed": {
+    "message": "Eine Berechtigung von $FEATURE$ konnte nicht entfernt werden.",
+    "placeholders": {
+      "feature": {
+        "content": "$1"
+      }
+    }
+  },
+  "grantAgain": {
+    "message": "Berechtigung erneut erteilen"
+  },
+  "stateByOrganization": {
+    "message": "$STATE$, von der Organisation festgelegt",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "stateReadFailed": {
+    "message": "Der aktuelle Zustand konnte nicht gelesen werden. Seite neu laden und erneut versuchen."
+  },
+  "unknownFeature": {
+    "message": "Keine Funktion namens „$NAME$“. Alle Einstellungen werden angezeigt.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoryOther": {
+    "message": "Sonstiges"
+  },
+  "stoppedSafeMode": {
+    "message": "Angehalten. Der abgesicherte Modus ist ein."
+  },
+  "stoppedNeeds": {
+    "message": "Angehalten. Benötigt: $NEEDS$.",
+    "placeholders": {
+      "needs": {
+        "content": "$1"
+      }
+    }
+  },
+  "searchMatches_one": {
+    "message": "$COUNT$ passende Einstellung.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "searchMatches_other": {
+    "message": "$COUNT$ passende Einstellungen.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "searchNoMatch": {
+    "message": "Keine Einstellung passt zu „$QUERY$“.",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "chooseOnOff": {
+    "message": "Ein oder aus wählen."
+  },
+  "enterValue": {
+    "message": "Einen Wert eingeben."
+  },
+  "chooseListed": {
+    "message": "Eine der aufgeführten Optionen wählen."
+  },
+  "enterNumber": {
+    "message": "Eine Zahl eingeben."
+  },
+  "enterNumberRange": {
+    "message": "Eine Zahl von $MIN$ bis $MAX$ eingeben.",
+    "placeholders": {
+      "min": {
+        "content": "$1"
+      },
+      "max": {
+        "content": "$2"
+      }
+    }
+  },
+  "enterNumberMin": {
+    "message": "Eine Zahl von mindestens $MIN$ eingeben.",
+    "placeholders": {
+      "min": {
+        "content": "$1"
+      }
+    }
+  },
+  "enterNumberMax": {
+    "message": "Eine Zahl von höchstens $MAX$ eingeben.",
+    "placeholders": {
+      "max": {
+        "content": "$1"
+      }
+    }
+  },
+  "badFormat": {
+    "message": "Entspricht nicht dem erwarteten Format."
+  },
+  "listedTwice": {
+    "message": "„$ITEM$“ ist mehrfach aufgeführt.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemBadFormat": {
+    "message": "„$ITEM$“ entspricht nicht dem erwarteten Format.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "permissionTabsTitle": {
+    "message": "Tab-Titel und Adressen lesen"
+  },
+  "permissionTabsText": {
+    "message": "Erlaubt Foxtra, Titel und Adresse der Tabs zu sehen, etwa um sie nach Website zu gruppieren."
+  },
+  "permissionTabGroupsTitle": {
+    "message": "Tab-Gruppen verwalten"
+  },
+  "permissionTabGroupsText": {
+    "message": "Erlaubt Foxtra, Tab-Gruppen zu erstellen, zu benennen und zu färben."
+  },
+  "permissionSessionsTitle": {
+    "message": "Kürzlich geschlossene Tabs"
+  },
+  "permissionSessionsText": {
+    "message": "Erlaubt Foxtra, kürzlich geschlossene Tabs und Fenster aufzulisten und wieder zu öffnen."
+  },
+  "permissionCookiesTitle": {
+    "message": "Tab-Umgebungen"
+  },
+  "permissionCookiesText": {
+    "message": "Erlaubt Foxtra, einen geschlossenen Tab in seiner früheren Tab-Umgebung wieder zu öffnen. Website-Cookies liest Foxtra nicht."
+  },
+  "permissionMenusTitle": {
+    "message": "Menüs für Tabs"
+  },
+  "permissionMenusText": {
+    "message": "Erlaubt Foxtra, eigene Einträge in das Kontextmenü von Tabs und Lesezeichen einzufügen."
+  },
+  "permissionNotificationsTitle": {
+    "message": "Benachrichtigungen anzeigen"
+  },
+  "permissionNotificationsText": {
+    "message": "Erlaubt Foxtra, kurze Meldungen anzuzeigen, etwa wenn eine Funktion Aufmerksamkeit braucht."
+  },
+  "permissionScriptingTitle": {
+    "message": "Skripte auf Seiten ausführen"
+  },
+  "permissionScriptingText": {
+    "message": "Erlaubt Foxtra, kleine Skripte in Webseiten einzufügen, auf denen es arbeiten darf."
+  },
+  "permissionAllSitesTitle": {
+    "message": "Zugriff auf alle Websites"
+  },
+  "permissionSiteTitle": {
+    "message": "Zugriff auf $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1"
+      }
+    }
+  },
+  "permissionAllSitesText": {
+    "message": "Erlaubt Foxtra, alle Websites zu lesen und zu ändern."
+  },
+  "permissionSiteText": {
+    "message": "Erlaubt Foxtra, Seiten zu lesen und zu ändern, die zu $PATTERN$ passen.",
+    "placeholders": {
+      "pattern": {
+        "content": "$1"
+      }
+    }
+  },
+  "granted": {
+    "message": "Erteilt"
+  },
+  "notGranted": {
+    "message": "Nicht erteilt"
+  },
+  "removingStops": {
+    "message": "Das Entfernen hält an: $NAMES$.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "permissionsCount": {
+    "message": "Berechtigungen ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "removePermission": {
+    "message": "Berechtigung entfernen"
+  },
+  "shortcutInvalidFormat": {
+    "message": "Das ist kein gültiges Tastenkürzel."
+  },
+  "shortcutInvalidKey": {
+    "message": "Diese Taste ist in einem Tastenkürzel nicht nutzbar."
+  },
+  "shortcutInvalidModifier": {
+    "message": "Als Zusatztaste Ctrl (Strg), Alt, Command oder MacCtrl verwenden."
+  },
+  "shortcutTooManyModifiers": {
+    "message": "Höchstens zwei Zusatztasten verwenden."
+  },
+  "shortcutDuplicateModifier": {
+    "message": "Jede Zusatztaste nur einmal verwenden."
+  },
+  "shortcutModifierRequired": {
+    "message": "Ctrl (Strg), Alt oder Command ergänzen oder eine Funktionstaste (F1 bis F19) verwenden."
+  },
+  "shortcutKeyNotHere": {
+    "message": "Diese Taste ist hier nicht in einem Tastenkürzel nutzbar."
+  },
+  "shortcutUsed": {
+    "message": "Bereits belegt durch: $NAMES$. Ein anderes Kürzel wählen.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutRefused": {
+    "message": "Firefox hat dieses Kürzel nicht angenommen: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutRestoreFailed": {
+    "message": "Standard konnte nicht wiederhergestellt werden: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutNoneChosen": {
+    "message": "Kein neues Kürzel gewählt."
+  },
+  "clear": {
+    "message": "Leeren"
+  },
+  "restoreDefault": {
+    "message": "Standard wiederherstellen"
+  },
+  "shortcutCancelled": {
+    "message": "Abgebrochen. Das Kürzel wurde nicht geändert."
+  },
+  "shortcutNew": {
+    "message": "Neues Kürzel: $SHORTCUT$. Mit „Speichern“ übernehmen.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutNewNone": {
+    "message": "Neues Kürzel: keines. Mit „Speichern“ entfernen."
+  },
+  "shortcutSaved": {
+    "message": "Kürzel für $COMMAND$ gespeichert.",
+    "placeholders": {
+      "command": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutRestored": {
+    "message": "Standardkürzel für $COMMAND$ wiederhergestellt.",
+    "placeholders": {
+      "command": {
+        "content": "$1"
+      }
+    }
+  },
+  "none": {
+    "message": "keines"
+  },
+  "shortcutCurrent": {
+    "message": "Aktuell: $SHORTCUT$",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutDefault": {
+    "message": "Standard: $SHORTCUT$",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutHint": {
+    "message": "Neue Tastenkombination drücken. Tab geht weiter, Esc bricht ab. Ctrl (Strg), Alt oder Command oder eine F-Taste verwenden."
+  },
+  "shortcutNewLabel": {
+    "message": "Neues Kürzel"
+  },
+  "shortcutsTitle": {
+    "message": "Tastenkürzel"
+  },
+  "shortcutsWarning": {
+    "message": "Firefox meldet keine Konflikte mit anderen Add-ons oder Browser-Kürzeln, und manche Kombinationen sind für Firefox reserviert und lösen nie aus. Foxtra prüft nur Konflikte zwischen eigenen Befehlen."
+  },
+  "shortcutsNone": {
+    "message": "Foxtra hat noch keine Tastenkürzel."
+  },
+  "shortcutsReadFailed": {
+    "message": "Die Tastenkürzel konnten nicht gelesen werden."
+  },
+  "actionFailed": {
+    "message": "$ACTION$: fehlgeschlagen.",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      }
+    }
+  },
+  "extensionName": {
+    "message": "Foxtra"
+  },
+  "confirmAction": {
+    "message": "Bestätigen: $ACTION$",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      }
+    }
+  },
+  "actionUnavailable": {
+    "message": "Diese Aktion kann gerade nicht geprüft werden."
+  },
+  "noFeaturesOn": {
+    "message": "Keine Funktion ist eingeschaltet."
+  },
+  "settingsReadFailed": {
+    "message": "Die Einstellungen konnten nicht gelesen werden."
+  },
+  "optionsUnavailable": {
+    "message": "Die Einstellungsseite ist nicht verfügbar."
+  },
+  "arrangeDone": {
+    "message": "Anordnen beenden"
+  },
+  "arrangeActions": {
+    "message": "Aktionen anordnen"
+  },
+  "presetOrganize": {
+    "message": "Tabs ordnen"
+  },
+  "presetFind": {
+    "message": "Tabs finden"
+  },
+  "presetHabits": {
+    "message": "Tab-Gewohnheiten"
+  },
+  "presetNothing": {
+    "message": "Es gibt nichts weiter einzuschalten."
+  },
+  "presetSwitchedOn": {
+    "message": "Eingeschaltet: $NAMES$.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetDetail": {
+    "message": "$FEATURES$.",
+    "placeholders": {
+      "features": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetDetailNeeds": {
+    "message": "$FEATURES$. Benötigt: $NEEDS$.",
+    "placeholders": {
+      "features": {
+        "content": "$1"
+      },
+      "needs": {
+        "content": "$2"
+      }
+    }
+  },
+  "switchOn": {
+    "message": "Einschalten"
+  },
+  "presetFailed": {
+    "message": "Die Funktionen konnten nicht eingeschaltet werden."
+  },
+  "notRunningSafeMode": {
+    "message": "Läuft nicht: Abgesicherter Modus ist ein."
+  },
+  "notRunningNeeds": {
+    "message": "Läuft nicht: Benötigt $NEEDS$.",
+    "placeholders": {
+      "needs": {
+        "content": "$1"
+      }
+    }
+  },
+  "sectionFailed": {
+    "message": "Dieser Abschnitt konnte nicht angezeigt werden."
+  },
+  "allowAccess": {
+    "message": "Zugriff erlauben"
+  },
+  "allowAccessFor": {
+    "message": "Zugriff für $NAME$ erlauben",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "allowed": {
+    "message": "Erlaubt."
+  },
+  "askAccessFailed": {
+    "message": "Zugriff konnte nicht angefragt werden."
+  },
+  "checking": {
+    "message": "Wird geprüft…"
+  },
+  "running": {
+    "message": "Wird ausgeführt…"
+  },
+  "done": {
+    "message": "Fertig."
+  },
+  "moveUp": {
+    "message": "Nach oben"
+  },
+  "moveDown": {
+    "message": "Nach unten"
+  },
+  "hideLabel": {
+    "message": " Ausblenden"
+  },
+  "hide": {
+    "message": "Ausblenden"
+  },
+  "changeNotSaved": {
+    "message": "Die Änderung konnte nicht gespeichert werden."
+  },
+  "alreadyFirst": {
+    "message": "$ACTION$ steht bereits ganz oben.",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      }
+    }
+  },
+  "alreadyLast": {
+    "message": "$ACTION$ steht bereits ganz unten.",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      }
+    }
+  },
+  "movedToPosition": {
+    "message": "$ACTION$ auf Position $POSITION$ von $TOTAL$ verschoben.",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      },
+      "position": {
+        "content": "$2"
+      },
+      "total": {
+        "content": "$3"
+      }
+    }
+  },
+  "actionHidden": {
+    "message": "$ACTION$ ausgeblendet.",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      }
+    }
+  },
+  "actionShown": {
+    "message": "$ACTION$ eingeblendet.",
+    "placeholders": {
+      "action": {
+        "content": "$1"
+      }
+    }
+  },
+  "noActions": {
+    "message": "Keine Aktionen zum Anordnen."
+  },
+  "addressHidden": {
+    "message": "Firefox zeigt Erweiterungen die Adresse dieser Seite nicht."
+  },
+  "noWebAddress": {
+    "message": "Diese Seite hat keine Webadresse."
+  },
+  "browserPage": {
+    "message": "Browserseiten können nicht von Erweiterungen geändert werden."
+  },
+  "siteBlocked": {
+    "message": "Firefox lässt Erweiterungen auf dieser Website nicht laufen."
+  },
+  "siteUnavailable": {
+    "message": "$REASON$ Website-Einstellungen sind hier nicht verfügbar.",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteName": {
+    "message": "Website: $DOMAIN$",
+    "placeholders": {
+      "domain": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteNameNoSettings": {
+    "message": "Website: $DOMAIN$. Keine eingeschaltete Funktion hat Website-Einstellungen.",
+    "placeholders": {
+      "domain": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteSaveFailed": {
+    "message": "Diese Website-Einstellung konnte nicht gespeichert werden."
+  },
+  "nameSetByOrganization": {
+    "message": "$NAME$ (von der Organisation festgelegt)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabReadFailed": {
+    "message": "Dieser Tab konnte nicht gelesen werden."
+  },
+  "pauseAll": {
+    "message": "Alle Funktionen pausieren"
+  },
+  "keptLocked": {
+    "message": "gesperrt"
+  },
+  "keptUnsaved": {
+    "message": "mit ungespeicherten Formulareingaben"
+  },
+  "keptPinned": {
+    "message": "angeheftet"
+  },
+  "keptAudible": {
+    "message": "mit Tonwiedergabe"
+  },
+  "tabsClosed_one": {
+    "message": "$COUNT$ Tab geschlossen.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabsClosed_other": {
+    "message": "$COUNT$ Tabs geschlossen.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabsKept_one": {
+    "message": "$COUNT$ Tab behalten: $REASONS$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "reasons": {
+        "content": "$2"
+      }
+    }
+  },
+  "tabsKept_other": {
+    "message": "$COUNT$ Tabs behalten: $REASONS$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "reasons": {
+        "content": "$2"
+      }
+    }
+  },
+  "menuClose_one": {
+    "message": "Tab schließen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuClose_other": {
+    "message": "$COUNT$ Tabs schließen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuPin_one": {
+    "message": "Tab anheften",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuPin_other": {
+    "message": "$COUNT$ Tabs anheften",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuUnpin_one": {
+    "message": "Tab nicht mehr anheften",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuUnpin_other": {
+    "message": "$COUNT$ Tabs nicht mehr anheften",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuDuplicate_one": {
+    "message": "Tab klonen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuDuplicate_other": {
+    "message": "$COUNT$ Tabs klonen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuNewWindow_one": {
+    "message": "In neues Fenster verschieben",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuNewWindow_other": {
+    "message": "$COUNT$ Tabs in neues Fenster verschieben",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuReload_one": {
+    "message": "Tab neu laden",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuReload_other": {
+    "message": "$COUNT$ Tabs neu laden",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuMute_one": {
+    "message": "Tab stummschalten",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuMute_other": {
+    "message": "$COUNT$ Tabs stummschalten",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuUnmute_one": {
+    "message": "Ton für Tab einschalten",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuUnmute_other": {
+    "message": "Ton für $COUNT$ Tabs einschalten",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabActionsMenu": {
+    "message": "Tab-Aktionen"
+  },
+  "untitledRow": {
+    "message": "Unbenannt"
+  },
+  "tabGroupLabel": {
+    "message": "Tab-Gruppe $NAME$, $COLOR$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "color": {
+        "content": "$2"
+      }
+    }
+  },
+  "selectedCount": {
+    "message": "$COUNT$ ausgewählt",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "pin": {
+    "message": "Anheften"
+  },
+  "unpin": {
+    "message": "Lösen"
+  },
+  "shownTabs_one": {
+    "message": "$COUNT$ passender Tab",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "shownTabs_other": {
+    "message": "$COUNT$ passende Tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "shownTabsHidden_one": {
+    "message": "$COUNT$ passender Tab, aktiver Tab ausgeblendet",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "shownTabsHidden_other": {
+    "message": "$COUNT$ passende Tabs, aktiver Tab ausgeblendet",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sidebarOff": {
+    "message": "Die Tab-Seitenleiste ist aus. Einschalten, um die Tabs hier zu sehen."
+  },
+  "sidebarTurnOn": {
+    "message": "Tab-Seitenleiste einschalten"
+  },
+  "sidebarNeedsAccess": {
+    "message": "Die Tab-Seitenleiste braucht Zugriff auf die Tabs."
+  },
+  "sidebarGrant": {
+    "message": "Tab-Zugriff erlauben"
+  },
+  "sidebarSafeMode": {
+    "message": "Foxtra ist im abgesicherten Modus, daher läuft keine Funktion."
+  },
+  "sidebarCloseFailed": {
+    "message": "Schließen nicht möglich. Keine Tabs wurden geschlossen."
+  },
+  "movedTabName": {
+    "message": "Tab"
+  },
+  "movedTabCount": {
+    "message": "$COUNT$ Tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "movedToTop": {
+    "message": "$WHAT$ auf die oberste Ebene verschoben.",
+    "placeholders": {
+      "what": {
+        "content": "$1"
+      }
+    }
+  },
+  "movedUnder": {
+    "message": "$WHAT$ unter $PARENT$ verschoben.",
+    "placeholders": {
+      "what": {
+        "content": "$1"
+      },
+      "parent": {
+        "content": "$2"
+      }
+    }
+  },
+  "clearFilterToMove": {
+    "message": "Zum Verschieben zuerst den Filter löschen."
+  },
+  "settingsTitle": {
+    "message": "Foxtra-Einstellungen"
+  },
+  "searchSettings": {
+    "message": "Einstellungen durchsuchen"
+  },
+  "presetsTitle": {
+    "message": "Erste Schritte"
+  },
+  "presetsIntro": {
+    "message": "Mehrere Funktionen auf einmal einschalten. In den Einstellungen änderbar."
+  },
+  "skip": {
+    "message": "Überspringen"
+  },
+  "thisSite": {
+    "message": "Diese Website"
+  },
+  "safeModeOn": {
+    "message": "Abgesicherter Modus ist ein."
+  },
+  "options": {
+    "message": "Einstellungen"
+  },
+  "presets": {
+    "message": "Voreinstellungen"
+  },
+  "safeModeNothingRuns": {
+    "message": "Keine Funktion läuft."
+  },
+  "siteToggles": {
+    "message": "Funktionen für diese Website"
+  },
+  "enabledFeatures": {
+    "message": "Eingeschaltete Funktionen"
+  },
+  "sidebarTitle": {
+    "message": "Foxtra-Tabs"
+  },
+  "filterTabs": {
+    "message": "Tabs filtern"
+  },
+  "filterAudible": {
+    "message": "Mit Ton"
+  },
+  "filterPinned": {
+    "message": "Angeheftet"
+  },
+  "clearFilter": {
+    "message": "Filter löschen"
+  },
+  "closeAnyway": {
+    "message": "Auch diese schließen"
+  },
+  "clearSelection": {
+    "message": "Auswahl aufheben"
+  },
+  "pinnedTabs": {
+    "message": "Angeheftete Tabs"
+  },
+  "tabsTree": {
+    "message": "Tabs"
+  },
+  "selectedTabs": {
+    "message": "Ausgewählte Tabs"
+  },
+  "extensionDescription": {
+    "message": "Modulare Extras für Tabs, Datenschutz, Lesen und mehr."
+  },
+  "commandOpenPopup": {
+    "message": "Foxtra-Popup öffnen"
+  },
+  "commandLastUsedTab": {
+    "message": "Zum zuletzt benutzten Tab wechseln"
+  }
+}

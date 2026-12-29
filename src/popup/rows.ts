@@ -52,7 +52,7 @@ export async function renderRows(el: HTMLElement, load: () => Promise<Row[]>, em
       if (event.detail > 1) return;
       if (confirm && !asked) {
         asked = true;
-        write(t("confirmAction", label.toLowerCase()));
+        write(t("confirmAction", label));
         return;
       }
       const at = element.getAttribute("aria-label");

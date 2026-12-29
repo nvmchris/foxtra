@@ -5,6 +5,7 @@ import { describeNeeds, enableFeatures, needsOfAll } from "../core/permissions";
 import { getSetting, setSetting, setting } from "../core/settings";
 import { readStatus } from "../core/state";
 import { t } from "../shared/i18n";
+import { formatList } from "../shared/locale";
 
 export const welcomeDone = setting<boolean>(
   "popup.welcomeDone",
@@ -67,7 +68,7 @@ export async function applyPreset(members: Feature[], on: Feature[]): Promise<st
   }
   if (!chosen.length) return t("presetNothing");
   const result = await enableFeatures(chosen, on);
-  return result.ok ? t("presetSwitchedOn", chosen.map((f) => f.name).join(", ")) : result.reason;
+  return result.ok ? t("presetSwitchedOn", formatList(chosen.map((f) => f.name))) : result.reason;
 }
 
 function renderPresets(
@@ -85,7 +86,7 @@ function renderPresets(
       const detail = doc.createElement("p");
       detail.className = "status";
       const needs = describeNeeds(needsOfAll(preset.features));
-      const names = preset.features.map((f) => f.name).join(", ");
+      const names = formatList(preset.features.map((f) => f.name));
       detail.textContent = needs ? t("presetDetailNeeds", names, needs) : t("presetDetail", names);
       const button = doc.createElement("button");
       button.type = "button";

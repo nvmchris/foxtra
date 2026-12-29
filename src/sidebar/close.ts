@@ -1,5 +1,6 @@
 // Closing tabs from the sidebar goes through the shared guard. Tests live in test/sidebar-close.test.ts.
 import { type MessageKey, plural, t } from "../shared/i18n";
+import { formatList } from "../shared/locale";
 import {
   type ProtectionReason,
   protectionState,
@@ -51,7 +52,7 @@ export async function closeTabs(ids: readonly number[], agreed = false): Promise
   const skipped = kept + waiting.length;
   const message = [
     close.length ? plural("tabsClosed", close.length, close.length) : "",
-    skipped ? plural("tabsKept", skipped, skipped, [...why].join(", ")) : "",
+    skipped ? plural("tabsKept", skipped, skipped, formatList([...why])) : "",
   ]
     .filter(Boolean)
     .join(" ");

@@ -50,7 +50,7 @@ describe("unloading all other tabs", () => {
 
     expect(discarded()).toEqual([[[2, 3]]]);
     expect(status).toBe(
-      "Unloaded 2, kept 6 (1 active, 1 pinned, 1 playing sound, 1 already unloaded, 1 not a web page, 1 unsaved form)",
+      "Unloaded 2, kept 6 (1 active, 1 pinned, 1 playing sound, 1 already unloaded, 1 not a web page, and 1 unsaved form)",
     );
   });
 
@@ -76,7 +76,7 @@ describe("unloading selected tabs", () => {
 
   test("pinned and playing picks are kept and reported", async () => {
     tabs = [web(2, { pinned: true }), web(3, { audible: true }), web(4)];
-    expect(await unloadTabs("selected")).toBe("Unloaded 1, kept 2 (1 pinned, 1 playing sound)");
+    expect(await unloadTabs("selected")).toBe("Unloaded 1, kept 2 (1 pinned and 1 playing sound)");
     expect(discarded()).toEqual([[[4]]]);
   });
 

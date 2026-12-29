@@ -2,6 +2,7 @@ import type { Feature } from "../core/feature";
 import { send } from "../core/messaging";
 import { actionButton } from "../popup/button";
 import { t } from "../shared/i18n";
+import { formatDateTime } from "../shared/locale";
 import {
   parseSession,
   planRestore,
@@ -186,7 +187,7 @@ async function render(el: HTMLElement) {
   }
   // Newest first.
   for (const { id, savedAt, auto } of ([...list] as Entry[]).reverse()) {
-    const time = new Date(savedAt).toLocaleString();
+    const time = formatDateTime(savedAt);
     const label = t(auto ? "restoreSessionAuto" : "restoreSession", time);
     el.append(
       actionButton(label, async () => report(await send("sessions-restore/restore", { id }))),

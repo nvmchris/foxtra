@@ -1,4 +1,5 @@
 import { plural, t } from "../shared/i18n";
+import { formatList } from "../shared/locale";
 import { conflictMessage, inConflict } from "./conflicts";
 import { reportError } from "./errors";
 import type { Feature } from "./feature";
@@ -17,10 +18,10 @@ export const needsOf = (feature: Feature): Needs => ({
 });
 
 export const describeNeeds = ({ permissions, origins }: Needs) =>
-  [
+  formatList([
     ...permissions.map((p) => t("needsPermission", p)),
     ...origins.map((o) => t("needsAccess", o)),
-  ].join(", ");
+  ]);
 
 export const needsOfAll = (features: Feature[]): Needs => ({
   permissions: [...new Set(features.flatMap((f) => needsOf(f).permissions))],
@@ -57,7 +58,7 @@ export async function enableFeatures(
     await setAllEnabled(features);
     return { ok: true };
   }
-  const names = features.map((f) => f.name).join(", ");
+  const names = formatList(features.map((f) => f.name));
   // Not awaited: an await here would lose the click. Without it the request still works
   // while the page stays open.
   const stored = browser.storage.session

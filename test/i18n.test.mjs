@@ -57,7 +57,12 @@ function placeholderProblems(key, { message, placeholders = {} }) {
   ];
 }
 
-const names = (entry) => Object.keys(entry.placeholders ?? {}).sort();
+const locales = readdirSync(join(root, "static/_locales"));
+/** Each placeholder with the value it takes, as in `name=$1`. */
+const slots = (entry) =>
+  Object.entries(entry.placeholders ?? {})
+    .map(([name, { content }]) => `${name}=${content}`)
+    .sort();
 
 test("every named message exists", () => {
   expect(missing(Object.keys(english), texts)).toEqual([]);
@@ -72,15 +77,22 @@ test("keys differ by more than case, which Firefox ignores", () => {
   expect(keys.filter((key, i) => keys.indexOf(key) !== i)).toEqual([]);
 });
 
+test("every locale has the same keys as English", () => {
+  expect(locales).toContain("de");
+  for (const locale of locales) {
+    expect(Object.keys(messagesOf(locale)).sort(), locale).toEqual(Object.keys(english).sort());
+  }
+});
+
 test("placeholders match, also between plural forms and locales", () => {
   const problems = [];
-  for (const locale of readdirSync(join(root, "static/_locales"))) {
+  for (const locale of locales) {
     for (const [key, entry] of Object.entries(messagesOf(locale))) {
       for (const problem of placeholderProblems(key, entry)) {
         problems.push(`${locale} ${key}: ${problem}`);
       }
       const other = english[key.replace(/_one$/, "_other")];
-      if (!other || names(entry).join() !== names(other).join()) {
+      if (!other || slots(entry).join() !== slots(other).join()) {
         problems.push(`${locale} ${key}: other placeholders than in English`);
       }
     }
