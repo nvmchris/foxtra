@@ -52,18 +52,18 @@ Open them with **Options** in the popup.
 
 Further down the page you find:
 
-| Part | What it does |
-| --- | --- |
-| Safe mode | Stops all features. Your choices are kept |
-| Site rules | Allow or block a feature for a domain and its subdomains |
-| Keyboard shortcuts | Set or remove shortcuts |
-| Profiles | Keep different sets of switches, settings and site rules |
-| Firefox Sync | Syncs switches, settings and site rules. Off at first. Saved sessions are not synced |
-| Import and export | Save your settings to a file, or load them. An import shows the changes first |
-| Backups | Earlier copies of your settings |
-| Reset | Back to the defaults. Saved sessions and other saved data are kept |
-| Storage usage | How much space is used, and a button to clear cached data |
-| Diagnostics | Version, running features and recent errors. Nothing is sent |
+| Part               | What it does                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| Safe mode          | Stops all features. Your choices are kept                                            |
+| Site rules         | Allow or block a feature for a domain and its subdomains                             |
+| Keyboard shortcuts | Set or remove shortcuts                                                              |
+| Profiles           | Keep different sets of switches, settings and site rules                             |
+| Firefox Sync       | Syncs switches, settings and site rules. Off at first. Saved sessions are not synced |
+| Import and export  | Save your settings to a file, or load them. An import shows the changes first        |
+| Backups            | Earlier copies of your settings                                                      |
+| Reset              | Back to the defaults. Saved sessions and other saved data are kept                   |
+| Storage usage      | How much space is used, and a button to clear cached data                            |
+| Diagnostics        | Version, running features and recent errors. Nothing is sent                         |
 
 You can also switch the toolbar badge on or off, and read what is new.
 
@@ -92,14 +92,14 @@ Firefox does not tell Foxtra about clashes with Firefox or other add-ons.
 
 In the sidebar:
 
-| Keys | What they do |
-| --- | --- |
-| Up, Down | Move through the tabs. With Shift: select |
-| Right, Left | Open or close a branch |
-| Enter | Go to the tab |
-| Space | Select the tab |
-| Alt and an arrow key | Move the tab |
-| Shift+F10 | Tab menu (with [Sidebar context menu](#sidebar-context-menu)) |
+| Keys                 | What they do                                                  |
+| -------------------- | ------------------------------------------------------------- |
+| Up, Down             | Move through the tabs. With Shift: select                     |
+| Right, Left          | Open or close a branch                                        |
+| Enter                | Go to the tab                                                 |
+| Space                | Select the tab                                                |
+| Alt and an arrow key | Move the tab                                                  |
+| Shift+F10            | Tab menu (with [Sidebar context menu](#sidebar-context-menu)) |
 
 ## Permissions
 
@@ -108,15 +108,15 @@ menus (the right-click menus) and activeTab (the tab you are on, when you use
 Foxtra there). All others are asked only when a feature needs them. They are
 listed with each feature below, with the names the settings page uses:
 
-| Permission | Why |
-| --- | --- |
-| Read tab titles and addresses | See which pages your tabs show |
-| Manage tab groups | Create, name and colour tab groups, or keep them |
-| Recently closed tabs | List and reopen closed tabs, and keep data with a tab |
+| Permission                                | Why                                                         |
+| ----------------------------------------- | ----------------------------------------------------------- |
+| Read tab titles and addresses             | See which pages your tabs show                              |
+| Manage tab groups                         | Create, name and colour tab groups, or keep them            |
+| Recently closed tabs                      | List and reopen closed tabs, and keep data with a tab       |
 | Container tabs (Firefox calls it cookies) | Reopen a tab in its container. Website cookies are not read |
-| Show notifications | Show a short message on screen |
-| Run scripts on pages | Add a small script to web pages |
-| Access to all websites | Read and change all websites |
+| Show notifications                        | Show a short message on screen                              |
+| Run scripts on pages                      | Add a small script to web pages                             |
+| Access to all websites                    | Read and change all websites                                |
 
 ## Features
 
@@ -211,6 +211,8 @@ Permissions: Read tab titles and addresses.
 
 Find an open tab in the popup by title or address. It shows up to 50 results.
 Private windows are not searched.
+
+![Searching for "recipe" lists two matching tabs](images/search.png)
 
 Permissions: Read tab titles and addresses.
 

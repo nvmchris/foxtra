@@ -9,12 +9,9 @@ const guide = readFileSync(new URL("../docs/user-guide.md", import.meta.url), "u
 
 /** The text below `### <name>` up to the next heading. */
 const sections = new Map(
-  [...guide.matchAll(/^### (.+)\n([^#]*(?:#(?!#)[^#]*)*)/gm)].map(([, name, text]) => [
-    name,
-    text,
-  ]),
+  [...guide.matchAll(/^### (.+)\n([^#]*(?:#(?!#)[^#]*)*)/gm)].map(([, name, text]) => [name, text]),
 );
-const titles: Record<string, string> = {
+const titles = {
   tabs: messages.permissionTabsTitle.message,
   tabGroups: messages.permissionTabGroupsTitle.message,
   sessions: messages.permissionSessionsTitle.message,
