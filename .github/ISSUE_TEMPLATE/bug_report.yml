@@ -1,0 +1,50 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please leave out private addresses and page content.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Switch on ...
+        2. Open ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Foxtra version
+      description: Shown in about:addons. For a build from source, give the commit.
+    validations:
+      required: true
+  - type: input
+    id: firefox
+    attributes:
+      label: Firefox version and system
+      placeholder: Firefox 146 on Linux
+    validations:
+      required: true
+  - type: textarea
+    id: features
+    attributes:
+      label: Enabled features
+      description: The toolbar popup lists the features that are on.
+    validations:
+      required: true
+  - type: textarea
+    id: errors
+    attributes:
+      label: Errors
+      description: Recent feature errors or console output, if there are any.

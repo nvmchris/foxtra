@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest a new feature or an improvement
+labels: ["feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How should it work?
+    validations:
+      required: true
+  - type: textarea
+    id: permissions
+    attributes:
+      label: Permissions or network requests
+      description: Does it need access to pages, tabs or the network, as far as you know?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other add-ons or Firefox settings you have tried.
