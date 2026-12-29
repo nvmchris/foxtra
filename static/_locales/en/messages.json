@@ -3072,5 +3072,21 @@
   },
   "commandLastUsedTab": {
     "message": "Switch to the last used tab"
+  },
+  "tabCounterName": {
+    "message": "Tab counter"
+  },
+  "tabCounterDescription": {
+    "message": "Shows the number of open tabs on the toolbar button."
+  },
+  "tabCounterWebOnly": {
+    "message": "Count only web pages"
+  },
+  "tabCounterAction": {
+    "message": "Count tabs"
+  },
+  "tabCounterResult": {
+    "message": "Open tabs: $COUNT$",
+    "placeholders": { "count": { "content": "$1" } }
   }
 }

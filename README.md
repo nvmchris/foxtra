@@ -91,7 +91,12 @@ is run again before it counts.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[developer guide](docs/development.md).
+
+## Privacy
+
+See [PRIVACY.md](PRIVACY.md).
 
 ## License
 

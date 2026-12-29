@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A developer guide that explains how to add a feature
+- A privacy policy that lists stored data, permissions and network use
 - A user guide with screenshots (docs/user-guide.md), made again with `npm run screenshots`
 - Right-to-left support: when Firefox's interface runs from right to left, the popup, settings, changelog and sidebar are mirrored, including the sidebar's arrow keys, while tab titles and addresses keep their own direction
 - Popup, sidebar and settings pages work at 200 percent text size: text grows with the font size and wraps instead of being cut off, and a cut off tab title is shown in full as a tooltip
