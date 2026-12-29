@@ -54,9 +54,10 @@ export async function waitFor(what, check) {
   }
 }
 
-export async function launch() {
+/** `extra` prefs are added to the throwaway profile. */
+export async function launch(extra = {}) {
   const profile = await mkdtemp(join(tmpdir(), "foxtra-e2e-"));
-  const prefs = Object.entries(PREFS)
+  const prefs = Object.entries({ ...PREFS, ...extra })
     .map(([key, value]) => `user_pref(${JSON.stringify(key)}, ${JSON.stringify(value)});`)
     .join("\n");
   await writeFile(join(profile, "user.js"), prefs);
