@@ -1,0 +1,5 @@
+{
+  "permissions": ["activeTab", "alarms", "menus", "storage"],
+  "host_permissions": [],
+  "content_scripts": []
+}
