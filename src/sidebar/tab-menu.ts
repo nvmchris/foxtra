@@ -77,6 +77,7 @@ async function openMenu(row: HTMLElement, host: MenuHost) {
   menu.setAttribute("aria-label", "Tab actions");
   for (const [action, label] of menuItems(tab, targets.length)) {
     const item = document.createElement("li");
+    item.setAttribute("role", "none"); // The list markup would split the menu from its items.
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("role", "menuitem");
