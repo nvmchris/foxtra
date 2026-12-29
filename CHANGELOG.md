@@ -97,6 +97,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - A very long page title can no longer freeze the tab search
 - Tab sorting and its undo can no longer be triggered from a web page's content script
+- Screen readers see the items of the sidebar tab menu as one menu
 - Merging tab groups leaves a tab where it is if Firefox did not move it to the window of the group
 - A setting too large for Firefox Sync no longer stops the other settings from syncing
 - Merging tab groups across windows no longer loses tabs when the window they come from stays open

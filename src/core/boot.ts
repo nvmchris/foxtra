@@ -29,7 +29,8 @@ export function boot(features: Feature[]) {
       return save();
     }
     const wasOn = running.delete(id);
-    await save();
+    // Every disabled feature passes here on every wake-up: write only what changed.
+    if (wasOn) await save();
     await clearAlarms(id);
     // Registrations outlive the background page, so clean up even if it never ran here.
     if ((await unregisterScripts(id)) || wasOn) await announceStop(id);
