@@ -97,6 +97,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The settings page no longer scrolls sideways at 200 percent text size in a narrow window
 - A very long page title can no longer freeze the tab search
 - Tab sorting and its undo can no longer be triggered from a web page's content script
 - Screen readers see the items of the sidebar tab menu as one menu
