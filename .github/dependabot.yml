@@ -1,0 +1,19 @@
+version: 2
+# Groups cover version updates only, so each security update gets its own PR.
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      npm:
+        applies-to: "version-updates"
+        patterns: ["*"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        applies-to: "version-updates"
+        patterns: ["*"]
