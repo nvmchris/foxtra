@@ -28,6 +28,10 @@ npm run build && npm run lint:ext
 npm run test:e2e   # builds, then drives the extension in a headless Firefox
 ```
 
+`FIREFOX_BIN=/path/to/firefox` picks another Firefox for `test:e2e`. CI runs it on the
+oldest supported ESR (140), the current ESR, release and beta; a failing beta does not
+block.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
