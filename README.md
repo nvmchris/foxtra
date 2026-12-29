@@ -23,6 +23,7 @@ npm start
 ```bash
 npm run lint
 npm test
+npm run build && npm run size   # size of every built script
 npm run build && npm run lint:ext
 ```
 

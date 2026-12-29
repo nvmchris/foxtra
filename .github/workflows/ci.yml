@@ -18,6 +18,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Bundle size report
+        run: npm run --silent size >> "$GITHUB_STEP_SUMMARY"
       - name: Package and manifest versions match
         run: |
           node -e 'const v = (f) => require(f).version; if (v("./package.json") !== v("./dist/manifest.json")) process.exit(1)'
