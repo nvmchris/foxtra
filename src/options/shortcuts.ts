@@ -152,6 +152,8 @@ function renderRow(
   const input = el("input", undefined, {
     id,
     type: "text",
+    // Key names read left to right.
+    dir: "ltr",
     readonly: "",
     autocomplete: "off",
     "aria-describedby": `${id}-hint ${id}-status`,

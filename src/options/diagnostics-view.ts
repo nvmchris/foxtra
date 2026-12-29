@@ -14,6 +14,7 @@ export const diagnostics: Section = (main) => {
   label.htmlFor = "diagnostics-report";
   label.textContent = t("diagnosticsReport");
   const report = document.createElement("textarea");
+  report.dir = "ltr";
   report.id = "diagnostics-report";
   report.readOnly = true;
   report.rows = 14;

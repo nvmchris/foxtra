@@ -311,6 +311,163 @@ scenario("popup and options do not scroll sideways at 200% text size", async () 
   }
 });
 
+/** Which side the content of `selector` keeps to inside its box. */
+const sideOf = (fx, page, selector) =>
+  fx.evaluate(
+    page,
+    (s) => {
+      const element = document.querySelector(s);
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const box = element.getBoundingClientRect();
+      const text = range.getBoundingClientRect();
+      return text.left - box.left < box.right - text.right ? "left" : "right";
+    },
+    selector,
+  );
+
+/** True if `first` is left of `second`. */
+const leftOf = (fx, page, first, second) =>
+  fx.evaluate(
+    page,
+    (a, b) => {
+      const x = (s) => document.querySelector(s).getBoundingClientRect().left;
+      return x(a) < x(b);
+    },
+    first,
+    second,
+  );
+
+/** Checks all pages of `fx` for a layout that starts at `start`. Needs the sidebar switched on. */
+async function checkDirection(fx, page0, dir) {
+  const start = dir === "rtl" ? "right" : "left";
+  const forward = dir === "rtl" ? "\uE012" : "\uE014"; // ArrowLeft, ArrowRight
+  const back = dir === "rtl" ? "\uE014" : "\uE012";
+  const [parent, child] = await fx.evaluate(
+    page0,
+    async (url) => {
+      const first = await browser.tabs.create({ url, active: false });
+      const second = await browser.tabs.create({ url, active: false, openerTabId: first.id });
+      return [first.id, second.id];
+    },
+    `${base}/plain`,
+  );
+  const open = async (name, width, ready) => {
+    const page = await fx.open(`${EXTENSION_URL}/${PAGES[name]}`);
+    await fx.inBrowser((px) => {
+      const { gBrowser } = Services.wm.getMostRecentWindow("navigator:browser");
+      gBrowser.selectedBrowser.style.maxWidth = `${px}px`;
+    }, width);
+    await waitFor(`${name} to be ${width}px wide`, () =>
+      fx.evaluate(page, (px) => innerWidth === px, width),
+    );
+    await waitFor(`${name} to render`, () =>
+      fx.evaluate(page, (s) => !!document.querySelector(s), ready),
+    );
+    const [actual, overflow] = await fx.evaluate(page, () => {
+      const root = document.documentElement;
+      return [root.dir, root.scrollWidth - root.clientWidth];
+    });
+    assert.equal(actual, dir, name);
+    assert.ok(overflow <= 0, `${name} (${dir}) overflows by ${overflow}px`);
+    return page;
+  };
+
+  const popup = await open("popup", 320, "#features li");
+  assert.equal(await sideOf(fx, popup, "h1"), start, "popup heading");
+  assert.equal(await leftOf(fx, popup, "#arrange-toggle", "#options"), dir === "ltr", "buttons");
+
+  const options = await open("options", 480, "#features li");
+  assert.equal(await sideOf(fx, options, "h1"), start, "options heading");
+  const [toggleBox, name] = ['[role="switch"]', '[role="switch"] + span'];
+  assert.equal(await leftOf(fx, options, toggleBox, name), dir === "ltr", "switch and label");
+
+  const changelog = await open("changelog", 480, "li");
+  assert.equal(await sideOf(fx, changelog, "h1"), start, "changelog heading");
+
+  const row = (id) => `.tab[data-id="${id}"]`;
+  const sidebar = await open("sidebar", 320, `${row(child)}[aria-level="2"]`);
+  assert.equal(await sideOf(fx, sidebar, 'label[for="query"]'), start, "filter label");
+  assert.equal(
+    await leftOf(fx, sidebar, `${row(parent)} + .toggle`, row(parent)),
+    dir === "ltr",
+    "the arrow is at the start of its row",
+  );
+  assert.equal(
+    await leftOf(fx, sidebar, row(parent), row(child)),
+    dir === "ltr",
+    "children are indented from the start",
+  );
+  const expanded = (value) =>
+    waitFor(`the branch to have aria-expanded=${value}`, () =>
+      fx.evaluate(
+        sidebar,
+        (s, v) => document.querySelector(s).getAttribute("aria-expanded") === v,
+        row(parent),
+        value,
+      ),
+    );
+  await fx.evaluate(sidebar, (s) => document.querySelector(s).focus(), row(parent));
+  await fx.type(sidebar, back);
+  await expanded("false");
+  await fx.type(sidebar, forward);
+  await expanded("true");
+
+  // The menu opens just inside the start of the row.
+  const gap = await fx.evaluate(
+    sidebar,
+    async (s, side) => {
+      const target = document.querySelector(s);
+      target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+      let menu = null;
+      while (!menu) {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        menu = document.querySelector(".tab-menu");
+      }
+      return Math.abs(menu.getBoundingClientRect()[side] - target.getBoundingClientRect()[side]);
+    },
+    row(parent),
+    start,
+  );
+  assert.ok(Math.abs(gap - 8) < 1, `menu is ${gap}px from the row's ${start} edge`);
+}
+
+scenario("pages are laid out left to right", async () => {
+  const options = await openOptions();
+  await setFeature(options, "sidebar-context-menu", true);
+  await checkDirection(firefox, control, "ltr");
+});
+
+scenario("pages mirror when Firefox runs right to left", async () => {
+  // Firefox's pseudo-locale for testing: its interface runs right to left. Nothing is shipped.
+  const rtl = await launch({ "intl.l10n.pseudo": "bidi" });
+  try {
+    await rtl.send("webExtension.install", {
+      extensionData: { type: "path", path: fileURLToPath(new URL("dist", root)) },
+    });
+    const page = await rtl.open(`${EXTENSION_URL}/changelog.html`);
+    const options = await rtl.open(`${EXTENSION_URL}/options.html`);
+    await waitFor("the switches", () =>
+      rtl.evaluate(options, () => !document.querySelector('[role="switch"]')?.disabled),
+    );
+    for (const id of ["tab-sidebar", "sidebar-context-menu"]) {
+      await rtl.click(options, toggle(id));
+      await waitFor(`${id} to run`, () =>
+        rtl.evaluate(
+          page,
+          async (i) =>
+            (await browser.storage.session.get("core.running"))["core.running"]?.includes(i),
+          id,
+        ),
+      );
+    }
+    await checkDirection(rtl, page, "rtl");
+    assert.deepEqual(await rtl.extensionErrors(), []);
+  } finally {
+    await rtl.close();
+  }
+});
+
 scenario("nothing in the whole run logged an extension error", async () => {
   assert.deepEqual(await firefox.extensionErrors(), []);
   assert.deepEqual((await stored("local", "core.errors")) ?? [], []);

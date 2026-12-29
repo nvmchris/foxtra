@@ -2,9 +2,6 @@
   "pageLanguage": {
     "message": "en"
   },
-  "pageDirection": {
-    "message": "ltr"
-  },
   "categoryTabs": {
     "message": "Tabs"
   },

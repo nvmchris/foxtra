@@ -9,7 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - German translation (awaiting review by a native speaker)
 
 - Dates, numbers, lists and plurals follow your locale, and texts such as "Moved 1 tabs" are fixed
-
+- Right-to-left support: when Firefox's interface runs from right to left, the popup, settings, changelog and sidebar are mirrored, including the sidebar's arrow keys, while tab titles and addresses keep their own direction
 - Popup, sidebar and settings pages work at 200 percent text size: text grows with the font size and wraps instead of being cut off, and a cut off tab title is shown in full as a tooltip
 
 - Save sessions automatically at an interval you choose, keeping a set number of copies; unchanged sessions are not saved again (off by default)

@@ -28,6 +28,7 @@ export async function renderRows(el: HTMLElement, load: () => Promise<Row[]>, em
         const item = document.createElement("li");
         const label = document.createElement("p");
         label.textContent = name;
+        label.dir = "auto";
         const row = document.createElement("div");
         row.append(...buttons.map((b) => button(name, b)));
         item.append(label, row);

@@ -19,6 +19,7 @@ const titleOf = (tab: browser.tabs.Tab) => tab.title || t("untitledTab");
 function paint(row: Row) {
   const verb = t(row.muted ? "unmute" : "mute");
   row.name.textContent = row.title;
+  row.name.dir = "auto";
   row.state.textContent = row.muted ? t("muted") : "";
   row.mute.textContent = verb;
   row.mute.setAttribute("aria-label", t("labelFor", verb, row.title));

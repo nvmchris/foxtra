@@ -44,6 +44,7 @@ function renderSearch(el: HTMLElement) {
   const input = doc.createElement("input");
   input.id = INPUT_ID;
   input.type = "search";
+  input.dir = "auto";
   input.setAttribute("role", "combobox");
   input.setAttribute("aria-autocomplete", "list");
   input.setAttribute("aria-expanded", "false");
@@ -102,9 +103,11 @@ function renderSearch(el: HTMLElement) {
         item.setAttribute("role", "option");
         const title = doc.createElement("span");
         title.textContent = tab.title || tab.url || t("untitledTab");
+        title.dir = "auto";
         const address = doc.createElement("span");
         address.className = "address";
         address.textContent = tab.url ?? "";
+        address.dir = "ltr";
         item.append(title, address);
         item.addEventListener("click", () => choose(i));
         return item;

@@ -12,6 +12,11 @@ body {
   color: CanvasText;
 }
 
+/* Titles, names and addresses read in their own direction, but line up with the layout. */
+:is([dir="auto"], [dir="ltr"]):not(html, textarea) {
+  text-align: match-parent;
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -104,7 +109,9 @@ body {
 }
 
 #dock button {
-  margin: 0 4px 4px 0;
+  margin: 0;
+  margin-inline-end: 4px;
+  margin-block-end: 4px;
   padding: 2px 6px;
   border: 1px solid ButtonBorder;
   border-radius: 4px;

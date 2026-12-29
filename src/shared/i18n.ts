@@ -28,7 +28,8 @@ export const plural = (key: PluralKey, count: number, ...values: (string | numbe
 /** Fills a static page: `data-i18n` sets the text, `data-i18n-aria-label` the label. */
 export function localizePage(doc: Document = document) {
   doc.documentElement.lang = t("pageLanguage");
-  doc.documentElement.dir = t("pageDirection");
+  // Firefox's own message: "rtl" when its interface runs from right to left.
+  doc.documentElement.dir = browser.i18n.getMessage("@@bidi_dir");
   for (const el of doc.querySelectorAll<HTMLElement>("[data-i18n]")) {
     el.textContent = t(el.dataset.i18n as MessageKey);
   }

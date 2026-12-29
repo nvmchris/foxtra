@@ -54,6 +54,7 @@ export function settingRow(
       saveOn = ["change"];
     } else if (control.type === "list") {
       target = document.createElement("textarea");
+      target.dir = "auto";
       saveOn = ["blur"];
     } else {
       const input = document.createElement("input");
@@ -62,6 +63,7 @@ export function settingRow(
         if (control.min !== undefined) input.min = String(control.min);
         if (control.max !== undefined) input.max = String(control.max);
       }
+      if (control.type !== "number") input.dir = "auto";
       target = input;
       saveOn = ["blur", "keydown"];
     }

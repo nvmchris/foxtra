@@ -71,6 +71,7 @@ function renderFeature(feature: Feature): HTMLElement {
   const domain = el("input");
   domain.id = `${idBase}-domain`;
   domain.type = "text";
+  domain.dir = "auto";
   domain.autocomplete = "off";
   domain.spellcheck = false;
   domainLabel.htmlFor = domain.id;
@@ -121,6 +122,8 @@ function renderFeature(feature: Feature): HTMLElement {
       const item = el("li");
       item.dataset.domain = name;
       const text = el("span", t("labelledAction", name, verdictLabel(value)));
+      // Starts with a domain such as *.example.com, which must read left to right.
+      text.dir = "auto";
       const edit = el("button", t("edit"));
       edit.type = "button";
       edit.setAttribute("aria-label", t("editRuleFor", name));

@@ -1,9 +1,10 @@
-// A headless Firefox with a throwaway profile, driven over WebDriver BiDi with Node's
-// built-ins only: no driver, no extra dependency.
+// A headless Firefox with a throwaway profile, driven over WebDriver BiDi and Marionette
+// with Node's built-ins only: no driver, no extra dependency.
 import { spawn } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { connectMarionette } from "./marionette.mjs";
 
 export const EXTENSION_ID = "foxtra@nvmchris";
 const UUID = "0f0f0f0f-e2e0-4e2e-8e2e-000000000000";
@@ -13,6 +14,8 @@ const TIMEOUT_MS = 30_000;
 
 // Only for the throwaway profile. The shipped manifest stays as it is.
 const PREFS = {
+  // Any free port; Firefox writes it to the profile.
+  "marionette.port": 0,
   // permissions.request() succeeds without its prompt, which headless cannot click.
   // It still needs a real click, so the path through the page is the real one.
   "extensions.webextOptionalPermissionPrompts": false,
@@ -51,9 +54,10 @@ export async function waitFor(what, check) {
   }
 }
 
-export async function launch() {
+/** `extra` prefs are added to the throwaway profile. */
+export async function launch(extra = {}) {
   const profile = await mkdtemp(join(tmpdir(), "foxtra-e2e-"));
-  const prefs = Object.entries(PREFS)
+  const prefs = Object.entries({ ...PREFS, ...extra })
     .map(([key, value]) => `user_pref(${JSON.stringify(key)}, ${JSON.stringify(value)});`)
     .join("\n");
   await writeFile(join(profile, "user.js"), prefs);
@@ -61,7 +65,15 @@ export async function launch() {
   let output = "";
   const child = spawn(
     BINARY,
-    ["--headless", "--no-remote", "--profile", profile, "--remote-debugging-port=0", "about:blank"],
+    [
+      "--headless",
+      "--no-remote",
+      "--marionette",
+      "--profile",
+      profile,
+      "--remote-debugging-port=0",
+      "about:blank",
+    ],
     {
       stdio: ["ignore", "pipe", "pipe"],
       // Lets the test open extension pages and read the browser's own error console.
@@ -77,8 +89,11 @@ export async function launch() {
   child.on("error", collect);
 
   let socket;
+  let marionette;
+  let version;
   const close = async () => {
     socket?.close();
+    marionette?.close();
     if (child.exitCode === null && child.signalCode === null && child.pid) child.kill();
     const force = setTimeout(() => child.kill("SIGKILL"), 10_000);
     if (child.pid) await exited;
@@ -87,11 +102,17 @@ export async function launch() {
   };
 
   try {
-    const address = await waitFor("Firefox to listen", () => {
+    const port = await waitFor("Firefox to listen", async () => {
       if (child.exitCode !== null) throw new Error(`Firefox exited:\n${output}`);
-      return output.match(/WebDriver BiDi listening on (ws:\S+)/)?.[1];
+      if (!output.includes("WebDriver BiDi listening on")) return null;
+      return Number(await readFile(join(profile, "MarionetteActivePort"), "utf8"));
     });
-    socket = new WebSocket(`${address}/session`);
+    marionette = await connectMarionette(port, TIMEOUT_MS);
+    // One session for both protocols: it is created here and BiDi then joins it.
+    const { capabilities } = await marionette.send("WebDriver:NewSession", { webSocketUrl: true });
+    version = capabilities.browserVersion;
+    await marionette.send("Marionette:SetContext", { value: "chrome" });
+    socket = new WebSocket(capabilities.webSocketUrl);
     await new Promise((resolve, reject) => {
       socket.onopen = resolve;
       socket.onerror = () => reject(new Error("No BiDi connection"));
@@ -133,10 +154,12 @@ export async function launch() {
     return JSON.parse(reply.result.value);
   }
 
-  const tree = async (params) => (await send("browsingContext.getTree", params)).contexts;
-  let chrome;
+  const tree = async () => (await send("browsingContext.getTree")).contexts;
   /** Runs `fn` in the browser window, with access to Firefox's internals. */
-  const inBrowser = (fn, ...args) => evaluate(chrome, fn, ...args);
+  const inBrowser = async (fn, ...args) => {
+    const script = `return (${fn})(...arguments)`;
+    return (await marionette.send("WebDriver:ExecuteScript", { script, args })).value;
+  };
 
   /** Opens a tab. Extension pages cannot be navigated to over BiDi, so the browser does it. */
   async function open(url) {
@@ -229,28 +252,20 @@ export async function launch() {
   };
 
   /** A PNG of the browser window, as base64. */
-  const screenshot = async () =>
-    (await send("browsingContext.captureScreenshot", { context: chrome })).data;
+  const screenshot = async () => (await marionette.send("WebDriver:TakeScreenshot")).value;
 
-  try {
-    const { capabilities } = await send("session.new", { capabilities: {} });
-    [{ context: chrome }] = await tree({ "moz:scope": "chrome" });
-    return {
-      version: capabilities.browserVersion,
-      send,
-      evaluate,
-      inBrowser,
-      open,
-      click,
-      type,
-      extensionErrors,
-      forgetErrors,
-      screenshot,
-      close,
-      output: () => output,
-    };
-  } catch (error) {
-    await close();
-    throw error;
-  }
+  return {
+    version,
+    send,
+    evaluate,
+    inBrowser,
+    open,
+    click,
+    type,
+    extensionErrors,
+    forgetErrors,
+    screenshot,
+    close,
+    output: () => output,
+  };
 }
