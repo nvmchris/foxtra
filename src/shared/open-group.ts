@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { groupTabs } from "./tab-groups";
 
 export interface LinkTab {
@@ -31,9 +32,9 @@ export async function openAsGroup(
       // Counted as skipped below.
     }
   }
-  if (ids.length === 0) throw new Error("None of the addresses can be opened");
+  if (ids.length === 0) throw new Error(t("openGroupNone"));
   const groupId = await groupTabs(ids, { windowId });
   await browser.tabGroups.update(groupId, { title, color });
   const skipped = tabs.length - ids.length;
-  return `Opened. Tabs: ${ids.length}${skipped ? `, skipped: ${skipped}` : ""}.`;
+  return skipped ? t("openGroupDoneSkipped", ids.length, skipped) : t("openGroupDone", ids.length);
 }

@@ -1,4 +1,5 @@
 import type { PopupAction, PopupSection } from "../popup/actions";
+import { t } from "../shared/i18n";
 import type { MessageHandlers } from "./messaging";
 import type { Setting } from "./settings";
 
@@ -12,25 +13,61 @@ export type Control =
 
 /** Matches the `area:` labels of the issues; the value is the heading shown in the UI. */
 export const categories = {
-  tabs: "Tabs",
-  tabgroups: "Tab groups",
-  containers: "Containers",
-  sessions: "Sessions",
-  sidebar: "Sidebar",
-  palette: "Command palette",
-  reading: "Reading",
-  appearance: "Appearance",
-  forms: "Forms",
-  media: "Media",
-  pagetools: "Page tools",
-  privacy: "Privacy",
-  bookmarks: "Bookmarks",
-  downloads: "Downloads",
-  history: "History",
-  search: "Search",
-  newtab: "New tab",
-  notes: "Notes",
-} as const;
+  get tabs() {
+    return t("categoryTabs");
+  },
+  get tabgroups() {
+    return t("categoryTabGroups");
+  },
+  get containers() {
+    return t("categoryContainers");
+  },
+  get sessions() {
+    return t("categorySessions");
+  },
+  get sidebar() {
+    return t("categorySidebar");
+  },
+  get palette() {
+    return t("categoryPalette");
+  },
+  get reading() {
+    return t("categoryReading");
+  },
+  get appearance() {
+    return t("categoryAppearance");
+  },
+  get forms() {
+    return t("categoryForms");
+  },
+  get media() {
+    return t("categoryMedia");
+  },
+  get pagetools() {
+    return t("categoryPageTools");
+  },
+  get privacy() {
+    return t("categoryPrivacy");
+  },
+  get bookmarks() {
+    return t("categoryBookmarks");
+  },
+  get downloads() {
+    return t("categoryDownloads");
+  },
+  get history() {
+    return t("categoryHistory");
+  },
+  get search() {
+    return t("categorySearch");
+  },
+  get newtab() {
+    return t("categoryNewTab");
+  },
+  get notes() {
+    return t("categoryNotes");
+  },
+};
 
 export interface Feature {
   /** Lower case, digits and dashes. Used in storage keys, so never change it. */

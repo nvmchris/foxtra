@@ -1,3 +1,4 @@
+import { plural, t } from "../shared/i18n";
 import { conflictMessage, inConflict } from "./conflicts";
 import { reportError } from "./errors";
 import type { Feature } from "./feature";
@@ -17,8 +18,8 @@ export const needsOf = (feature: Feature): Needs => ({
 
 export const describeNeeds = ({ permissions, origins }: Needs) =>
   [
-    ...permissions.map((p) => `the "${p}" permission`),
-    ...origins.map((o) => `access to ${o}`),
+    ...permissions.map((p) => t("needsPermission", p)),
+    ...origins.map((o) => t("needsAccess", o)),
   ].join(", ");
 
 export const needsOfAll = (features: Feature[]): Needs => ({
@@ -57,8 +58,6 @@ export async function enableFeatures(
     return { ok: true };
   }
   const names = features.map((f) => f.name).join(", ");
-  const stays = features.length > 1 ? "stay off. They need" : "stays off. It needs";
-  const refused = `${names} ${stays} ${describeNeeds(needs)}`;
   // Not awaited: an await here would lose the click. Without it the request still works
   // while the page stays open.
   const stored = browser.storage.session
@@ -73,11 +72,13 @@ export async function enableFeatures(
   try {
     if (!(await browser.permissions.request(needs))) {
       await clearPending();
-      return { ok: false, reason: `${refused}, which was not allowed.` };
+      const { length } = features;
+      return { ok: false, reason: plural("enableRefused", length, names, describeNeeds(needs)) };
     }
   } catch (error) {
     await clearPending();
-    return { ok: false, reason: `${refused}, but Firefox could not ask: ${error}` };
+    const values = [names, describeNeeds(needs), String(error)];
+    return { ok: false, reason: plural("enableCouldNotAsk", features.length, ...values) };
   }
   // Cleared last: until everything is on, the background can still finish.
   await setAllEnabled(features);

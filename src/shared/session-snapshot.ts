@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 // Versioned, JSON-safe session format plus the restore plan. Pure: no browser calls.
 
 const COLORS = [
@@ -155,17 +157,17 @@ export function parseSession(value: unknown): Session | null {
 function checkUrl(
   raw: string,
 ): { url: string; reason?: undefined } | { url?: undefined; reason: string } {
-  if (raw === "") return { reason: "no URL" };
+  if (raw === "") return { reason: t("urlMissing") };
   let parsed: URL;
   try {
     parsed = new URL(raw);
   } catch {
-    return { reason: "invalid URL" };
+    return { reason: t("urlInvalid") };
   }
   if (parsed.href === "about:blank" || ["http:", "https:"].includes(parsed.protocol)) {
     return { url: parsed.href };
   }
-  return { reason: `cannot be opened (${parsed.protocol})` };
+  return { reason: t("urlNotOpenable", parsed.protocol) };
 }
 
 /**

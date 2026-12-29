@@ -2,6 +2,7 @@ import { reportError } from "../core/errors";
 import { on } from "../core/feature";
 import { batchedStorage } from "./batched-storage";
 import { planDomainGroups } from "./group-plan";
+import { t } from "./i18n";
 import { groupTabs } from "./tab-groups";
 
 /** The group name a URL belongs to (a domain, a rule), or undefined for none. */
@@ -123,7 +124,7 @@ export function autoGroup(id: string, config: () => Promise<{ min: number; keyOf
     // Not awaited: events wait for start(), and the one that woke the page may say that the
     // user took a tab out of its group. The sweep must see that.
     start: () => {
-      if (!browser.tabs.group) throw new Error("This Firefox has no tab groups");
+      if (!browser.tabs.group) throw new Error(t("noTabGroupsSupport"));
       sweep().catch((error) => reportError(id, "group tabs", error));
     },
     // The groups stay: they are part of the user's tab strip now.

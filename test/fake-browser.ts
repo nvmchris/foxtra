@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import type { Feature } from "../src/core/feature";
+import messages from "../static/_locales/en/messages.json";
 
 /** A browser event that tests can fire by hand. */
 export class FakeEvent<A extends unknown[] = unknown[]> {
@@ -50,8 +51,33 @@ function strict<T extends object>(
   return proxy;
 }
 
+type Message = { message: string; placeholders?: Record<string, { content: string }> };
+
+/** `browser.i18n` over the real English file. Fails on unknown keys and wrong value counts. */
+export function fakeI18n() {
+  return {
+    getUILanguage: () => "en",
+    getMessage(key: string, substitutions: string | string[] = []) {
+      const entry = (messages as Record<string, Message>)[key];
+      const values = [substitutions].flat();
+      const placeholders = entry?.placeholders ?? {};
+      if (!entry || values.length !== Object.keys(placeholders).length) {
+        const problem = `i18n.getMessage(${key}, ${values.length} values)`;
+        unknownCalls.push(problem);
+        throw new Error(`Bad message request: ${problem}`);
+      }
+      return entry.message.replace(/\$(\$|[A-Za-z0-9_@]+\$)/g, (_, name: string) => {
+        if (name === "$") return "$";
+        const content = placeholders[name.slice(0, -1).toLowerCase()].content;
+        return values[Number(content.slice(1)) - 1];
+      });
+    },
+  };
+}
+
 /** Sets the global `browser` to `api`, failing on every name it does not have. */
 export function stubBrowser(api: object) {
+  (api as { i18n?: object }).i18n ??= fakeI18n();
   vi.stubGlobal("browser", strict(api, "browser"));
 }
 

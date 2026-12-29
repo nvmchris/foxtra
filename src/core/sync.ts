@@ -1,3 +1,4 @@
+import { t } from "../shared/i18n";
 import { reportError } from "./errors";
 import type { Feature } from "./feature";
 import { type Data, migrations, needsMigration, same, upgrade } from "./migrations";
@@ -9,11 +10,6 @@ export const SYNC_ERROR = "core.sync.error";
 /** What this device and the account agreed on last: tells which side changed since. */
 const SEEN = "core.sync.seen";
 const VERSION = "core.schemaVersion";
-
-const QUOTA =
-  "Firefox Sync is full, or a setting is larger than 8 KB. Changes are not synced until they fit.";
-const NEWER = "The synced settings are from a newer Foxtra. Update Foxtra on this device.";
-const FAILED = "Could not reach Firefox Sync.";
 
 /**
  * A three-way merge per setting, in storage.sync under the same keys as locally. A value
@@ -32,7 +28,7 @@ export async function syncSettings(features: Feature[], list = migrations) {
   };
   const remote = await sync.get(null);
   const version = (remote[VERSION] as number | undefined) ?? list.length;
-  if (version > list.length) return report(NEWER);
+  if (version > list.length) return report(t("syncNewer"));
   const theirs = await upgrade(remote, version, list);
   const mine = await readValues(features);
   // An empty account (first device, or signed out and wiped) is not a reset to copy.
@@ -74,14 +70,14 @@ export async function syncSettings(features: Feature[], list = migrations) {
     unsent(key);
   }
 
-  let error: string | undefined = tooBig.length ? QUOTA : undefined;
+  let error: string | undefined = tooBig.length ? t("syncFull") : undefined;
   try {
     if (Object.keys(send).length || remote[VERSION] !== list.length) {
       await sync.set({ ...send, [VERSION]: list.length });
     }
     if (drop.length) await sync.remove(drop);
   } catch (failure) {
-    error = /quota/i.test(String(failure)) ? QUOTA : FAILED;
+    error = t(/quota/i.test(String(failure)) ? "syncFull" : "syncFailed");
     for (const key of [...Object.keys(send), ...drop]) unsent(key);
   }
   const sameError = (state[SYNC_ERROR] ?? "") === (error ?? "");
@@ -104,7 +100,7 @@ export function startSync(features: Feature[], ready: Promise<unknown>) {
       .then(() => syncSettings(features))
       .catch(async (error) => {
         await reportError("core", "sync settings", error);
-        await browser.storage.local.set({ [SYNC_ERROR]: FAILED });
+        await browser.storage.local.set({ [SYNC_ERROR]: t("syncFailed") });
       })
       .catch(console.error);
   };

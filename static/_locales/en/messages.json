@@ -1,0 +1,212 @@
+{
+  "pageLanguage": {
+    "message": "en"
+  },
+  "pageDirection": {
+    "message": "ltr"
+  },
+  "categoryTabs": {
+    "message": "Tabs"
+  },
+  "categoryTabGroups": {
+    "message": "Tab groups"
+  },
+  "categoryContainers": {
+    "message": "Containers"
+  },
+  "categorySessions": {
+    "message": "Sessions"
+  },
+  "categorySidebar": {
+    "message": "Sidebar"
+  },
+  "categoryPalette": {
+    "message": "Command palette"
+  },
+  "categoryReading": {
+    "message": "Reading"
+  },
+  "categoryAppearance": {
+    "message": "Appearance"
+  },
+  "categoryForms": {
+    "message": "Forms"
+  },
+  "categoryMedia": {
+    "message": "Media"
+  },
+  "categoryPageTools": {
+    "message": "Page tools"
+  },
+  "categoryPrivacy": {
+    "message": "Privacy"
+  },
+  "categoryBookmarks": {
+    "message": "Bookmarks"
+  },
+  "categoryDownloads": {
+    "message": "Downloads"
+  },
+  "categoryHistory": {
+    "message": "History"
+  },
+  "categorySearch": {
+    "message": "Search"
+  },
+  "categoryNewTab": {
+    "message": "New tab"
+  },
+  "categoryNotes": {
+    "message": "Notes"
+  },
+  "listAnd": {
+    "message": "$FIRST$ and $SECOND$",
+    "placeholders": {
+      "first": {
+        "content": "$1"
+      },
+      "second": {
+        "content": "$2"
+      }
+    }
+  },
+  "conflictMessage": {
+    "message": "$FEATURE$ cannot be on together with $OTHERS$. Switch $OTHERS$ off first.",
+    "placeholders": {
+      "feature": {
+        "content": "$1"
+      },
+      "others": {
+        "content": "$2"
+      }
+    }
+  },
+  "needsPermission": {
+    "message": "the \"$PERMISSION$\" permission",
+    "placeholders": {
+      "permission": {
+        "content": "$1"
+      }
+    }
+  },
+  "needsAccess": {
+    "message": "access to $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "enableRefused_one": {
+    "message": "$NAMES$ stays off. It needs $NEEDS$, which was not allowed.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "needs": {
+        "content": "$2"
+      }
+    }
+  },
+  "enableRefused_other": {
+    "message": "$NAMES$ stay off. They need $NEEDS$, which was not allowed.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "needs": {
+        "content": "$2"
+      }
+    }
+  },
+  "enableCouldNotAsk_one": {
+    "message": "$NAMES$ stays off. It needs $NEEDS$, but Firefox could not ask: $ERROR$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "needs": {
+        "content": "$2"
+      },
+      "error": {
+        "content": "$3"
+      }
+    }
+  },
+  "enableCouldNotAsk_other": {
+    "message": "$NAMES$ stay off. They need $NEEDS$, but Firefox could not ask: $ERROR$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "needs": {
+        "content": "$2"
+      },
+      "error": {
+        "content": "$3"
+      }
+    }
+  },
+  "profileNameMissing": {
+    "message": "Enter a name."
+  },
+  "profileNameTaken": {
+    "message": "There is already a profile called $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncFull": {
+    "message": "Firefox Sync is full, or a setting is larger than 8 KB. Changes are not synced until they fit."
+  },
+  "syncNewer": {
+    "message": "The synced settings are from a newer Foxtra. Update Foxtra on this device."
+  },
+  "syncFailed": {
+    "message": "Could not reach Firefox Sync."
+  },
+  "noTabGroupsSupport": {
+    "message": "This Firefox has no tab groups"
+  },
+  "unnamedGroup": {
+    "message": "Unnamed group"
+  },
+  "openGroupNone": {
+    "message": "None of the addresses can be opened"
+  },
+  "openGroupDone": {
+    "message": "Opened. Tabs: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "openGroupDoneSkipped": {
+    "message": "Opened. Tabs: $COUNT$, skipped: $SKIPPED$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
+  },
+  "urlMissing": {
+    "message": "no URL"
+  },
+  "urlInvalid": {
+    "message": "invalid URL"
+  },
+  "urlNotOpenable": {
+    "message": "cannot be opened ($PROTOCOL$)",
+    "placeholders": {
+      "protocol": {
+        "content": "$1"
+      }
+    }
+  }
+}
