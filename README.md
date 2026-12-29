@@ -25,6 +25,7 @@ npm run lint
 npm test
 npm run build && npm run size   # size of every built script
 npm run build && npm run lint:ext
+npm run test:e2e   # builds, then drives the extension in a headless Firefox
 ```
 
 ## Contributing
