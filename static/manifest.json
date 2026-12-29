@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Foxtra",
-  "description": "Modular extras for tabs, privacy, reading and more.",
+  "name": "__MSG_extensionName__",
+  "default_locale": "en",
+  "description": "__MSG_extensionDescription__",
   "permissions": ["activeTab", "alarms", "menus", "storage"],
   "optional_permissions": [
     "cookies",
@@ -12,17 +13,17 @@
     "tabs"
   ],
   "sidebar_action": {
-    "default_title": "Foxtra Tabs",
+    "default_title": "__MSG_sidebarTitle__",
     "default_panel": "sidebar/sidebar.html",
     "open_at_install": false
   },
   "optional_host_permissions": ["<all_urls>"],
   "commands": {
-    "_execute_action": { "description": "Open the Foxtra popup" },
-    "last-used-tab": { "description": "Switch to the last used tab" }
+    "_execute_action": { "description": "__MSG_commandOpenPopup__" },
+    "last-used-tab": { "description": "__MSG_commandLastUsedTab__" }
   },
   "action": {
-    "default_title": "Foxtra",
+    "default_title": "__MSG_extensionName__",
     "default_popup": "popup/popup.html",
     "default_icon": { "16": "icons/toolbar-dark-text.svg", "32": "icons/toolbar-dark-text.svg" },
     "theme_icons": [

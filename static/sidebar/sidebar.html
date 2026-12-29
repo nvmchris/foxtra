@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Foxtra Tabs</title>
+    <title data-i18n="sidebarTitle"></title>
     <link rel="stylesheet" href="sidebar.css" />
   </head>
   <body>
@@ -11,25 +11,25 @@
     <button id="action" type="button" hidden></button>
     <main id="list" hidden>
       <search id="filter">
-        <label for="query">Filter tabs</label>
+        <label for="query" data-i18n="filterTabs"></label>
         <input id="query" type="search" autocomplete="off" />
-        <button id="audible" type="button" aria-pressed="false">Audible</button>
-        <button id="pinned-only" type="button" aria-pressed="false">Pinned</button>
-        <button id="clear" type="button" hidden>Clear filter</button>
+        <button id="audible" type="button" aria-pressed="false" data-i18n="filterAudible"></button>
+        <button id="pinned-only" type="button" aria-pressed="false" data-i18n="filterPinned"></button>
+        <button id="clear" type="button" hidden data-i18n="clearFilter"></button>
         <p id="count" aria-live="polite"></p>
       </search>
       <div id="pinned" role="tree" aria-multiselectable="true"
-        aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" aria-label="Pinned tabs"></div>
+        aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" data-i18n-aria-label="pinnedTabs"></div>
       <div id="tabs" role="tree" aria-multiselectable="true"
-        aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" aria-label="Tabs"></div>
+        aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" data-i18n-aria-label="tabsTree"></div>
       <div id="dock">
         <p id="notice" role="status"></p>
-        <button id="close-anyway" type="button" hidden>Close them too</button>
-        <section id="bulk" aria-label="Selected tabs" hidden>
+        <button id="close-anyway" type="button" hidden data-i18n="closeAnyway"></button>
+        <section id="bulk" data-i18n-aria-label="selectedTabs" hidden>
           <span id="selected-count" role="status"></span>
-          <button id="pin-selected" type="button">Pin</button>
-          <button id="close-selected" type="button">Close</button>
-          <button id="clear-selection" type="button">Clear selection</button>
+          <button id="pin-selected" type="button" data-i18n="pin"></button>
+          <button id="close-selected" type="button" data-i18n="close"></button>
+          <button id="clear-selection" type="button" data-i18n="clearSelection"></button>
         </section>
       </div>
     </main>

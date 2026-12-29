@@ -10,7 +10,7 @@ import {
   readStatus,
   setEnabled,
 } from "../core/state";
-import { t } from "../shared/i18n";
+import { localizePage, t } from "../shared/i18n";
 import { scrollBehavior } from "../shared/motion";
 import { settingRow } from "./controls";
 import { parseHash } from "./hash";
@@ -22,6 +22,7 @@ import { showUndoToast } from "./toast";
 import { changeSetting } from "./undo";
 import { validateValue } from "./validate";
 
+localizePage();
 const root = document.getElementById("features") as HTMLElement;
 const pageError = document.getElementById("error") as HTMLElement;
 const notice = document.getElementById("notice") as HTMLElement;

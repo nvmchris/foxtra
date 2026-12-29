@@ -1,4 +1,12 @@
 {
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "formatter": { "indentStyle": "space", "lineWidth": 100 }
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "overrides": [
+    {
+      "includes": ["static/**/*.html"],
+      "linter": {
+        "rules": { "a11y": { "useHeadingContent": "off", "noLabelWithoutControl": "off" } }
+      }
+    }
+  ]
 }

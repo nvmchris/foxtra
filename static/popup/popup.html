@@ -3,31 +3,31 @@
   <head>
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light dark" />
-    <title>Foxtra</title>
+    <title data-i18n="extensionName"></title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <h1>Foxtra</h1>
+    <h1 data-i18n="extensionName"></h1>
     <section id="presets" aria-labelledby="presets-title" hidden>
-      <h2 id="presets-title">Get started</h2>
-      <p class="status">Switch a few features on at once. You can change this in Options.</p>
+      <h2 id="presets-title" data-i18n="presetsTitle"></h2>
+      <p class="status" data-i18n="presetsIntro"></p>
       <ul id="preset-list"></ul>
       <p id="preset-message" class="status" role="status"></p>
-      <button type="button" id="presets-skip">Skip</button>
+      <button type="button" id="presets-skip" data-i18n="skip"></button>
     </section>
     <section aria-labelledby="site-title">
-      <h2 id="site-title">This site</h2>
+      <h2 id="site-title" data-i18n="thisSite"></h2>
       <p id="site-info" class="status" role="status"></p>
-      <ul id="site-toggles" aria-label="Features for this site"></ul>
+      <ul id="site-toggles" data-i18n-aria-label="siteToggles"></ul>
     </section>
-    <p id="safe-mode" hidden><strong>Safe mode is on.</strong> No feature is running.</p>
-    <ul id="features" aria-label="Features you turned on"></ul>
+    <p id="safe-mode" hidden><strong data-i18n="safeModeOn"></strong> <span data-i18n="safeModeNothingRuns"></span></p>
+    <ul id="features" data-i18n-aria-label="enabledFeatures"></ul>
     <p id="message" class="status" role="status"></p>
     <div id="arrange" hidden></div>
     <p>
-      <button type="button" id="arrange-toggle" aria-expanded="false">Arrange actions</button>
-      <button type="button" id="options">Options</button>
-      <button type="button" id="presets-toggle" aria-expanded="false">Presets</button>
+      <button type="button" id="arrange-toggle" aria-expanded="false" data-i18n="arrangeActions"></button>
+      <button type="button" id="options" data-i18n="options"></button>
+      <button type="button" id="presets-toggle" aria-expanded="false" data-i18n="presets"></button>
     </p>
     <script type="module" src="popup.js"></script>
   </body>

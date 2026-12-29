@@ -3000,5 +3000,80 @@
   },
   "clearFilterToMove": {
     "message": "Clear the filter to move tabs."
+  },
+  "settingsTitle": {
+    "message": "Foxtra settings"
+  },
+  "searchSettings": {
+    "message": "Search settings"
+  },
+  "presetsTitle": {
+    "message": "Get started"
+  },
+  "presetsIntro": {
+    "message": "Switch a few features on at once. You can change this in Options."
+  },
+  "skip": {
+    "message": "Skip"
+  },
+  "thisSite": {
+    "message": "This site"
+  },
+  "safeModeOn": {
+    "message": "Safe mode is on."
+  },
+  "options": {
+    "message": "Options"
+  },
+  "presets": {
+    "message": "Presets"
+  },
+  "safeModeNothingRuns": {
+    "message": "No feature is running."
+  },
+  "siteToggles": {
+    "message": "Features for this site"
+  },
+  "enabledFeatures": {
+    "message": "Features you turned on"
+  },
+  "sidebarTitle": {
+    "message": "Foxtra Tabs"
+  },
+  "filterTabs": {
+    "message": "Filter tabs"
+  },
+  "filterAudible": {
+    "message": "Audible"
+  },
+  "filterPinned": {
+    "message": "Pinned"
+  },
+  "clearFilter": {
+    "message": "Clear filter"
+  },
+  "closeAnyway": {
+    "message": "Close them too"
+  },
+  "clearSelection": {
+    "message": "Clear selection"
+  },
+  "pinnedTabs": {
+    "message": "Pinned tabs"
+  },
+  "tabsTree": {
+    "message": "Tabs"
+  },
+  "selectedTabs": {
+    "message": "Selected tabs"
+  },
+  "extensionDescription": {
+    "message": "Modular extras for tabs, privacy, reading and more."
+  },
+  "commandOpenPopup": {
+    "message": "Open the Foxtra popup"
+  },
+  "commandLastUsedTab": {
+    "message": "Switch to the last used tab"
   }
 }
