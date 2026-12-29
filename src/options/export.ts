@@ -2,6 +2,7 @@ import type { Feature } from "../core/feature";
 import { migrations } from "../core/migrations";
 import type { Setting } from "../core/settings";
 import { siteRulesSetting } from "../core/site-rules";
+import { t } from "../shared/i18n";
 
 export interface ExportFile {
   /** Schema version of the stored data: what import needs to convert the file. */
@@ -26,13 +27,13 @@ function featureSettings(feature: Feature): Exported[] {
     setting,
     privateLabel:
       control.type === "text" || control.type === "list"
-        ? `${feature.name}: ${control.label}`
+        ? t("labelledAction", feature.name, control.label)
         : undefined,
   }));
   if (feature.siteRules) {
     list.push({
       setting: siteRulesSetting(feature.id),
-      privateLabel: `${feature.name}: Site rules`,
+      privateLabel: t("siteRulesOf", feature.name),
     });
   }
   return list;

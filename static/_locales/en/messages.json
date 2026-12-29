@@ -1522,5 +1522,952 @@
   },
   "countFailed": {
     "message": "Could not count the tabs."
+  },
+  "safeMode": {
+    "message": "Safe mode"
+  },
+  "safeModeStop": {
+    "message": "Stop all features"
+  },
+  "safeModeHint": {
+    "message": "Switch safe mode off to get the features you selected back."
+  },
+  "safeModeFailed": {
+    "message": "Could not change or read safe mode. Reload the page to try again."
+  },
+  "diagnostics": {
+    "message": "Diagnostics"
+  },
+  "diagnosticsIntro": {
+    "message": "Version, features that are on and recent errors. Nothing is sent anywhere. Check the text before you copy it."
+  },
+  "diagnosticsReport": {
+    "message": "Report"
+  },
+  "diagnosticsCopy": {
+    "message": "Copy report"
+  },
+  "diagnosticsCopied": {
+    "message": "Copied."
+  },
+  "diagnosticsCopyFailed": {
+    "message": "Could not copy. Select the text in the box and copy it yourself."
+  },
+  "diagnosticsNoErrors": {
+    "message": "No recent errors."
+  },
+  "diagnosticsReadFailed": {
+    "message": "Could not read the report. Reload the page to try again."
+  },
+  "syncTitle": {
+    "message": "Firefox Sync"
+  },
+  "syncIntro": {
+    "message": "Syncs which features are on, their settings and site rules (which name websites) through your Firefox account. Switching this on replaces settings here with the synced ones, after a backup. Later changes go both ways; if two devices changed the same setting, the one already synced wins. Saved sessions are not synced."
+  },
+  "syncToggle": {
+    "message": "Sync settings"
+  },
+  "setByOrganization": {
+    "message": "Set by your organization."
+  },
+  "on": {
+    "message": "On"
+  },
+  "off": {
+    "message": "Off"
+  },
+  "siteRules": {
+    "message": "Site rules"
+  },
+  "siteRulesIntro": {
+    "message": "A rule applies to a domain and all its subdomains. The most specific rule wins."
+  },
+  "siteRulesNone": {
+    "message": "No feature uses site rules yet."
+  },
+  "domain": {
+    "message": "Domain"
+  },
+  "ruleAllow": {
+    "message": "Allow"
+  },
+  "ruleBlock": {
+    "message": "Block"
+  },
+  "ruleLabel": {
+    "message": "Rule"
+  },
+  "addRule": {
+    "message": "Add rule"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "edit": {
+    "message": "Edit"
+  },
+  "saveRule": {
+    "message": "Save rule"
+  },
+  "ruleRemoveFailed": {
+    "message": "Could not remove this rule."
+  },
+  "ruleSaved": {
+    "message": "Rule saved."
+  },
+  "ruleSaveFailed": {
+    "message": "Could not save this rule."
+  },
+  "ruleAllowed": {
+    "message": "Allowed"
+  },
+  "ruleBlocked": {
+    "message": "Blocked"
+  },
+  "domainMissing": {
+    "message": "Enter a domain, for example example.com."
+  },
+  "domainOnly": {
+    "message": "Enter only the domain, without a scheme, path or port."
+  },
+  "domainInvalid": {
+    "message": "This is not a valid domain."
+  },
+  "domainTaken": {
+    "message": "This domain already has a rule."
+  },
+  "editRuleFor": {
+    "message": "Edit rule for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "removeRuleFor": {
+    "message": "Remove rule for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "profiles": {
+    "message": "Profiles"
+  },
+  "profilesIntro": {
+    "message": "A profile keeps which features are on, their settings and site rules. Changes you make belong to the profile in use."
+  },
+  "profileNewName": {
+    "message": "New profile name "
+  },
+  "profileCreate": {
+    "message": "Create from current settings"
+  },
+  "profileCreated": {
+    "message": "Profile created and in use."
+  },
+  "profileRenamePrompt": {
+    "message": "New name for the profile"
+  },
+  "profileDeleted": {
+    "message": "Profile deleted."
+  },
+  "profilesNone": {
+    "message": "No profiles yet."
+  },
+  "profileInUse": {
+    "message": "$NAME$ (in use)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileSwitchTo": {
+    "message": "Switch to"
+  },
+  "profileSwitchToName": {
+    "message": "Switch to profile $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileRename": {
+    "message": "Rename"
+  },
+  "profileRenameName": {
+    "message": "Rename profile $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileDeleteName": {
+    "message": "Delete profile $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileNowUsing": {
+    "message": "Now using $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileDeleteConfirm": {
+    "message": "Delete the profile $NAME$? Its saved settings are lost.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupBeforeImport": {
+    "message": "before an import"
+  },
+  "backupBeforeMigration": {
+    "message": "before an update converted them"
+  },
+  "backupBeforeProfile": {
+    "message": "before a profile switch"
+  },
+  "backupBeforeReset": {
+    "message": "before a reset"
+  },
+  "backupBeforeRestore": {
+    "message": "before restoring a backup"
+  },
+  "backupBeforeSync": {
+    "message": "before the first sync"
+  },
+  "backups": {
+    "message": "Backups"
+  },
+  "backupsIntro": {
+    "message": "The last $COUNT$ copies of your settings, made before they were replaced. Restoring one also backs up the current settings. Saved sessions are not part of a backup.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupLabel": {
+    "message": "$TIME$, $REASON$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "restore": {
+    "message": "Restore"
+  },
+  "backupRestored": {
+    "message": "Backup restored."
+  },
+  "restoreBackupFrom": {
+    "message": "Restore the backup from $BACKUP$",
+    "placeholders": {
+      "backup": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupsNone": {
+    "message": "No backups yet."
+  },
+  "restoreBackupFailed": {
+    "message": "Could not restore the backup. Nothing was changed. Reload the page and try again."
+  },
+  "importFailed": {
+    "message": "Could not import the settings. Nothing was changed. Reload the page and try again."
+  },
+  "readFileFailed": {
+    "message": "Could not read the file. Nothing was changed. Reload the page and try again."
+  },
+  "clearCacheFailed": {
+    "message": "Could not clear the cached data. Nothing was changed. Reload the page and try again."
+  },
+  "createProfileFailed": {
+    "message": "Could not create the profile. Nothing was changed. Reload the page and try again."
+  },
+  "switchProfileFailed": {
+    "message": "Could not switch the profile. Nothing was changed. Reload the page and try again."
+  },
+  "renameProfileFailed": {
+    "message": "Could not rename the profile. Nothing was changed. Reload the page and try again."
+  },
+  "deleteProfileFailed": {
+    "message": "Could not delete the profile. Nothing was changed. Reload the page and try again."
+  },
+  "changeSyncFailed": {
+    "message": "Could not change sync. Nothing was changed. Reload the page and try again."
+  },
+  "resetFailed": {
+    "message": "Could not reset the settings. Nothing was changed. Reload the page and try again."
+  },
+  "importTitle": {
+    "message": "Import settings"
+  },
+  "importIntro": {
+    "message": "Choose a file made with Export settings. Nothing changes until you confirm, settings that are not in the file stay as they are, and the current settings are backed up first."
+  },
+  "importFileLabel": {
+    "message": "Settings file "
+  },
+  "importApply": {
+    "message": "Apply these changes"
+  },
+  "importDone": {
+    "message": "Settings imported."
+  },
+  "nothingChanged": {
+    "message": "Nothing was changed."
+  },
+  "importTooLarge": {
+    "message": "This file is too large to be a settings file."
+  },
+  "importNoDifference": {
+    "message": "The file matches your settings. There is nothing to import."
+  },
+  "importCheck": {
+    "message": "Check the changes below, then apply or cancel."
+  },
+  "importRefused": {
+    "message": "$ERROR$ Nothing was changed.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "importNotJson": {
+    "message": "This is not a JSON file."
+  },
+  "importNotFoxtra": {
+    "message": "This is not a Foxtra settings file."
+  },
+  "importNewer": {
+    "message": "This file is from a newer version of Foxtra. Update Foxtra first."
+  },
+  "importNotConverted": {
+    "message": "The file could not be converted to the current format."
+  },
+  "importBadValue": {
+    "message": "The file has an invalid value for \"$KEY$\".",
+    "placeholders": {
+      "key": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteRulesOf": {
+    "message": "$FEATURE$: Site rules",
+    "placeholders": {
+      "feature": {
+        "content": "$1"
+      }
+    }
+  },
+  "importChanges": {
+    "message": "Changes $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "importSwitchesOn": {
+    "message": "Switches on $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "importSwitchesOff": {
+    "message": "Switches off $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "importIgnored": {
+    "message": "Ignores entries this version does not know: $ENTRIES$",
+    "placeholders": {
+      "entries": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportIntro": {
+    "message": "The file has which features are on, their settings and their site rules. Nothing else is in it, such as saved tabs, sessions, notes or logs."
+  },
+  "exportTitle": {
+    "message": "Export settings"
+  },
+  "exportPrivate": {
+    "message": "These settings may be private. They are included unless you uncheck them:"
+  },
+  "exportNothingPrivate": {
+    "message": "No settings look private."
+  },
+  "exportNotConverted": {
+    "message": "Your settings have not been converted to the new format yet, so they cannot be exported. Restart Firefox and try again."
+  },
+  "exportListChanged": {
+    "message": "The list changed. Check it, then export again."
+  },
+  "exportStarted": {
+    "message": "Export started."
+  },
+  "exportFailed": {
+    "message": "Could not export the settings. Reload the page and try again."
+  },
+  "exportButton": {
+    "message": "Export settings to a file"
+  },
+  "resetSwitchedOff": {
+    "message": "$NAME$ is switched off",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "resetChoice": {
+    "message": "$NAME$: your choice",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "resetCount": {
+    "message": "$NAME$: $COUNT$ in total",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "reset": {
+    "message": "Reset"
+  },
+  "resetIntro": {
+    "message": "Back to the defaults: features off, settings and site rules cleared. Saved sessions and other saved data are kept."
+  },
+  "resetWhat": {
+    "message": "What to reset "
+  },
+  "resetEverything": {
+    "message": "Everything"
+  },
+  "resetNothing": {
+    "message": "$WHAT$: already at the defaults.",
+    "placeholders": {
+      "what": {
+        "content": "$1"
+      }
+    }
+  },
+  "resetAlsoProfile": {
+    "message": " This also changes the profile in use, $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "resetAlsoSync": {
+    "message": " Your other synced devices are reset too."
+  },
+  "resetQuestion": {
+    "message": "Reset $WHAT$? You lose:\n\n$LOST$\n\nThe current settings are backed up first.$ALSO$",
+    "placeholders": {
+      "what": {
+        "content": "$1"
+      },
+      "lost": {
+        "content": "$2"
+      },
+      "also": {
+        "content": "$3"
+      }
+    }
+  },
+  "resetDone": {
+    "message": "$WHAT$: reset to the defaults.",
+    "placeholders": {
+      "what": {
+        "content": "$1"
+      }
+    }
+  },
+  "sizeBytes": {
+    "message": "$SIZE$ bytes",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "sizeKilobytes": {
+    "message": "$SIZE$ KB",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageTitle": {
+    "message": "Storage usage"
+  },
+  "usageIntro": {
+    "message": "Approximate size of what is stored on this computer. Clearing cached data keeps settings and saved data."
+  },
+  "usageRow": {
+    "message": "$NAME$: $SIZE$ ",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "clearCache": {
+    "message": "Clear cached data"
+  },
+  "cacheCleared": {
+    "message": "Cleared the cached data of $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "clearCacheOf": {
+    "message": "Clear cached data of $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageSelf": {
+    "message": "Foxtra itself (backups, profiles, logs)"
+  },
+  "badgeLabel": {
+    "message": "Show the toolbar badge"
+  },
+  "savedName": {
+    "message": "Saved $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "saveSettingFailed": {
+    "message": "Could not save this setting."
+  },
+  "undoDone": {
+    "message": "Change undone."
+  },
+  "undoSkipped": {
+    "message": "Setting changed elsewhere, undo skipped."
+  },
+  "undoFailed": {
+    "message": "Could not undo the change."
+  },
+  "changelogLink": {
+    "message": "What's new in Foxtra"
+  },
+  "changelogNew": {
+    "message": " New in this update"
+  },
+  "changelogNothing": {
+    "message": "Nothing new to show."
+  },
+  "changelogFailed": {
+    "message": "Could not show the changelog."
+  },
+  "switchOnFailed": {
+    "message": "Could not switch on $FEATURE$.",
+    "placeholders": {
+      "feature": {
+        "content": "$1"
+      }
+    }
+  },
+  "switchOffFailed": {
+    "message": "Could not switch off $FEATURE$.",
+    "placeholders": {
+      "feature": {
+        "content": "$1"
+      }
+    }
+  },
+  "permissionNotRemoved": {
+    "message": "Firefox did not remove a permission of $FEATURE$.",
+    "placeholders": {
+      "feature": {
+        "content": "$1"
+      }
+    }
+  },
+  "permissionRemoveFailed": {
+    "message": "Could not remove a permission of $FEATURE$.",
+    "placeholders": {
+      "feature": {
+        "content": "$1"
+      }
+    }
+  },
+  "grantAgain": {
+    "message": "Grant permission again"
+  },
+  "stateByOrganization": {
+    "message": "$STATE$, set by your organization",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "stateReadFailed": {
+    "message": "Could not read the current state. Reload the page to try again."
+  },
+  "unknownFeature": {
+    "message": "No feature called \"$NAME$\". Showing all settings.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "categoryOther": {
+    "message": "Other"
+  },
+  "stoppedSafeMode": {
+    "message": "Stopped. Safe mode is on."
+  },
+  "stoppedNeeds": {
+    "message": "Stopped. It needs $NEEDS$.",
+    "placeholders": {
+      "needs": {
+        "content": "$1"
+      }
+    }
+  },
+  "searchMatches_one": {
+    "message": "$COUNT$ setting matches.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "searchMatches_other": {
+    "message": "$COUNT$ settings match.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "searchNoMatch": {
+    "message": "No settings match \"$QUERY$\".",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "chooseOnOff": {
+    "message": "Choose on or off."
+  },
+  "enterValue": {
+    "message": "Enter a value."
+  },
+  "chooseListed": {
+    "message": "Choose one of the listed options."
+  },
+  "enterNumber": {
+    "message": "Enter a number."
+  },
+  "enterNumberRange": {
+    "message": "Enter a number from $MIN$ to $MAX$.",
+    "placeholders": {
+      "min": {
+        "content": "$1"
+      },
+      "max": {
+        "content": "$2"
+      }
+    }
+  },
+  "enterNumberMin": {
+    "message": "Enter a number of at least $MIN$.",
+    "placeholders": {
+      "min": {
+        "content": "$1"
+      }
+    }
+  },
+  "enterNumberMax": {
+    "message": "Enter a number of at most $MAX$.",
+    "placeholders": {
+      "max": {
+        "content": "$1"
+      }
+    }
+  },
+  "badFormat": {
+    "message": "Does not match the expected format."
+  },
+  "listedTwice": {
+    "message": "\"$ITEM$\" is listed more than once.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "itemBadFormat": {
+    "message": "\"$ITEM$\" does not match the expected format.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "permissionTabsTitle": {
+    "message": "Read tab titles and addresses"
+  },
+  "permissionTabsText": {
+    "message": "Lets Foxtra see the title and address of your tabs, for example to group them by site."
+  },
+  "permissionTabGroupsTitle": {
+    "message": "Manage tab groups"
+  },
+  "permissionTabGroupsText": {
+    "message": "Lets Foxtra create, name and colour tab groups."
+  },
+  "permissionSessionsTitle": {
+    "message": "Recently closed tabs"
+  },
+  "permissionSessionsText": {
+    "message": "Lets Foxtra list and reopen tabs and windows you closed recently."
+  },
+  "permissionCookiesTitle": {
+    "message": "Container tabs"
+  },
+  "permissionCookiesText": {
+    "message": "Lets Foxtra reopen a closed tab in the container it was in. Foxtra does not read website cookies."
+  },
+  "permissionMenusTitle": {
+    "message": "Menus for tabs"
+  },
+  "permissionMenusText": {
+    "message": "Lets Foxtra add its own entries to the right-click menu of tabs and bookmarks."
+  },
+  "permissionNotificationsTitle": {
+    "message": "Show notifications"
+  },
+  "permissionNotificationsText": {
+    "message": "Lets Foxtra show a short message on screen, for example when a feature needs your attention."
+  },
+  "permissionScriptingTitle": {
+    "message": "Run scripts on pages"
+  },
+  "permissionScriptingText": {
+    "message": "Lets Foxtra add small scripts to web pages it is allowed to work on."
+  },
+  "permissionAllSitesTitle": {
+    "message": "Access to all websites"
+  },
+  "permissionSiteTitle": {
+    "message": "Access to $PATTERN$",
+    "placeholders": {
+      "pattern": {
+        "content": "$1"
+      }
+    }
+  },
+  "permissionAllSitesText": {
+    "message": "Lets Foxtra read and change all websites."
+  },
+  "permissionSiteText": {
+    "message": "Lets Foxtra read and change pages that match $PATTERN$.",
+    "placeholders": {
+      "pattern": {
+        "content": "$1"
+      }
+    }
+  },
+  "granted": {
+    "message": "Granted"
+  },
+  "notGranted": {
+    "message": "Not granted"
+  },
+  "removingStops": {
+    "message": "Removing this stops $NAMES$.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "permissionsCount": {
+    "message": "Permissions ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "removePermission": {
+    "message": "Remove permission"
+  },
+  "shortcutInvalidFormat": {
+    "message": "That is not a valid shortcut."
+  },
+  "shortcutInvalidKey": {
+    "message": "That key cannot be used in a shortcut."
+  },
+  "shortcutInvalidModifier": {
+    "message": "Use Ctrl, Alt, Command or MacCtrl as the modifier."
+  },
+  "shortcutTooManyModifiers": {
+    "message": "Use at most two modifiers."
+  },
+  "shortcutDuplicateModifier": {
+    "message": "Use each modifier only once."
+  },
+  "shortcutModifierRequired": {
+    "message": "Add Ctrl, Alt or Command, or use a function key (F1 to F19)."
+  },
+  "shortcutKeyNotHere": {
+    "message": "That key cannot be used in a shortcut here."
+  },
+  "shortcutUsed": {
+    "message": "Already used by $NAMES$. Choose another shortcut.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutRefused": {
+    "message": "Firefox did not accept this shortcut: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutRestoreFailed": {
+    "message": "Could not restore the default: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutNoneChosen": {
+    "message": "No new shortcut chosen."
+  },
+  "clear": {
+    "message": "Clear"
+  },
+  "restoreDefault": {
+    "message": "Restore default"
+  },
+  "shortcutCancelled": {
+    "message": "Cancelled. The shortcut was not changed."
+  },
+  "shortcutNew": {
+    "message": "New shortcut: $SHORTCUT$. Press Save to apply it.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutNewNone": {
+    "message": "New shortcut: none. Press Save to remove it."
+  },
+  "shortcutSaved": {
+    "message": "Saved the shortcut for $COMMAND$.",
+    "placeholders": {
+      "command": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutRestored": {
+    "message": "Restored the default shortcut for $COMMAND$.",
+    "placeholders": {
+      "command": {
+        "content": "$1"
+      }
+    }
+  },
+  "none": {
+    "message": "none"
+  },
+  "shortcutCurrent": {
+    "message": "Current: $SHORTCUT$",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutDefault": {
+    "message": "Default: $SHORTCUT$",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutHint": {
+    "message": "Press the new key combination. Tab moves on, Escape cancels. Use Ctrl, Alt or Command, or an F key."
+  },
+  "shortcutNewLabel": {
+    "message": "New shortcut"
+  },
+  "shortcutsTitle": {
+    "message": "Keyboard shortcuts"
+  },
+  "shortcutsWarning": {
+    "message": "Firefox does not report clashes with other add-ons or browser shortcuts, and some combinations are reserved by Firefox and never fire. Foxtra only checks clashes between its own commands."
+  },
+  "shortcutsNone": {
+    "message": "Foxtra has no keyboard shortcuts yet."
+  },
+  "shortcutsReadFailed": {
+    "message": "Could not read the keyboard shortcuts."
   }
 }

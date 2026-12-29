@@ -1,4 +1,5 @@
 import type { Feature } from "../core/feature";
+import { plural, t } from "../shared/i18n";
 
 /** Time without typing before the result is announced. */
 const ANNOUNCE_DELAY_MS = 500;
@@ -40,8 +41,8 @@ export function setupSearch(features: Feature[]) {
     clearTimeout(timer);
     if (!query) return announce("");
     const count = matches.size;
-    let text = count === 1 ? "1 setting matches." : `${count} settings match.`;
-    if (count === 0) text = `No settings match "${query}".`;
+    let text = plural("searchMatches", count, count);
+    if (count === 0) text = t("searchNoMatch", query);
     timer = setTimeout(() => announce(text), ANNOUNCE_DELAY_MS);
   }
 

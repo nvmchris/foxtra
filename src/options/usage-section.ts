@@ -1,17 +1,14 @@
 import { features } from "../core/features";
+import { t } from "../shared/i18n";
 import { button, element, followStorage, pageSection, replaceItems } from "./ui";
 import { storageUsage } from "./usage";
 
 const readable = (bytes: number) =>
-  bytes < 1024 ? `${bytes} bytes` : `${(bytes / 1024).toFixed(1)} KB`;
+  bytes < 1024 ? t("sizeBytes", bytes) : t("sizeKilobytes", (bytes / 1024).toFixed(1));
 
 /** Options section: how much each feature stores, and clearing what is only a cache. */
 export function usageSection(main: HTMLElement, all = features) {
-  const { section, status, run } = pageSection(
-    main,
-    "Storage usage",
-    "Approximate size of what is stored on this computer. Clearing cached data keeps settings and saved data.",
-  );
+  const { section, status, run } = pageSection(main, t("usageTitle"), t("usageIntro"));
   const list = element("ul");
   section.append(list, status);
   followStorage(async () => {
@@ -19,15 +16,15 @@ export function usageSection(main: HTMLElement, all = features) {
     replaceItems(
       list,
       usage.map(({ name, bytes, cached }) => {
-        const item = element("li", `${name}: ${readable(bytes)} `);
+        const item = element("li", t("usageRow", name, readable(bytes)));
         if (cached.length) {
-          const clear = button("Clear cached data", () => {
+          const clear = button(t("clearCache"), () => {
             void run("clear the cached data", async () => {
               await browser.storage.local.remove(cached);
-              return `Cleared the cached data of ${name}.`;
+              return t("cacheCleared", name);
             });
           });
-          clear.setAttribute("aria-label", `Clear cached data of ${name}`);
+          clear.setAttribute("aria-label", t("clearCacheOf", name));
           item.append(clear);
         }
         return item;

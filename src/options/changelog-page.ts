@@ -1,10 +1,12 @@
 import { reportError } from "../core/errors";
 import { getSetting } from "../core/settings";
+import { localizePage, t } from "../shared/i18n";
 import { lastSeen, markSeen, parseChangelog, unseenReleases } from "./changelog";
 
 // Replaced at build time by the text of CHANGELOG.md (see build.mjs).
 declare const __CHANGELOG__: string;
 
+localizePage();
 const main = document.querySelector("main") as HTMLElement;
 const text = (tag: string, content: string) => {
   const el = document.createElement(tag);
@@ -15,7 +17,7 @@ const text = (tag: string, content: string) => {
 async function show() {
   const version = browser.runtime.getManifest().version;
   const releases = unseenReleases(parseChangelog(__CHANGELOG__), await getSetting(lastSeen));
-  if (releases.length === 0) main.append(text("p", "Nothing new to show."));
+  if (releases.length === 0) main.append(text("p", t("changelogNothing")));
   for (const release of releases) {
     main.append(text("h2", release.title));
     for (const group of release.groups) {
@@ -29,6 +31,6 @@ async function show() {
 }
 
 show().catch((error) => {
-  main.append(text("p", "Could not show the changelog."));
+  main.append(text("p", t("changelogFailed")));
   void reportError("core", "show the changelog", error);
 });

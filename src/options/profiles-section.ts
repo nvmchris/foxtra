@@ -7,6 +7,7 @@ import {
   switchProfile,
 } from "../core/profiles";
 import { readValues, upgradeValues } from "../core/snapshot";
+import { t } from "../shared/i18n";
 import {
   askPermissions,
   button,
@@ -19,22 +20,18 @@ import {
 
 /** Options section: named sets of settings. */
 export function profilesSection(main: HTMLElement, all = features) {
-  const { section, status, run } = pageSection(
-    main,
-    "Profiles",
-    "A profile keeps which features are on, their settings and site rules. Changes you make belong to the profile in use.",
-  );
+  const { section, status, run } = pageSection(main, t("profiles"), t("profilesIntro"));
   const list = element("ul");
-  const label = element("label", "New profile name ");
+  const label = element("label", t("profileNewName"));
   const input = element("input");
   input.type = "text";
   label.append(input);
-  const create = button("Create from current settings", () => {
+  const create = button(t("profileCreate"), () => {
     void run("create the profile", async () => {
       const problem = await createProfile(all, input.value);
       if (problem) return problem;
       input.value = "";
-      return "Profile created and in use.";
+      return t("profileCreated");
     });
   });
   section.append(list, label, create, status);
@@ -45,38 +42,38 @@ export function profilesSection(main: HTMLElement, all = features) {
     const items = await Promise.all(
       profiles.map(async (profile) => {
         const { id, name } = profile;
-        const item = element("li", id === active ? `${name} (in use)` : name);
-        const named = (text: string, onClick: () => void) => {
+        const item = element("li", id === active ? t("profileInUse", name) : name);
+        const named = (text: string, label: string, onClick: () => void) => {
           const el = button(text, onClick);
-          el.setAttribute("aria-label", `${text} profile ${name}`);
+          el.setAttribute("aria-label", label);
           item.append(el);
         };
         if (id !== active) {
           // Worked out beforehand: the permission prompt has to come straight from the click.
           const on = switchedOn(all, now, await upgradeValues(all, profile).catch(() => ({})));
-          named("Switch to", () => {
+          named(t("profileSwitchTo"), t("profileSwitchToName", name), () => {
             const asked = askPermissions(on);
             void run("switch the profile", async () => {
               await asked;
               await switchProfile(all, id);
-              return `Now using ${name}.`;
+              return t("profileNowUsing", name);
             });
           });
         }
-        named("Rename", () => {
-          const next = window.prompt("New name for the profile", name);
+        named(t("profileRename"), t("profileRenameName", name), () => {
+          const next = window.prompt(t("profileRenamePrompt"), name);
           if (next !== null) void run("rename the profile", () => renameProfile(id, next));
         });
-        named("Delete", () => {
-          if (!window.confirm(`Delete the profile ${name}? Its saved settings are lost.`)) return;
+        named(t("delete"), t("profileDeleteName", name), () => {
+          if (!window.confirm(t("profileDeleteConfirm", name))) return;
           void run("delete the profile", async () => {
             await deleteProfile(id);
-            return "Profile deleted.";
+            return t("profileDeleted");
           });
         });
         return item;
       }),
     );
-    replaceItems(list, items.length ? items : [element("li", "No profiles yet.")]);
+    replaceItems(list, items.length ? items : [element("li", t("profilesNone"))]);
   });
 }

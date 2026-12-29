@@ -1,6 +1,7 @@
 import type { Feature } from "../core/feature";
 import { type Data, migrations, same, upgrade } from "../core/migrations";
 import { settingKeys } from "../core/snapshot";
+import { t } from "../shared/i18n";
 
 /** The message is meant for the user. */
 export class ImportError extends Error {}
@@ -25,17 +26,17 @@ export async function parseImport(
   try {
     file = JSON.parse(text);
   } catch {
-    throw new ImportError("This is not a JSON file.");
+    throw new ImportError(t("importNotJson"));
   }
   if (!isObject(file) || !isObject(file.settings) || !isObject(file.features)) {
-    throw new ImportError("This is not a Foxtra settings file.");
+    throw new ImportError(t("importNotFoxtra"));
   }
   const { schemaVersion: version } = file;
   if (typeof version !== "number" || !Number.isInteger(version) || version < 0) {
-    throw new ImportError("This is not a Foxtra settings file.");
+    throw new ImportError(t("importNotFoxtra"));
   }
   if (version > list.length) {
-    throw new ImportError("This file is from a newer version of Foxtra. Update Foxtra first.");
+    throw new ImportError(t("importNewer"));
   }
   const enabled = Object.entries(file.features).map(([id, on]) => [`enabled:${id}`, on]);
   const data = await upgrade(
@@ -43,7 +44,7 @@ export async function parseImport(
     version,
     list,
   ).catch(() => {
-    throw new ImportError("The file could not be converted to the current format.");
+    throw new ImportError(t("importNotConverted"));
   });
   const keys = settingKeys(features);
   const values: Data = {};
@@ -52,7 +53,7 @@ export async function parseImport(
     const isValid = keys.get(key);
     if (!isValid) ignored.push(key);
     else if (value === null || !isValid(value)) {
-      throw new ImportError(`The file has an invalid value for "${key}".`);
+      throw new ImportError(t("importBadValue", key));
     } else values[key] = value;
   }
   return { values, ignored };
@@ -64,9 +65,9 @@ export function settingNames(features: Feature[]) {
   for (const feature of features) {
     names.set(`enabled:${feature.id}`, feature.name);
     for (const { setting, control } of feature.settings ?? []) {
-      names.set(setting.key, `${feature.name}: ${control.label}`);
+      names.set(setting.key, t("labelledAction", feature.name, control.label));
     }
-    names.set(`${feature.id}.siteRules`, `${feature.name}: Site rules`);
+    names.set(`${feature.id}.siteRules`, t("siteRulesOf", feature.name));
   }
   return names;
 }
@@ -77,13 +78,13 @@ export function summarize(features: Feature[], now: Data, { values, ignored }: P
   const lines = Object.entries(values)
     .filter(([key, value]) => !same(now[key], value))
     .flatMap(([key, value]) => {
-      if (!key.startsWith("enabled:")) return [`Changes ${names.get(key)}`];
+      if (!key.startsWith("enabled:")) return [t("importChanges", names.get(key) ?? "")];
       // Absent means off, so "off" over absent is no change.
       if (!value && now[key] !== true) return [];
-      return [`Switches ${value ? "on" : "off"} ${names.get(key)}`];
+      return [t(value ? "importSwitchesOn" : "importSwitchesOff", names.get(key) ?? "")];
     });
   if (ignored.length) {
-    lines.push(`Ignores entries this version does not know: ${ignored.join(", ")}`);
+    lines.push(t("importIgnored", ignored.join(", ")));
   }
   return lines;
 }

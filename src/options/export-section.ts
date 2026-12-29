@@ -1,19 +1,17 @@
 import { reportError } from "../core/errors";
 import { features } from "../core/features";
+import { t } from "../shared/i18n";
 import { downloadText } from "./download";
 import { buildExport, migrationPending, privateSettings } from "./export";
-
-const CONTENTS =
-  "The file has which features are on, their settings and their site rules. Nothing else is in it, such as saved tabs, sessions, notes or logs.";
 
 /** Options section: lists private-looking settings with a checkbox each, then saves the file. */
 export function exportSection(main: HTMLElement, all = features) {
   const section = document.createElement("section");
   section.className = "export";
   const heading = document.createElement("h2");
-  heading.textContent = "Export settings";
+  heading.textContent = t("exportTitle");
   const intro = document.createElement("p");
-  intro.textContent = CONTENTS;
+  intro.textContent = t("exportIntro");
   const listed = document.createElement("p");
   const list = document.createElement("ul");
   const status = document.createElement("p");
@@ -34,9 +32,7 @@ export function exportSection(main: HTMLElement, all = features) {
     if (keys === shown) return false;
     shown = keys;
     boxes.clear();
-    listed.textContent = found.length
-      ? "These settings may be private. They are included unless you uncheck them:"
-      : "No settings look private.";
+    listed.textContent = found.length ? t("exportPrivate") : t("exportNothingPrivate");
     list.replaceChildren(
       ...found.map(({ key, label: text }) => {
         const item = document.createElement("li");
@@ -58,27 +54,26 @@ export function exportSection(main: HTMLElement, all = features) {
   const save = async () => {
     const data = await browser.storage.local.get(null);
     if (migrationPending(data)) {
-      status.textContent =
-        "Your settings have not been converted to the new format yet, so they cannot be exported. Restart Firefox and try again.";
+      status.textContent = t("exportNotConverted");
       return;
     }
     // The list must match what is saved.
     if (show(data)) {
-      status.textContent = "The list changed. Check it, then export again.";
+      status.textContent = t("exportListChanged");
       return;
     }
     const file = buildExport(all, data, excluded, browser.runtime.getManifest().version);
     downloadText(JSON.stringify(file, null, 2), "foxtra-settings.json");
-    status.textContent = "Export started.";
+    status.textContent = t("exportStarted");
   };
   const failed = (error: unknown) => {
     void reportError("core", "options page: export settings", error);
-    status.textContent = "Could not export the settings. Reload the page and try again.";
+    status.textContent = t("exportFailed");
   };
 
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = "Export settings to a file";
+  button.textContent = t("exportButton");
   button.addEventListener("click", () => save().catch(failed));
 
   section.append(heading, intro, listed, list, button, status);

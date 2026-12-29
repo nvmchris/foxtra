@@ -1,21 +1,22 @@
 import { reportError } from "../core/errors";
 import { readSafeMode, setSafeMode } from "../core/state";
+import { t } from "../shared/i18n";
 import type { Section } from "./sections";
 
 export const safeModeSection: Section = (main) => {
   const section = document.createElement("section");
   const heading = document.createElement("h2");
-  heading.textContent = "Safe mode";
+  heading.textContent = t("safeMode");
   const label = document.createElement("label");
   const toggle = document.createElement("input");
   toggle.type = "checkbox";
   toggle.setAttribute("role", "switch");
   toggle.disabled = true; // Until the stored state is read.
   const text = document.createElement("span");
-  text.textContent = "Stop all features";
+  text.textContent = t("safeModeStop");
   label.append(toggle, text);
   const hint = document.createElement("p");
-  hint.textContent = "Switch safe mode off to get the features you selected back.";
+  hint.textContent = t("safeModeHint");
   const note = document.createElement("p");
   note.setAttribute("role", "status");
   section.append(heading, label, hint, note);
@@ -26,7 +27,7 @@ export const safeModeSection: Section = (main) => {
     toggle.disabled = false;
   };
   const failed = (error: unknown) => {
-    note.textContent = "Could not change or read safe mode. Reload the page to try again.";
+    note.textContent = t("safeModeFailed");
     void reportError("core", "options page: safe mode", error);
   };
   toggle.addEventListener("change", () => {

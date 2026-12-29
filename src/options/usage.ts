@@ -1,5 +1,6 @@
 import type { Feature } from "../core/feature";
 import type { Data } from "../core/migrations";
+import { t } from "../shared/i18n";
 
 export interface Usage {
   name: string;
@@ -29,5 +30,5 @@ export function storageUsage(features: Feature[], data: Data): Usage[] {
   });
   const rest = entries.filter(([key]) => !features.some(({ id }) => owns(id, key)));
   const bytes = rest.reduce((sum, entry) => sum + size(entry), 0);
-  return [...usage, { name: "Foxtra itself (backups, profiles, logs)", bytes, cached: [] }];
+  return [...usage, { name: t("usageSelf"), bytes, cached: [] }];
 }

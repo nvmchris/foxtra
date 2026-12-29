@@ -2,6 +2,7 @@ import { reportError } from "../core/errors";
 import type { Feature } from "../core/feature";
 import type { Data } from "../core/migrations";
 import { needsOf } from "../core/permissions";
+import { type MessageKey, t } from "../shared/i18n";
 
 export function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = "") {
   const el = document.createElement(tag);
@@ -16,6 +17,20 @@ export function button(label: string, onClick: () => void) {
   return el;
 }
 
+/** What a section may run; the name goes into the error log. */
+const FAILED = {
+  "restore the backup": "restoreBackupFailed",
+  "import the settings": "importFailed",
+  "read the file": "readFileFailed",
+  "clear the cached data": "clearCacheFailed",
+  "create the profile": "createProfileFailed",
+  "switch the profile": "switchProfileFailed",
+  "rename the profile": "renameProfileFailed",
+  "delete the profile": "deleteProfileFailed",
+  "change sync": "changeSyncFailed",
+  "reset the settings": "resetFailed",
+} as const satisfies Record<string, MessageKey>;
+
 /** A page section with a heading and a live region for results. */
 export function pageSection(main: HTMLElement, title: string, intro: string) {
   const section = element("section");
@@ -24,13 +39,13 @@ export function pageSection(main: HTMLElement, title: string, intro: string) {
   section.append(element("h2", title), element("p", intro));
   main.append(section);
   /** Runs `task` and shows the text it returns, or that it failed. */
-  const run = async (action: string, task: () => Promise<string | undefined>) => {
+  const run = async (action: keyof typeof FAILED, task: () => Promise<string | undefined>) => {
     status.textContent = "";
     try {
       status.textContent = (await task()) ?? "";
     } catch (error) {
       void reportError("core", `options page: ${action}`, error);
-      status.textContent = `Could not ${action}. Nothing was changed. Reload the page and try again.`;
+      status.textContent = t(FAILED[action]);
     }
   };
   return { section, status, run };

@@ -1,4 +1,5 @@
 import { features } from "../core/features";
+import { t } from "../shared/i18n";
 import { readReport, reportText } from "./diagnostics";
 import type { Section } from "./sections";
 
@@ -6,13 +7,12 @@ import type { Section } from "./sections";
 export const diagnostics: Section = (main) => {
   const section = document.createElement("section");
   const heading = document.createElement("h2");
-  heading.textContent = "Diagnostics";
+  heading.textContent = t("diagnostics");
   const intro = document.createElement("p");
-  intro.textContent =
-    "Version, features that are on and recent errors. Nothing is sent anywhere. Check the text before you copy it.";
+  intro.textContent = t("diagnosticsIntro");
   const label = document.createElement("label");
   label.htmlFor = "diagnostics-report";
-  label.textContent = "Report";
+  label.textContent = t("diagnosticsReport");
   const report = document.createElement("textarea");
   report.id = "diagnostics-report";
   report.readOnly = true;
@@ -21,7 +21,7 @@ export const diagnostics: Section = (main) => {
   const empty = document.createElement("p");
   const copy = document.createElement("button");
   copy.type = "button";
-  copy.textContent = "Copy report";
+  copy.textContent = t("diagnosticsCopy");
   // Live regions exist before their text does, or screen readers may stay silent.
   const status = document.createElement("p");
   status.setAttribute("role", "status");
@@ -34,10 +34,10 @@ export const diagnostics: Section = (main) => {
     // No await before this call: the copy must come from the click itself.
     navigator.clipboard.writeText(report.value).then(
       () => {
-        status.textContent = "Copied.";
+        status.textContent = t("diagnosticsCopied");
       },
       () => {
-        status.textContent = "Could not copy. Select the text in the box and copy it yourself.";
+        status.textContent = t("diagnosticsCopyFailed");
       },
     );
   });
@@ -51,10 +51,10 @@ export const diagnostics: Section = (main) => {
       problem.textContent = "";
       // Typing or selecting is not interrupted; the box catches up when it loses focus.
       if (document.activeElement !== report) report.value = reportText(data);
-      empty.textContent = data.errors.length ? "" : "No recent errors.";
+      empty.textContent = data.errors.length ? "" : t("diagnosticsNoErrors");
     } catch {
       if (call !== latest) return;
-      problem.textContent = "Could not read the report. Reload the page to try again.";
+      problem.textContent = t("diagnosticsReadFailed");
     }
   }
 

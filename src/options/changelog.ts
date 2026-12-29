@@ -1,5 +1,6 @@
 import { type Install, readInstall } from "../core/lifecycle";
 import { getSetting, setSetting, setting, watchSetting } from "../core/settings";
+import { t } from "../shared/i18n";
 import type { Section } from "./sections";
 
 /** The version whose changelog the user last opened. */
@@ -60,7 +61,7 @@ export const changelog: Section = (main) => {
   const link = document.createElement("a");
   link.href = "changelog.html";
   link.target = "_blank";
-  link.textContent = "What's new in Foxtra";
+  link.textContent = t("changelogLink");
   const mark = document.createElement("span");
   mark.className = "state";
   const note = document.createElement("p");
@@ -71,7 +72,7 @@ export const changelog: Section = (main) => {
   let install: Install | undefined;
   let seen = "";
   const update = () => {
-    mark.textContent = isUnread(install, seen, version) ? " New in this update" : "";
+    mark.textContent = isUnread(install, seen, version) ? t("changelogNew") : "";
   };
   void readInstall().then((value) => {
     install = value;

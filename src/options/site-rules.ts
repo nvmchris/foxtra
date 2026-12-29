@@ -3,6 +3,7 @@ import type { Feature } from "../core/feature";
 import { features } from "../core/features";
 import { getSetting, isLocked, setSetting } from "../core/settings";
 import { normalizeDomain, type SiteRules, siteRulesSetting } from "../core/site-rules";
+import { t } from "../shared/i18n";
 import type { Section } from "./sections";
 
 export type Verdict = "allow" | "block";
@@ -17,15 +18,15 @@ export function validateDomainPattern(
   editing?: string,
 ): Validation {
   const text = input.trim();
-  if (!text) return { ok: false, reason: "Enter a domain, for example example.com." };
+  if (!text) return { ok: false, reason: t("domainMissing") };
   // Only a bare domain is stored; a scheme, path, port or user name would be dropped silently.
   if (/[/?#@:\s]/.test(text)) {
-    return { ok: false, reason: "Enter only the domain, without a scheme, path or port." };
+    return { ok: false, reason: t("domainOnly") };
   }
   const value = normalizeDomain(text);
-  if (!value) return { ok: false, reason: "This is not a valid domain." };
+  if (!value) return { ok: false, reason: t("domainInvalid") };
   if (value !== editing && Object.hasOwn(existing, value)) {
-    return { ok: false, reason: "This domain already has a rule." };
+    return { ok: false, reason: t("domainTaken") };
   }
   return { ok: true, value };
 }
@@ -33,7 +34,7 @@ export function validateDomainPattern(
 export const withoutRule = (rules: SiteRules, domain: string): SiteRules =>
   Object.fromEntries(Object.entries(rules).filter(([d]) => d !== domain));
 
-const verdictLabel = (verdict: Verdict) => (verdict === "allow" ? "Allowed" : "Blocked");
+const verdictLabel = (verdict: Verdict) => t(verdict === "allow" ? "ruleAllowed" : "ruleBlocked");
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string) {
   const node = document.createElement(tag);
@@ -47,9 +48,9 @@ export const siteRulesSection: Section = (main) => {
   const section = el("section");
   const editors = siteRuleFeatures(features).map((feature) => renderFeature(feature));
   section.append(
-    el("h2", "Site rules"),
-    el("p", "A rule applies to a domain and all its subdomains. The most specific rule wins."),
-    ...(editors.length ? editors : [el("p", "No feature uses site rules yet.")]),
+    el("h2", t("siteRules")),
+    el("p", t("siteRulesIntro")),
+    ...(editors.length ? editors : [el("p", t("siteRulesNone"))]),
   );
   main.append(section);
 };
@@ -66,7 +67,7 @@ function renderFeature(feature: Feature): HTMLElement {
 
   const idBase = `${feature.id}-rule`;
   const form = el("form", undefined, "setting");
-  const domainLabel = el("label", "Domain");
+  const domainLabel = el("label", t("domain"));
   const domain = el("input");
   domain.id = `${idBase}-domain`;
   domain.type = "text";
@@ -77,12 +78,12 @@ function renderFeature(feature: Feature): HTMLElement {
   error.id = `${idBase}-error`;
   const verdict = el("select");
   verdict.id = `${idBase}-verdict`;
-  verdict.append(new Option("Allow", "allow"), new Option("Block", "block"));
-  const ruleLabel = el("label", "Rule");
+  verdict.append(new Option(t("ruleAllow"), "allow"), new Option(t("ruleBlock"), "block"));
+  const ruleLabel = el("label", t("ruleLabel"));
   ruleLabel.htmlFor = verdict.id;
-  const submit = el("button", "Add rule");
+  const submit = el("button", t("addRule"));
   submit.type = "submit";
-  const cancel = el("button", "Cancel");
+  const cancel = el("button", t("cancel"));
   cancel.type = "button";
   cancel.hidden = true;
   form.append(domainLabel, " ", domain, " ", ruleLabel, " ", verdict, " ", submit, cancel, error);
@@ -101,7 +102,7 @@ function renderFeature(feature: Feature): HTMLElement {
     editing = undefined;
     domain.value = "";
     verdict.value = "allow";
-    submit.textContent = "Add rule";
+    submit.textContent = t("addRule");
     cancel.hidden = true;
     showError(undefined);
   };
@@ -112,29 +113,29 @@ function renderFeature(feature: Feature): HTMLElement {
     // An organization's rules are shown, but cannot be edited.
     const locked = await isLocked(rule);
     form.hidden = locked;
-    lock.textContent = locked ? "Set by your organization." : "";
+    lock.textContent = locked ? t("setByOrganization") : "";
     // A redraw for a change from elsewhere must not drop keyboard focus.
     const focused = [...list.children].findIndex((row) => row.contains(document.activeElement));
     if (focusIndex === undefined && focused >= 0) focusIndex = focused;
     const rows = Object.entries(rules).map(([name, value]) => {
       const item = el("li");
       item.dataset.domain = name;
-      const text = el("span", `${name}: ${verdictLabel(value)}`);
-      const edit = el("button", "Edit");
+      const text = el("span", t("labelledAction", name, verdictLabel(value)));
+      const edit = el("button", t("edit"));
       edit.type = "button";
-      edit.setAttribute("aria-label", `Edit rule for ${name}`);
+      edit.setAttribute("aria-label", t("editRuleFor", name));
       edit.addEventListener("click", () => {
         editing = name;
         domain.value = name;
         verdict.value = value;
-        submit.textContent = "Save rule";
+        submit.textContent = t("saveRule");
         cancel.hidden = false;
         showError(undefined);
         domain.focus();
       });
-      const remove = el("button", "Remove");
+      const remove = el("button", t("remove"));
       remove.type = "button";
-      remove.setAttribute("aria-label", `Remove rule for ${name}`);
+      remove.setAttribute("aria-label", t("removeRuleFor", name));
       remove.addEventListener("click", () => void removeRule(name));
       if (locked) item.append(text);
       else item.append(text, " ", edit, " ", remove);
@@ -160,7 +161,7 @@ function renderFeature(feature: Feature): HTMLElement {
       status.textContent = "";
       await renderList(Math.max(index, 0));
     } catch (failure) {
-      status.textContent = "Could not remove this rule.";
+      status.textContent = t("ruleRemoveFailed");
       await reportError(feature.id, "remove a site rule", failure);
     }
   };
@@ -184,10 +185,10 @@ function renderFeature(feature: Feature): HTMLElement {
         return;
       }
       resetForm();
-      status.textContent = "Rule saved.";
+      status.textContent = t("ruleSaved");
       await renderList();
     } catch (failure) {
-      showError("Could not save this rule.");
+      showError(t("ruleSaveFailed"));
       await reportError(feature.id, "save a site rule", failure);
     }
   });
