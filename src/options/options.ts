@@ -10,6 +10,7 @@ import {
   readStatus,
   setEnabled,
 } from "../core/state";
+import { scrollBehavior } from "../shared/motion";
 import { settingRow } from "./controls";
 import { parseHash } from "./hash";
 import { permissionsPanel } from "./permissions-view";
@@ -260,8 +261,7 @@ function openFromHash() {
     search.value = "";
     search.dispatchEvent(new Event("input"));
   }
-  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-  row.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  row.scrollIntoView({ block: "start", behavior: scrollBehavior() });
   row.focus({ preventScroll: true });
 }
 
