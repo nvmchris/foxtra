@@ -52,7 +52,8 @@ class FakeElement {
     return this.handlers.get("click")?.();
   }
   remove() {
-    if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this);
+    if (this.parent)
+      this.parent.children = this.parent.children.filter((c) => c !== this);
   }
 }
 
@@ -99,7 +100,13 @@ const video: Tab = {
   audible: true,
   mutedInfo: { muted: false },
 };
-const privateTab: Tab = { id: 3, windowId: 2, title: "Secret", audible: true, incognito: true };
+const privateTab: Tab = {
+  id: 3,
+  windowId: 2,
+  title: "Secret",
+  audible: true,
+  incognito: true,
+};
 const windows = [
   { id: 1, incognito: false },
   { id: 2, incognito: true },
@@ -112,7 +119,10 @@ test("the feature needs the tabs permission to show titles", () => {
 test("lists audible tabs and leaves out private windows", async () => {
   const { root } = setup([music, video, privateTab], windows);
   await flush();
-  expect(rowsOf(root).map((row) => row.children[0].textContent)).toEqual(["Music", "Video"]);
+  expect(rowsOf(root).map((row) => row.children[0].textContent)).toEqual([
+    "Music",
+    "Video",
+  ]);
 });
 
 test("says so when no tab plays sound", async () => {
@@ -135,9 +145,14 @@ test("a tab that starts playing appears, and one that stops leaves", async () =>
   await flush();
   onUpdated.emit(2, { audible: true }, video);
   await flush();
-  expect(rowsOf(root).map((row) => row.children[0].textContent)).toEqual(["Music", "Video"]);
+  expect(rowsOf(root).map((row) => row.children[0].textContent)).toEqual([
+    "Music",
+    "Video",
+  ]);
   onUpdated.emit(1, { audible: false }, { ...music, audible: false });
-  expect(rowsOf(root).map((row) => row.children[0].textContent)).toEqual(["Video"]);
+  expect(rowsOf(root).map((row) => row.children[0].textContent)).toEqual([
+    "Video",
+  ]);
 });
 
 test("a private tab that starts playing is not added", async () => {
@@ -163,7 +178,9 @@ test("a closed tab leaves the list", async () => {
   const { root, onRemoved } = setup([music, video], windows);
   await flush();
   onRemoved.emit(1, {});
-  expect(rowsOf(root).map((row) => row.children[0].textContent)).toEqual(["Video"]);
+  expect(rowsOf(root).map((row) => row.children[0].textContent)).toEqual([
+    "Video",
+  ]);
 });
 
 test("the mute button mutes and then unmutes the tab", async () => {
@@ -195,30 +212,49 @@ test("the listeners are removed when the popup closes", async () => {
   expect(onRemoved.listeners.size).toBe(0);
 });
 
-const titles = (root: FakeElement) => rowsOf(root).map((row) => row.children[0].textContent);
+const titles = (root: FakeElement) =>
+  rowsOf(root).map((row) => row.children[0].textContent);
 
 test("a muted tab that stopped playing does not keep its row after unmuting", async () => {
   const { root, onUpdated } = setup([music], windows);
   await flush();
   const silent = { ...music, audible: false, mutedInfo: { muted: true } };
-  onUpdated.emit(1, { mutedInfo: { muted: true } }, { ...silent, audible: true });
+  onUpdated.emit(
+    1,
+    { mutedInfo: { muted: true } },
+    { ...silent, audible: true },
+  );
   onUpdated.emit(1, { audible: false }, silent);
-  onUpdated.emit(1, { mutedInfo: { muted: false } }, { ...silent, mutedInfo: { muted: false } });
+  onUpdated.emit(
+    1,
+    { mutedInfo: { muted: false } },
+    { ...silent, mutedInfo: { muted: false } },
+  );
   expect(titles(root)).toEqual([]);
 });
 
 test.each([
   ["audible", "mutedInfo"],
   ["mutedInfo", "audible"],
-])("the list does not depend on the order of the %s and %s events", async (first, second) => {
-  const { root, onUpdated } = setup([music], windows);
-  await flush();
-  const change: Record<string, unknown> = { audible: false, mutedInfo: { muted: true } };
-  const end = { ...music, audible: false, mutedInfo: { muted: true } };
-  onUpdated.emit(1, { [first]: change[first] }, { ...music, [first]: change[first] });
-  onUpdated.emit(1, { [second]: change[second] }, end);
-  expect(titles(root)).toEqual([]);
-});
+])(
+  "the list does not depend on the order of the %s and %s events",
+  async (first, second) => {
+    const { root, onUpdated } = setup([music], windows);
+    await flush();
+    const change: Record<string, unknown> = {
+      audible: false,
+      mutedInfo: { muted: true },
+    };
+    const end = { ...music, audible: false, mutedInfo: { muted: true } };
+    onUpdated.emit(
+      1,
+      { [first]: change[first] },
+      { ...music, [first]: change[first] },
+    );
+    onUpdated.emit(1, { [second]: change[second] }, end);
+    expect(titles(root)).toEqual([]);
+  },
+);
 
 test("a double click on the mute button mutes and then unmutes", async () => {
   const { root, update } = setup([music], windows);

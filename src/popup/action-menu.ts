@@ -1,6 +1,11 @@
 import { reportError } from "../core/errors";
 import type { Feature } from "../core/feature";
-import { isStateKey, readSafeMode, readStatus, setSafeMode } from "../core/state";
+import {
+  isStateKey,
+  readSafeMode,
+  readStatus,
+  setSafeMode,
+} from "../core/state";
 import { t } from "../shared/i18n";
 import type { PopupAction } from "./actions";
 
@@ -21,7 +26,10 @@ interface Found {
 }
 
 /** The actions of the running features, each with the id of its menu item. */
-function runningActions(features: Feature[], running: ReadonlySet<string>): Found[] {
+function runningActions(
+  features: Feature[],
+  running: ReadonlySet<string>,
+): Found[] {
   return features
     .filter((feature) => running.has(feature.id))
     .flatMap((feature) =>
@@ -42,7 +50,11 @@ async function removeOwnItems(features: Feature[]) {
 }
 
 /** Groups the actions in a submenu when they would not fit at the top level. */
-export function menuItems(found: Found[], safeMode: boolean, limit: number): MenuItem[] {
+export function menuItems(
+  found: Found[],
+  safeMode: boolean,
+  limit: number,
+): MenuItem[] {
   const pause: MenuItem = {
     id: SAFE_MODE,
     title: t("pauseAll"),
@@ -65,7 +77,9 @@ export function syncActionMenu(features: Feature[]): Promise<void> {
   queue = queue
     .then(async () => {
       const statuses = await readStatus(features);
-      const running = new Set(statuses.filter((s) => s.active).map((s) => s.id));
+      const running = new Set(
+        statuses.filter((s) => s.active).map((s) => s.id),
+      );
       const items = menuItems(
         runningActions(features, running),
         await readSafeMode(),
@@ -73,17 +87,23 @@ export function syncActionMenu(features: Feature[]): Promise<void> {
       );
       // Removing first means that neither an update nor a restart can leave duplicates.
       await removeOwnItems(features);
-      for (const item of items) browser.menus.create({ ...item, contexts: ["action"] });
+      for (const item of items)
+        browser.menus.create({ ...item, contexts: ["action"] });
     })
     .catch((error) => reportError("core", "build the toolbar menu", error));
   return queue;
 }
 
-export async function onActionMenuClick(features: Feature[], menuItemId: string) {
+export async function onActionMenuClick(
+  features: Feature[],
+  menuItemId: string,
+) {
   if (menuItemId === SAFE_MODE) return setSafeMode(!(await readSafeMode()));
   const statuses = await readStatus(features);
   const running = new Set(statuses.filter((s) => s.active).map((s) => s.id));
-  const found = runningActions(features, running).find((f) => f.id === menuItemId);
+  const found = runningActions(features, running).find(
+    (f) => f.id === menuItemId,
+  );
   if (!found) return;
   const check = await found.action.available?.();
   if (check && !check.ok) return;
@@ -101,7 +121,8 @@ export function startActionMenu(features: Feature[]) {
     );
   });
   browser.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && Object.keys(changes).some(isStateKey)) syncActionMenu(features);
+    if (area === "local" && Object.keys(changes).some(isStateKey))
+      syncActionMenu(features);
   });
   const sync = () => {
     syncActionMenu(features);

@@ -70,7 +70,7 @@ function render(el: HTMLElement) {
       mute,
       jump,
     };
-    mute.addEventListener("click", () =>
+    mute.addEventListener("click", () => {
       attempt("mute a tab", async () => {
         // Flip before waiting, so a second click toggles back.
         const next = !row.muted;
@@ -83,8 +83,8 @@ function render(el: HTMLElement) {
           paint(row);
           throw error;
         }
-      }),
-    );
+      });
+    });
     jump.addEventListener("click", () =>
       attempt("jump to a tab", async () => {
         await browser.tabs.update(row.id, { active: true });
@@ -110,7 +110,8 @@ function render(el: HTMLElement) {
     refreshNote();
     // Keep the keyboard user in the section when their row goes away.
     if (focused !== row.mute && focused !== row.jump) return;
-    if (neighbour) (focused === row.jump ? neighbour.jump : neighbour.mute).focus();
+    if (neighbour)
+      (focused === row.jump ? neighbour.jump : neighbour.mute).focus();
     else {
       note.tabIndex = -1;
       note.focus();
@@ -121,7 +122,8 @@ function render(el: HTMLElement) {
   const sync = (tab: browser.tabs.Tab) => {
     const { id } = tab;
     if (id === undefined) return;
-    if (!tab.audible || tab.incognito) return remove(id);
+    if ((!tab.audible && !tab.mutedInfo?.muted) || tab.incognito)
+      return remove(id);
     const row = rows.get(id);
     if (!row) return add({ ...tab, id });
     row.title = titleOf(tab);
@@ -131,7 +133,11 @@ function render(el: HTMLElement) {
 
   // Tabs that changed or closed while the first load waited: its snapshot of them is outdated.
   const touched = new Set<number>();
-  const onUpdated = (tabId: number, _change: unknown, tab: browser.tabs.Tab) => {
+  const onUpdated = (
+    tabId: number,
+    _change: unknown,
+    tab: browser.tabs.Tab,
+  ) => {
     touched.add(tabId);
     sync(tab);
   };
@@ -146,11 +152,20 @@ function render(el: HTMLElement) {
     browser.tabs.onUpdated.removeListener(onUpdated);
     browser.tabs.onRemoved.removeListener(onRemoved);
   };
-  el.ownerDocument.defaultView?.addEventListener("pagehide", close, { once: true });
+  el.ownerDocument.defaultView?.addEventListener("pagehide", close, {
+    once: true,
+  });
 
   const load = async () => {
     try {
-      const tabs = await browser.tabs.query({ audible: true });
+      const audibleTabs = await browser.tabs.query({ audible: true });
+      const mutedTabs = await browser.tabs.query({ muted: true });
+
+      const tabs = [
+        ...new Map(
+          [...audibleTabs, ...mutedTabs].map((tab) => [tab.id, tab]),
+        ).values(),
+      ];
       for (const tab of tabs) if (!touched.has(tab.id ?? -1)) sync(tab);
       refreshNote();
     } catch (error) {
